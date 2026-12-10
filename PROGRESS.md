@@ -1,6 +1,6 @@
 # PROGRESS.md — Bridgelet
 
-Stand: 2026-08-19
+Stand: 2026-12-10
 
 ## Erledigt
 
@@ -450,9 +450,10 @@ zeichnet der Renderer über ein eigenes `guide`-Feld.
 
 ## Bekannte Probleme und Anmerkungen
 
-- Kein Android SDK in der Entwicklungsumgebung: Der Gradle-/AAB-Build ist nur über den
-  GitHub-Actions-Workflow verifizierbar, nicht lokal. Gerätetests (Touch-Gefühl, 60 fps,
-  echte Ads) kann ich nicht durchführen.
+- Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht
+  möglich. Der Android-Build selbst geht inzwischen auch lokal (SDK nachinstalliert, siehe
+  `CLAUDE.md` und Abschnitt „Bibliotheken auf Capacitor 9"); anfangs lief er nur über den
+  GitHub-Actions-Workflow.
   **Erledigt am 20.08.2026:** Der Release-Workflow ist erstmals durchgelaufen (Lauf 1,
   Version 1.0.0, versionCode 1). Gradle-Build erfolgreich in 3 min 15 s, AAB 6,5 MB, und
   `keytool -printcert` bestätigt die Signatur mit dem Release-Schlüssel statt mit dem
