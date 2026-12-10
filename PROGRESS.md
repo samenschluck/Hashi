@@ -648,6 +648,18 @@ besondere Einzelteile.
 - Häkchen „Nur freigeschaltete zeigen" in jedem Reiter, gespeichert in
   `settings.skinsOwnedOnly`. Beide Felder mit Test in `saveSchema.test.ts`.
 
+## Vorbereitung Release 1.1.0 (Dezember 2026)
+
+- Betreiber hat das Update am PC getestet und freigegeben. Kauf „Werbung entfernen"
+  bleibt draußen (eigenes Update).
+- Probe-Design per Video: jedes noch gesperrte ganze Set außer Farbwelten, künftige
+  ganze Sets automatisch (`SKIN_TRIAL.excludedTiers`, `isTrialSet`).
+- Store-Bilder neu, mit neuem Bild „Über 60 Designs freispielen" (jetzt 8 je Format).
+  Das Test-Menü der Entwicklerversion wird dabei ausgeblendet (`data-dev-panel`).
+- Store-Texte: Abschnitt „Designs und Erfolge", Text „Neuigkeiten in 1.1.0" (de/en).
+  Die veraltete Zeile „Dunkles und helles Erscheinungsbild" ist ersetzt — das helle
+  Thema gibt es seit Langem nicht mehr.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht

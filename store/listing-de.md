@@ -83,6 +83,15 @@ Hast du dich verlaufen, zeigt der Tipp stattdessen die Brücke, die nicht in die
 Lösung passt.
 
 
+DESIGNS UND ERFOLGE
+
+Über 60 Designs zum Freispielen: Farbwelten und Themen-Sets wie Weltall, Winter,
+Unterwasser oder Vulkan, dazu einzelne Inseln, Brücken, Mauern, Spielfelder und
+Lösungs-Animationen zum freien Kombinieren. Freigespielt wird mit Sternen,
+Tagesrätsel-Serien, kompletten Kapiteln und 38 Erfolgen. Jedes Design bleibt dabei
+gut lesbar, auch im Farbenblind-Modus.
+
+
 VOLLSTÄNDIG OFFLINE
 
 Das Spiel braucht kein Internet, kein Konto und keine Anmeldung. Dein Fortschritt
@@ -94,11 +103,23 @@ WEITERES
 • Bedienung per Ziehen oder Antippen
 • Rückgängig und Wiederholen ohne Begrenzung
 • Statistik: gelöste Rätsel, Durchschnittszeit, längste Serie
-• Dunkles und helles Erscheinungsbild
+• Farbenblind-Modus mit Häkchen und Rahmen
 • Linkshänder-Layout
 • Deutsch und Englisch
 
 Viel Vergnügen beim Brückenbauen.
+```
+
+## Neuigkeiten in Version 1.1.0 (max. 500 Zeichen)
+
+```
+Das große Design-Update:
+• Über 60 Designs: Themen-Sets, Farbwelten und einzelne Inseln, Brücken, Mauern, Spielfelder und Animationen
+• Freispielen mit Sternen, Tagesrätsel-Serien und kompletten Kapiteln
+• 38 Erfolge mit eigener Übersicht
+• Per Video ein gesperrtes Design-Set 3 Stunden lang ausprobieren
+• Markierung für neu freigeschaltete Designs
+Dein Fortschritt bleibt vollständig erhalten.
 ```
 
 ## Kategorisierung

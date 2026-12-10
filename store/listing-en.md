@@ -80,6 +80,15 @@ instead of just getting past the board.
 And if you took a wrong turn, the hint points at the bridge that does not belong.
 
 
+DESIGNS AND ACHIEVEMENTS
+
+Over 60 designs to unlock: colour worlds and theme sets such as Space, Winter,
+Underwater or Volcano, plus single islands, bridges, walls, boards and solve
+animations to mix freely. Unlock them with stars, daily puzzle streaks, completed
+chapters and 38 achievements. Every design stays easy to read, colourblind mode
+included.
+
+
 COMPLETELY OFFLINE
 
 The game needs no internet, no account and no sign-up. Your progress stays on your
@@ -91,11 +100,23 @@ ALSO INSIDE
 • Drag or tap to play
 • Unlimited undo and redo
 • Statistics: puzzles solved, average time, longest streak
-• Dark and light appearance
+• Colourblind mode with check marks and outlines
 • Left-handed layout
 • German and English
 
 Enjoy building bridges.
+```
+
+## What's new in version 1.1.0 (max. 500 characters)
+
+```
+The big design update:
+• Over 60 designs: theme sets, colour worlds and single islands, bridges, walls, boards and animations
+• Unlock them with stars, daily puzzle streaks and completed chapters
+• 38 achievements with their own overview
+• Watch a video to try a locked design set for 3 hours
+• New unlocks are marked so you can find them
+All your progress is kept.
 ```
 
 ## Categorisation

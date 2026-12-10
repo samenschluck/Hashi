@@ -29,6 +29,8 @@ createRoot(container).render(
 if (import.meta.env.DEV) {
   void import('./ui/dev/DevPanel.tsx').then(({ DevPanel }) => {
     const host = document.createElement('div');
+    // Die Store-Bilder blenden das Test-Menue ueber dieses Merkmal aus.
+    host.dataset['devPanel'] = '';
     document.body.append(host);
     createRoot(host).render(<DevPanel />);
   });

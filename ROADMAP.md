@@ -15,7 +15,8 @@ Arbeitstitel. Zwei Teile, **in dieser Reihenfolge**:
 
 1. **Technik:** Bibliotheken aktualisieren
 2. **Inhalt:** Skin-System mit Freischaltungen, Werbevideo-Skins und Kauf
-   „Werbung entfernen"
+   „Werbung entfernen" — Skins ✅ fertig für 1.1.0; der Kauf ist auf ein späteres Update
+   verschoben (Entscheidung des Betreibers, Dezember 2026)
 
 Die Reihenfolge ist Absicht: Ein Bibliotheks-Update kann Kleinigkeiten verschieben. Das
 soll getrennt vom neuen Feature sichtbar und prüfbar sein.
@@ -120,7 +121,10 @@ Bedingungen rund um die Tagesrätsel**, z. B.:
 - Eigenes Angebot, zählt nicht zum Tageslimit der Tipp-Videos. Ein neues Video gibt es
   erst, wenn die 3 Stunden um sind.
 
-#### Kauf „Werbung entfernen"
+#### Kauf „Werbung entfernen" — verschoben, nicht in 1.1.0
+
+Vom Betreiber zurückgestellt (Dezember 2026): 1.1.0 erscheint ohne Kauf. Der Plan unten
+bleibt für ein eigenes Update.
 
 - Entfernt **die gesamte Werbung.**
 - Die **24-Stunden-Skins gibt es dann ohne Video**, ein Tipp genügt.

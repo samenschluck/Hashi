@@ -76,6 +76,10 @@ const captions = {
     label('Jeden Tag ein neues Rätsel', 'A new puzzle every day'),
     label('Halte deine Serie am Leben', 'Keep your streak alive'),
   ],
+  designs: [
+    label('Über 60 Designs freispielen', 'Unlock over 60 designs'),
+    label('Mit Sternen, Erfolgen und Tagesserien', 'With stars, achievements and daily streaks'),
+  ],
   colorblind: [
     label('Farbenblind-Modus', 'Colorblind mode'),
     label('Häkchen und Rahmen statt nur Farben', 'Check marks and outlines, not just colors'),
@@ -100,7 +104,9 @@ await page.goto(url, { waitUntil: 'networkidle' });
 
 // Im Browser steht unten ein grauer Platzhalter „Werbung", wo auf dem Telefon
 // der Banner liegt. Im Store-Bild hat er nichts verloren.
-await page.addStyleTag({ content: '.app-banner-slot { display: none !important; }' });
+await page.addStyleTag({
+  content: '.app-banner-slot, [data-dev-panel] { display: none !important; }',
+});
 
 // Einen vorzeigbaren Spielstand einstellen: etwas Fortschritt, eine Serie,
 // genug Tipps. Ohne das zeigen die Bilder nur leere Listen.
@@ -242,12 +248,44 @@ await openLevel('medium', 4);
 await solvePart(0.5);
 await shot('spiel', captions.play);
 
-// 2 Schweres Brett mit Mauern und verborgener Inselzahl.
+// 2 Designs: ein Brett im Themen-Set „Weltall". Angezogen als Probe-Design
+// (Wahl und Probe zusammen, wie nach dem Video), damit der Spielstand der Bilder
+// nicht 250 Sterne braucht. Danach zurueck auf die vorherige Wahl.
+const skinsBefore = await page.evaluate(() => {
+  const app = window.__bridgeletApp;
+  const { save } = app.getState();
+  const space = Object.fromEntries(
+    Object.keys(save.settings.skins).map((group) => [group, 'space']),
+  );
+  app.setState({
+    save: {
+      ...save,
+      settings: { ...save.settings, skins: space },
+      skinTrial: {
+        setId: 'space',
+        untilMs: Date.now() + 60 * 60 * 1000,
+        previous: save.settings.skins,
+      },
+    },
+  });
+  return save.settings.skins;
+});
+await openLevel('medium', 12);
+await solvePart(0.55);
+await page.waitForTimeout(800);
+await shot('designs', captions.designs);
+await page.evaluate((skins) => {
+  const app = window.__bridgeletApp;
+  const { save } = app.getState();
+  app.setState({ save: { ...save, settings: { ...save.settings, skins }, skinTrial: null } });
+}, skinsBefore);
+
+// 3 Schweres Brett mit Mauern und verborgener Inselzahl.
 await openLevel('hard', 6);
 await solvePart(0.4);
 await shot('schwer', captions.hard);
 
-// 3 Tipp mit Begruendung, auf demselben schweren Brett.
+// 4 Tipp mit Begruendung, auf demselben schweren Brett.
 await page.evaluate(() => {
   window.__bridgeletApp.getState().requestHint();
 });
@@ -261,7 +299,7 @@ await page.evaluate(() => {
   app.setState({ save: { ...save, hints: { ...save.hints, balance: 7 } } });
 });
 
-// 4 Geloest mit drei Sternen: ein frisches Level ohne Tipp und ohne Rueckgaengig.
+// 5 Geloest mit drei Sternen: ein frisches Level ohne Tipp und ohne Rueckgaengig.
 // Ohne Zutun waere es in null Sekunden geloest — „Zeit: 0:00" wirkt gestellt.
 // Deshalb laeuft die Uhr der Seite vor dem Loesen gut zweieinhalb Minuten vor.
 await openLevel('medium', 9);
@@ -276,21 +314,21 @@ await page.evaluate(() => {
 });
 await shot('sterne', captions.stars);
 
-// 5 Levelauswahl mit den vier Stufen.
+// 6 Levelauswahl mit den vier Stufen.
 await page.evaluate(() => {
   window.__bridgeletApp.setState({ screen: 'menu', stack: [] });
 });
 await page.getByRole('button', { name: label('Spielen', 'Play'), exact: true }).click();
 await shot('level', captions.levels);
 
-// 6 Tagesraetsel.
+// 7 Tagesraetsel.
 await page.evaluate(() => {
   window.__bridgeletApp.setState({ screen: 'menu', stack: [] });
 });
 await page.getByRole('button', { name: label('Tagesrätsel', 'Daily puzzle'), exact: true }).click();
 await shot('tagesraetsel', captions.daily);
 
-// 7 Farbenblind-Modus: fertige Inseln mit Haekchen, eine ueberfuellte Insel
+// 8 Farbenblind-Modus: fertige Inseln mit Haekchen, eine ueberfuellte Insel
 // mit gestricheltem Rand. Dafuer wird gezielt eine Bruecke zu viel gesetzt.
 await page.evaluate(() => {
   const app = window.__bridgeletApp;
@@ -321,6 +359,8 @@ await page.evaluate(() => {
   );
   if (candidate) game.setEdge(candidate.id, 1);
 });
+// Der Bildschirm blendet nach dem Levelwechsel noch ein; erst danach knipsen.
+await page.waitForTimeout(800);
 await shot('farbenblind', captions.colorblind);
 
 // Einstellung zuruecksetzen, damit ein erneuter Lauf sauber startet.
