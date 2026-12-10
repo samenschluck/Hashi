@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { useAppStore } from '../../state/appStore.ts';
 import {
-  BookIcon,
   BrandMark,
   BulbIcon,
+  CapIcon,
   CalendarIcon,
   ChartIcon,
   ChevronRightIcon,
@@ -60,11 +60,13 @@ export function MenuScreen(): React.JSX.Element {
               navigate('stats');
             }}
           />
+          {/* Statt eines Regeltexts ein gefuehrtes Tutorial-Level. Die Regeln zum
+              Nachlesen sind von dessen Abschluss aus erreichbar. */}
           <MenuRow
-            icon={<BookIcon />}
-            label={t('menu.rules')}
+            icon={<CapIcon />}
+            label={t('menu.tutorial')}
             onClick={() => {
-              navigate('rules');
+              useAppStore.getState().startTutorial();
             }}
           />
           {/* Die geteilte Flagge zeigt auch ohne Sprachkenntnis, dass hier die

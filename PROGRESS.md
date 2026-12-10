@@ -420,6 +420,34 @@ Funkenregen und Wellenringe sind die ersten Kandidaten zum Freischalten. Alle
 Animationen zeichnen mit den Farben des Brett-Themas und passen damit zu künftigen
 Skins.
 
+## Geführtes Tutorial statt Regeltext (Dezember 2026)
+
+Im Hauptmenü ersetzt „Tutorial" den Punkt „Spielregeln". Statt eines Textblocks führt
+ein kleines, festes Brett in sieben Schritten durch alle Regeln:
+
+1. Ziel des Spiels
+2. erste Brücke ziehen — die 1 unten rechts hat nur einen Nachbarn
+3. was die Zahl bedeutet, grün und rot
+4. Doppelbrücke — die 2 oben rechts hat wegen der Mauer nur einen Nachbarn
+5. Mauern
+6. verborgene Zahlen
+7. das Brett selbst fertig lösen, danach Lösungs-Animation und Abschlusskarte
+
+Das Brett ist so gewählt, dass jede gezeigte Regel an ihrer Stelle _zwingend_ gilt,
+und ist eindeutig lösbar. Tests prüfen das mit dem Löser der App, ebenso dass jeder
+geführte Zug genau dem entspricht, was die Lösung verlangt — das Tutorial leitet also nie
+zu einem Zug an, den man später zurücknehmen muss.
+
+Getrennt vom normalen Spiel: keine Uhr, keine Sterne, keine Statistik, kein
+Zwischenstand, und „Hilfe" kostet keine Tipps. Beim Wechsel ins Tutorial wird der
+Zwischenstand eines offenen Levels vorher gesichert und das Level abgemeldet — sonst
+hätte das Sichern beim Pausieren die Tutorial-Brücken unter der Nummer des Levels
+abgelegt. Im Browser geprüft.
+
+Die Seite „Spielregeln" bleibt zum Nachlesen erreichbar, von der Abschlusskarte des
+Tutorials aus. Die Führung auf dem Brett (pulsierende Ringe, gestrichelte Ziel-Brücke)
+zeichnet der Renderer über ein eigenes `guide`-Feld.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Kein Android SDK in der Entwicklungsumgebung: Der Gradle-/AAB-Build ist nur über den

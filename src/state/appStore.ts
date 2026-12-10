@@ -20,6 +20,7 @@ import {
 } from '../core/progression.ts';
 import { deserializeCounts } from '../core/parse.ts';
 import { loadLevel, loadPack } from '../data/puzzles.ts';
+import { TUTORIAL_PUZZLE } from '../data/tutorial.ts';
 import { detectLocale, translate, type TranslationKey } from '../i18n/index.ts';
 import { setSoundEnabled } from '../services/audio.ts';
 import { generatePuzzle } from '../services/puzzleFactory.ts';
@@ -29,7 +30,16 @@ import type { PuzzleDefinition } from '../core/types.ts';
 import { useGameStore } from './gameStore.ts';
 
 export type Screen =
-  'splash' | 'menu' | 'levels' | 'game' | 'result' | 'daily' | 'stats' | 'settings' | 'rules';
+  | 'splash'
+  | 'menu'
+  | 'levels'
+  | 'game'
+  | 'result'
+  | 'daily'
+  | 'stats'
+  | 'settings'
+  | 'rules'
+  | 'tutorial';
 
 export type GameMode = 'campaign' | 'daily' | 'endless';
 
@@ -87,6 +97,8 @@ export interface AppStore {
   startEndless: (difficulty: Difficulty) => Promise<void>;
   startNextLevel: () => Promise<void>;
   replayLevel: () => void;
+  /** Laedt das Tutorial-Brett und oeffnet das gefuehrte Tutorial. */
+  startTutorial: () => void;
 
   requestHint: () => 'placed' | 'empty' | 'none';
   clearHint: () => void;
@@ -310,6 +322,23 @@ export const useAppStore = create<AppStore>((set, get) => {
         return;
       }
       await get().startEndless(active.difficulty);
+    },
+
+    startTutorial: () => {
+      // Erst den Zwischenstand eines offenen Levels sichern, solange das
+      // Spielfeld noch dessen Bruecken enthaelt. Danach gibt es kein aktives
+      // Level mehr — sonst wuerde das Sichern beim Pausieren die Bruecken des
+      // Tutorials unter der Nummer des alten Levels ablegen.
+      get().pauseTimer();
+      useGameStore.getState().loadPuzzle(TUTORIAL_PUZZLE);
+      set({
+        active: null,
+        hint: null,
+        result: null,
+        celebrating: false,
+        screen: 'tutorial',
+        stack: [...get().stack, get().screen],
+      });
     },
 
     replayLevel: () => {

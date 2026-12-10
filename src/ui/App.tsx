@@ -13,6 +13,7 @@ import { ResultScreen } from './screens/ResultScreen.tsx';
 import { RulesScreen } from './screens/RulesScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
+import { TutorialScreen } from './screens/TutorialScreen.tsx';
 
 /** Wie lange eine kurze Rueckmeldung stehen bleibt. */
 const NOTICE_DURATION_MS = 2600;
@@ -102,6 +103,8 @@ function renderScreen(screen: Screen): React.JSX.Element {
       return <StatsScreen />;
     case 'settings':
       return <SettingsScreen />;
+    case 'tutorial':
+      return <TutorialScreen />;
     case 'rules':
       return <RulesScreen />;
     case 'splash':

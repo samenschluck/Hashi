@@ -1,5 +1,5 @@
 import { RENDER } from '../config/game.ts';
-import type { Board } from '../core/types.ts';
+import type { Board, Cell } from '../core/types.ts';
 import { cellToScreen, islandRadius, type BoardView } from './view.ts';
 import { DARK_THEME, type BoardTheme } from './theme.ts';
 import { networkDelays, type SolveEffect } from './effects/index.ts';
@@ -17,7 +17,19 @@ export interface RenderState {
   readonly hintEdge: number | null;
   /** Farbenblind-Modus: Zustaende zusaetzlich ueber Formen kennzeichnen. */
   readonly colorblind?: boolean;
+  /** Fuehrung im Tutorial: hervorgehobene Inseln, Mauern und eine Ziel-Bruecke. */
+  readonly guide?: BoardGuide | null;
 }
+
+export interface BoardGuide {
+  readonly islands: readonly number[];
+  readonly walls: readonly Cell[];
+  /** Kante, die gezogen werden soll — als gestrichelte Linie gezeigt. */
+  readonly edge: number | null;
+}
+
+/** Ein Puls der Fuehrungsringe in Millisekunden. */
+const GUIDE_PULSE_MS = 1400;
 
 /**
  * Zeichnet das Spielfeld auf ein Canvas.
@@ -46,6 +58,9 @@ export class BoardRenderer {
 
   /** Startzeitpunkt der Einschnapp-Animation je Kante. */
   private readonly animations = new Map<number, number>();
+
+  /** Liegt eine Fuehrung an? Dann pulsieren ihre Ringe, die Schleife laeuft weiter. */
+  private guideActive = false;
 
   /** Laufende Loesungs-Animation samt der einmal berechneten Netz-Reihenfolge. */
   private effect: {
@@ -166,6 +181,9 @@ export class BoardRenderer {
     if (effect !== null && effect < 1) {
       return true;
     }
+    if (this.guideActive) {
+      return true;
+    }
     for (const start of this.animations.values()) {
       if (now - start < RENDER.bridgeAnimationMs) {
         return true;
@@ -187,8 +205,15 @@ export class BoardRenderer {
     context.drawImage(this.backdrop, 0, 0);
     context.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
 
+    this.guideActive = hasGuide(state.guide);
+    if (state.guide) {
+      this.drawGuideEdge(state, state.guide);
+    }
     this.drawBridges(state, now);
     this.drawIslands(state);
+    if (state.guide) {
+      this.drawGuideRings(state, state.guide, now);
+    }
     this.drawEffect(state, now);
 
     // Abgelaufene Animationen aufraeumen, damit die Schleife wirklich anhaelt.
@@ -200,6 +225,62 @@ export class BoardRenderer {
   }
 
   // ---------------------------------------------------------------------------
+
+  /** Gestrichelte Linie dort, wo die naechste Bruecke hin soll. */
+  private drawGuideEdge(state: RenderState, guide: BoardGuide): void {
+    if (guide.edge === null) {
+      return;
+    }
+    const edge = state.board.edges[guide.edge];
+    if (!edge) {
+      return;
+    }
+    const { context, view } = this;
+    const from = state.board.islands[edge.a]!;
+    const to = state.board.islands[edge.b]!;
+    const start = cellToScreen(view, from.x, from.y);
+    const end = cellToScreen(view, to.x, to.y);
+    context.save();
+    context.strokeStyle = this.theme.selection;
+    context.globalAlpha = 0.6;
+    context.lineWidth = Math.max(2, view.cell * 0.06);
+    context.lineCap = 'round';
+    context.setLineDash([view.cell * 0.14, view.cell * 0.16]);
+    context.beginPath();
+    context.moveTo(start.x, start.y);
+    context.lineTo(end.x, end.y);
+    context.stroke();
+    context.restore();
+  }
+
+  /** Pulsierende Ringe um die Inseln und Mauern, um die es gerade geht. */
+  private drawGuideRings(state: RenderState, guide: BoardGuide, now: number): void {
+    const { context, view } = this;
+    // Pulsieren ueber Helligkeit und Strichstaerke, nicht ueber die Groesse:
+    // Ein wachsender Ring wuerde an Inseln am Brettrand abgeschnitten.
+    const pulse = 0.5 + 0.5 * Math.sin((now / GUIDE_PULSE_MS) * Math.PI * 2);
+    const radius = islandRadius(view);
+    const points = [
+      ...guide.islands.flatMap((id) => {
+        const island = state.board.islands[id];
+        return island ? [{ x: island.x, y: island.y, ring: radius * 1.18 }] : [];
+      }),
+      // Eine Mauer ist 0,62 Zellen breit; der Ring bleibt innerhalb der Zelle.
+      ...guide.walls.map((cell) => ({ x: cell.x, y: cell.y, ring: view.cell * 0.43 })),
+    ];
+
+    context.save();
+    context.strokeStyle = this.theme.selection;
+    for (const point of points) {
+      const center = cellToScreen(view, point.x, point.y);
+      context.globalAlpha = 0.55 + 0.45 * pulse;
+      context.lineWidth = Math.max(2, view.cell * (0.035 + 0.035 * pulse));
+      context.beginPath();
+      context.arc(center.x, center.y, point.ring, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  }
 
   private drawEffect(state: RenderState, now: number): void {
     const progress = this.effectProgress(now);
@@ -535,4 +616,12 @@ export class BoardRenderer {
     context.lineCap = 'butt';
     context.lineJoin = 'miter';
   }
+}
+
+function hasGuide(guide: BoardGuide | null | undefined): boolean {
+  return (
+    guide !== null &&
+    guide !== undefined &&
+    (guide.islands.length > 0 || guide.walls.length > 0 || guide.edge !== null)
+  );
 }

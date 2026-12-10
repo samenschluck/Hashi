@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { GestureRecognizer, type GestureEvent } from '../../input/gestures.ts';
-import { BoardRenderer } from '../../render/boardRenderer.ts';
+import { BoardRenderer, type BoardGuide } from '../../render/boardRenderer.ts';
 import { solveEffectById } from '../../render/effects/index.ts';
 import { DARK_THEME } from '../../render/theme.ts';
 import { computeView } from '../../render/view.ts';
@@ -14,6 +14,8 @@ export interface BoardCanvasProps {
   readonly celebrate?: string | null;
   /** Wird einmal gerufen, wenn die Loesungs-Animation zu Ende ist. */
   readonly onCelebrationEnd?: () => void;
+  /** Fuehrung im Tutorial. */
+  readonly guide?: BoardGuide | null;
 }
 
 /**
@@ -27,6 +29,7 @@ export function BoardCanvas({
   colorblind = false,
   celebrate = null,
   onCelebrationEnd,
+  guide = null,
 }: BoardCanvasProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -80,6 +83,7 @@ export function BoardCanvas({
         previewEdge: store.previewEdge,
         hintEdge: store.hintEdge,
         colorblind,
+        guide,
       });
 
       // Ende der Loesungs-Animation genau einmal melden.
@@ -123,7 +127,7 @@ export function BoardCanvas({
         frameRef.current = null;
       }
     };
-  }, [size, colorblind]);
+  }, [size, colorblind, guide]);
 
   // Loesungs-Animation starten oder beenden.
   useEffect(() => {

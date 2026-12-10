@@ -200,6 +200,15 @@ export function TrophyIcon(props: IconProps): React.JSX.Element {
   );
 }
 
+export function CapIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Svg {...props}>
+      <path d="M2.5 9 12 4.5 21.5 9 12 13.5 2.5 9Z" />
+      <path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11M21.5 9v5" />
+    </Svg>
+  );
+}
+
 export function ShieldIcon(props: IconProps): React.JSX.Element {
   return (
     <Svg {...props}>

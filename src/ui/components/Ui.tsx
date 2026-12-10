@@ -292,3 +292,44 @@ export function Stars({
     </span>
   );
 }
+
+/** Knopf der Werkzeugleiste unter dem Spielfeld: Symbol ueber kurzer Beschriftung. */
+export function ToolButton({
+  icon,
+  label,
+  onClick,
+  disabled = false,
+  badge,
+  accent = false,
+}: {
+  readonly icon: React.ReactNode;
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly disabled?: boolean;
+  /** Kleine Zahl am Symbol, z. B. verbleibende Tipps. */
+  readonly badge?: number;
+  readonly accent?: boolean;
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-95 disabled:opacity-35 ${
+        accent
+          ? 'bg-amber-400/12 text-amber-200 ring-1 ring-amber-300/25'
+          : 'surface text-slate-200'
+      }`}
+    >
+      <span className="relative">
+        {icon}
+        {badge !== undefined ? (
+          <span className="absolute -top-2 -right-3 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-amber-300 px-1 text-[0.65rem] leading-none font-bold text-amber-950">
+            {badge}
+          </span>
+        ) : null}
+      </span>
+      <span className="max-w-full truncate">{label}</span>
+    </button>
+  );
+}

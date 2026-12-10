@@ -176,8 +176,9 @@ Was der Kauf zusätzlich verlangt:
 
 Aus dem Feedback der Tester und dem Brainstorming, für eines der nächsten Updates:
 
-- Geführte erste Runde für neue Spieler
+- ~~Geführte erste Runde für neue Spieler~~ — umgesetzt als Tutorial (Dezember 2026)
 - Googles Bewertungs-Dialog nach einem gelungenen Rätsel
 - Erfolge, Wochen-Herausforderung, Zeit-Modus
 - Erinnerung an die Tagesserie per Benachrichtigung
-- Animation beim Lösen
+- ~~Animation beim Lösen~~ — umgesetzt, austauschbar für spätere Freischaltungen
+  (Dezember 2026)
