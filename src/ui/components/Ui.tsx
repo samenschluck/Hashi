@@ -115,6 +115,8 @@ export interface ScreenFrameProps {
   readonly backLabel?: string;
   readonly children: ReactNode;
   readonly footer?: ReactNode;
+  /** Fester Bereich zwischen Kopfzeile und scrollbarem Inhalt. */
+  readonly top?: ReactNode;
 }
 
 /** Grundgeruest aller Menuebildschirme: Kopfzeile, scrollbarer Inhalt, Fussbereich. */
@@ -124,6 +126,7 @@ export function ScreenFrame({
   backLabel = 'Zurück',
   children,
   footer,
+  top,
 }: ScreenFrameProps): React.JSX.Element {
   return (
     <div className="screen-column animate-screen-in flex h-full flex-col">
@@ -135,6 +138,7 @@ export function ScreenFrame({
         ) : null}
         <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       </header>
+      {top ? <div className="shrink-0 px-4 pt-1">{top}</div> : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">{children}</div>
       {footer ? <div className="px-4 pb-3">{footer}</div> : null}
     </div>
@@ -220,7 +224,7 @@ export function Dialog({
       onClick={onDismiss}
     >
       <div
-        className="animate-screen-in w-full max-w-sm rounded-[1.75rem] bg-[#111c31] p-6 text-center shadow-2xl ring-1 ring-white/10"
+        className="animate-screen-in w-full max-w-sm rounded-[1.75rem] bg-(--skin-dialog) p-6 text-center shadow-2xl ring-1 ring-white/10"
         onClick={(event) => {
           event.stopPropagation();
         }}
@@ -242,7 +246,7 @@ export function Dialog({
 export function Notice({ message }: { readonly message: string }): React.JSX.Element {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-4">
-      <span className="animate-screen-in rounded-full bg-[#16233a]/95 px-4 py-2.5 text-center text-sm font-medium text-slate-100 shadow-xl ring-1 ring-white/10">
+      <span className="animate-screen-in rounded-full bg-(--skin-notice) px-4 py-2.5 text-center text-sm font-medium text-slate-100 shadow-xl ring-1 ring-white/10">
         {message}
       </span>
     </div>
@@ -331,5 +335,56 @@ export function ToolButton({
       </span>
       <span className="max-w-full truncate">{label}</span>
     </button>
+  );
+}
+
+/** Reiterzeile, die bei Platzmangel seitlich scrollt statt umzubrechen. */
+export function Tabs<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+}: {
+  readonly items: readonly { readonly id: T; readonly label: string }[];
+  readonly value: T;
+  readonly onChange: (id: T) => void;
+  readonly label: string;
+}): React.JSX.Element {
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {items.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-selected={item.id === value}
+          onClick={() => {
+            onChange(item.id);
+          }}
+          className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
+            item.id === value ? 'accent-fill' : 'surface text-slate-300 active:bg-white/10'
+          }`}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Schmaler Fortschrittsbalken, z. B. fuer Sterne bis zur naechsten Freischaltung. */
+export function ProgressBar({ value }: { readonly value: number }): React.JSX.Element {
+  const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
+  return (
+    <span className="block h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+      <span
+        className="block h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-400"
+        style={{ width: `${String(percent)}%` }}
+      />
+    </span>
   );
 }

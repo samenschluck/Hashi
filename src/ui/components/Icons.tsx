@@ -227,6 +227,26 @@ export function ExternalIcon(props: IconProps): React.JSX.Element {
   );
 }
 
+export function PaletteIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Svg {...props}>
+      <path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3Z" />
+      <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="10.5" cy="7" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15.5" cy="8" r="1.2" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
+export function LockIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Svg {...props}>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </Svg>
+  );
+}
+
 /**
  * Das Zeichen der App: zwei Inseln mit einer Doppelbruecke, wie im App-Symbol.
  * Im Menue und auf dem Startbildschirm, damit App-Symbol und Oberflaeche
@@ -237,12 +257,26 @@ export function BrandMark({ className = 'h-16 w-32' }: IconProps): React.JSX.Ele
     <svg viewBox="0 0 128 64" className={className} aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="brand-island" cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#7dd8fb" />
-          <stop offset="100%" stopColor="#0ea5e9" />
+          <stop offset="0%" style={{ stopColor: 'var(--skin-mark-from)' }} />
+          <stop offset="100%" style={{ stopColor: 'var(--skin-mark-to)' }} />
         </radialGradient>
       </defs>
-      <rect x="40" y="24.5" width="48" height="5" rx="2.5" fill="#94a3b8" />
-      <rect x="40" y="34.5" width="48" height="5" rx="2.5" fill="#94a3b8" />
+      <rect
+        x="40"
+        y="24.5"
+        width="48"
+        height="5"
+        rx="2.5"
+        style={{ fill: 'var(--skin-mark-line)' }}
+      />
+      <rect
+        x="40"
+        y="34.5"
+        width="48"
+        height="5"
+        rx="2.5"
+        style={{ fill: 'var(--skin-mark-line)' }}
+      />
       <circle cx="30" cy="32" r="22" fill="url(#brand-island)" />
       <circle cx="98" cy="32" r="22" fill="url(#brand-island)" />
       <text
@@ -253,7 +287,7 @@ export function BrandMark({ className = 'h-16 w-32' }: IconProps): React.JSX.Ele
         fontFamily="system-ui, sans-serif"
         fontWeight="800"
         fontSize="24"
-        fill="#06202f"
+        style={{ fill: 'var(--skin-mark-text)' }}
       >
         2
       </text>
@@ -265,7 +299,7 @@ export function BrandMark({ className = 'h-16 w-32' }: IconProps): React.JSX.Ele
         fontFamily="system-ui, sans-serif"
         fontWeight="800"
         fontSize="24"
-        fill="#06202f"
+        style={{ fill: 'var(--skin-mark-text)' }}
       >
         2
       </text>

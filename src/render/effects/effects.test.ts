@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../core/progression.ts';
 import { parseBoard } from '../../core/parse.ts';
 import { DARK_THEME } from '../theme.ts';
-import { DEFAULT_SOLVE_EFFECT, networkDelays, SOLVE_EFFECTS, solveEffectById } from './index.ts';
+import { SKIN_SETS } from '../../config/skins.ts';
+import {
+  DEFAULT_SOLVE_EFFECT,
+  EFFECT_FOR_SET,
+  networkDelays,
+  SOLVE_EFFECTS,
+  solveEffectById,
+  solveEffectForSet,
+} from './index.ts';
 import type { EffectFrame } from './types.ts';
 
 // Eine Kette aus drei Inseln in einer Zeile: 1 — 2 — 1.
@@ -46,10 +54,14 @@ describe('SOLVE_EFFECTS', () => {
     }
   });
 
-  it('startet mit derselben Animation, die der Spielstand als Standard kennt', () => {
-    // `src/core/` darf die Zeichenschicht nicht importieren und speichert die
-    // Kennung deshalb als Text. Dieser Test haelt beide Seiten gleich.
-    expect(DEFAULT_SETTINGS.solveEffect).toBe(DEFAULT_SOLVE_EFFECT.id);
+  it('hat fuer jedes Skin-Set eine vorhandene Animation', () => {
+    for (const set of SKIN_SETS) {
+      const id = EFFECT_FOR_SET[set.id];
+      expect(id, set.id).toBeDefined();
+      expect(SOLVE_EFFECTS.some((effect) => effect.id === id)).toBe(true);
+    }
+    // Das Standard-Set startet mit der Standard-Animation.
+    expect(solveEffectForSet(DEFAULT_SETTINGS.skins.effect)).toBe(DEFAULT_SOLVE_EFFECT);
   });
 
   it('faellt bei unbekannter Kennung auf die Standard-Animation zurueck', () => {

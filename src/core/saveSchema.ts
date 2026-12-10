@@ -1,4 +1,6 @@
 import { DIFFICULTIES, STARS, STORAGE, type Difficulty } from '../config/game.ts';
+import { SKIN_GROUPS, type SkinGroup } from '../config/skins.ts';
+import { DEFAULT_SKINS, skinSetById, type SkinSelection } from './skins.ts';
 import {
   createDefaultSave,
   DEFAULT_SETTINGS,
@@ -139,12 +141,33 @@ function readSettings(value: unknown, fallback: Settings): Settings {
     vibration: readBoolean(value['vibration'], DEFAULT_SETTINGS.vibration),
     leftHanded: readBoolean(value['leftHanded'], DEFAULT_SETTINGS.leftHanded),
     colorblind: readBoolean(value['colorblind'], DEFAULT_SETTINGS.colorblind),
-    solveEffect: readOptionalString(value['solveEffect']) ?? DEFAULT_SETTINGS.solveEffect,
+    // Unbekannte Felder wie das fruehere `solveEffect` fallen hier still weg.
+    skins: readSkins(value['skins']),
     locale: isLocale(locale) ? locale : DEFAULT_SETTINGS.locale,
     // Fehlt das Feld, stammt der Spielstand aus einer Fassung ohne
     // Sprachwahl — dort war die Sprache nie eine Entscheidung des Spielers.
     localeChosen: readBoolean(value['localeChosen'], DEFAULT_SETTINGS.localeChosen),
   };
+}
+
+/**
+ * Wahl je Gruppe einzeln lesen. Eine unbekannte Kennung — etwa aus einer
+ * neueren Version — faellt auf das Standard-Set zurueck. Ob ein Set frei ist,
+ * wird hier bewusst **nicht** geprueft: das haengt an den Sternen und wird
+ * beim Anzeigen entschieden (`effectiveSkins`).
+ */
+function readSkins(value: unknown): SkinSelection {
+  if (!isRecord(value)) {
+    return DEFAULT_SKINS;
+  }
+  const result: Record<SkinGroup, string> = { ...DEFAULT_SKINS };
+  for (const group of SKIN_GROUPS) {
+    const id = value[group];
+    if (typeof id === 'string' && skinSetById(id) !== undefined) {
+      result[group] = id;
+    }
+  }
+  return result;
 }
 
 function isLocale(value: unknown): value is Locale {

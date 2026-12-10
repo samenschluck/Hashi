@@ -1,7 +1,7 @@
 import { RENDER } from '../config/game.ts';
 import type { Board, Cell } from '../core/types.ts';
 import { cellToScreen, islandRadius, type BoardView } from './view.ts';
-import { DARK_THEME, type BoardTheme } from './theme.ts';
+import { DARK_THEME, type BoardTheme, type EffectColors } from './theme.ts';
 import { networkDelays, type SolveEffect } from './effects/index.ts';
 import type { EffectBridge, EffectIsland } from './effects/types.ts';
 
@@ -65,6 +65,7 @@ export class BoardRenderer {
   /** Laufende Loesungs-Animation samt der einmal berechneten Netz-Reihenfolge. */
   private effect: {
     readonly effect: SolveEffect;
+    readonly colors: EffectColors;
     readonly start: number;
     readonly startIsland: number;
     readonly delays: Float32Array;
@@ -150,6 +151,7 @@ export class BoardRenderer {
    */
   startEffect(
     effect: SolveEffect,
+    colors: EffectColors,
     board: Board,
     counts: ArrayLike<number>,
     startIsland: number,
@@ -157,6 +159,7 @@ export class BoardRenderer {
   ): void {
     this.effect = {
       effect,
+      colors,
       start: now,
       startIsland,
       delays: networkDelays(board, counts, startIsland),
@@ -319,7 +322,14 @@ export class BoardRenderer {
     context.save();
     this.effect.effect.draw({
       context,
-      theme: this.theme,
+      // Die Animation gehoert zu ihrem eigenen Set: Ihre Farben kommen von
+      // dort, nicht von den Inseln. Animationen zeichnen mit `selection` und
+      // `hint`, also werden genau diese beiden ersetzt.
+      theme: {
+        ...this.theme,
+        selection: this.effect.colors.primary,
+        hint: this.effect.colors.secondary,
+      },
       progress,
       cell: view.cell,
       width: this.cssWidth,
@@ -342,6 +352,21 @@ export class BoardRenderer {
     // App-Hintergrunds laeuft dann ohne Kante unter dem Brett weiter.
     if (this.theme.background !== null) {
       context.fillStyle = this.theme.background;
+      context.fillRect(0, 0, this.cssWidth, this.cssHeight);
+    }
+    if (this.theme.backgroundGlow !== null) {
+      const radius = Math.max(this.cssWidth, this.cssHeight) * 0.6;
+      const glow = context.createRadialGradient(
+        this.cssWidth / 2,
+        this.cssHeight / 2,
+        0,
+        this.cssWidth / 2,
+        this.cssHeight / 2,
+        radius,
+      );
+      glow.addColorStop(0, this.theme.backgroundGlow);
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      context.fillStyle = glow;
       context.fillRect(0, 0, this.cssWidth, this.cssHeight);
     }
 

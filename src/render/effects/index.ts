@@ -15,6 +15,25 @@ export { networkDelays } from './network.ts';
  */
 export const SOLVE_EFFECTS: readonly SolveEffect[] = [LIGHT_WAVE, SPARKLE_BURST, RIPPLE];
 
+/**
+ * Animation je Skin-Set (Gruppe „Animation"). Die Farben kommen aus der
+ * Palette des Sets (`effectColors`), damit dieselbe Welle in jedem Set anders
+ * aussieht. Ein Test prueft, dass jedes Set hier steht.
+ */
+export const EFFECT_FOR_SET: Readonly<Record<string, string>> = {
+  'night-sea': 'light-wave',
+  ember: 'sparkle-burst',
+  forest: 'ripple',
+  amethyst: 'light-wave',
+  glacier: 'ripple',
+  moonlight: 'light-wave',
+  sakura: 'sparkle-burst',
+};
+
+export function solveEffectForSet(setId: string): SolveEffect {
+  return solveEffectById(EFFECT_FOR_SET[setId] ?? DEFAULT_SOLVE_EFFECT.id);
+}
+
 /** Die Animation, mit der jeder Spieler startet. */
 export const DEFAULT_SOLVE_EFFECT: SolveEffect = LIGHT_WAVE;
 

@@ -8,6 +8,7 @@ import {
   ChartIcon,
   ChevronRightIcon,
   GearIcon,
+  PaletteIcon,
   PlayIcon,
 } from '../components/Icons.tsx';
 import { SplitFlag } from '../components/LanguageSwitch.tsx';
@@ -27,7 +28,7 @@ export function MenuScreen(): React.JSX.Element {
   return (
     <div className="screen-column animate-screen-in flex h-full flex-col justify-between gap-6 overflow-y-auto px-6 pt-10 pb-6">
       <div className="flex flex-col items-center text-center">
-        <BrandMark className="h-14 w-28 drop-shadow-[0_8px_24px_rgb(14_165_233_/_0.35)]" />
+        <BrandMark className="h-14 w-28 drop-shadow-[0_8px_24px_var(--skin-accent-shadow)]" />
         <h1 className="brand-text mt-4 text-5xl font-extrabold tracking-tight">{t('app.name')}</h1>
         <p className="mt-2 text-sm font-medium tracking-wide text-slate-400">{t('app.tagline')}</p>
       </div>
@@ -51,6 +52,13 @@ export function MenuScreen(): React.JSX.Element {
             disabled={busy}
             onClick={() => {
               navigate('daily');
+            }}
+          />
+          <MenuRow
+            icon={<PaletteIcon />}
+            label={t('menu.skins')}
+            onClick={() => {
+              navigate('skins');
             }}
           />
           <MenuRow

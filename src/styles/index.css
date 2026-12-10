@@ -79,6 +79,133 @@
   color-scheme: dark;
 }
 
+/* Oberflaechen-Skin „Nachtmeer" (Gruppe „Oberflaeche"). Steht ausdruecklich
+   auch am Attribut: Eine Vorschaukarte fuer „Nachtmeer" in einer gerade rot
+   eingefaerbten App muss die Farben zuruecksetzen, statt sie zu erben. Die
+   Tailwind-Werte sind dieselben wie in `tailwindcss/theme.css`. */
+:root,
+[data-menu-skin='night-sea'] {
+  --color-sky-100: oklch(95.1% 0.026 236.824);
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+  --color-sky-300: oklch(82.8% 0.111 230.318);
+  --color-sky-400: oklch(74.6% 0.16 232.661);
+  --color-sky-500: oklch(68.5% 0.169 237.323);
+  --color-teal-300: oklch(85.5% 0.138 181.071);
+  --color-slate-50: oklch(98.4% 0.003 247.858);
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-slate-950: oklch(12.9% 0.042 264.695);
+  --color-board-bg: #0f172a;
+  --color-board-surface: #1e293b;
+  --color-island: #e2e8f0;
+  --color-accent: #38bdf8;
+
+  --skin-accent-from: #4cc9fb;
+  --skin-accent-to: #0ea5e9;
+  --skin-on-accent: #04131f;
+  --skin-accent-shadow: rgb(14 165 233 / 0.75);
+  --skin-brand-from: #f8fbff;
+  --skin-brand-to: #a9dcf5;
+  --skin-glow-a: rgb(56 189 248 / 0.13);
+  --skin-glow-b: rgb(45 212 191 / 0.07);
+  --skin-dialog: #111c31;
+  --skin-notice: rgb(22 35 58 / 0.95);
+  --skin-mark-from: #7dd8fb;
+  --skin-mark-to: #0ea5e9;
+  --skin-mark-line: #94a3b8;
+  --skin-mark-text: #06202f;
+}
+
+/*
+ * Oberflaechen-Skins.
+ *
+ * Ein Farb-Set braucht nur drei Zahlen: Farbton (`--skin-h`), Buntheit
+ * (`--skin-c`) und einen zweiten Farbton fuer den Nebenschein (`--skin-h2`).
+ * Daraus entsteht unten die ganze Farbwelt — auch die Tailwind-Farben `sky`
+ * (Akzent) und `slate` (Grautoene) werden umgefaerbt, damit jeder Bildschirm
+ * mitzieht, ohne selbst etwas davon zu wissen.
+ *
+ * Gruen, Rot und Bernstein (`emerald`, `rose`, `amber`) bleiben unberuehrt:
+ * Sie tragen Bedeutungen (fertig, zu viel, Tipp) und sehen in jedem Set gleich
+ * aus.
+ *
+ * Das Attribut steht am `<html>`-Element; Vorschaukarten im Skin-Menue setzen
+ * es auf sich selbst und zeigen so ein anderes Set, ohne die App umzufaerben.
+ */
+[data-menu-skin]:not([data-menu-skin='night-sea']) {
+  --color-sky-100: oklch(0.95 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --color-sky-200: oklch(0.9 calc(var(--skin-c) * 0.55) var(--skin-h));
+  --color-sky-300: oklch(0.84 calc(var(--skin-c) * 0.8) var(--skin-h));
+  --color-sky-400: oklch(0.76 var(--skin-c) var(--skin-h));
+  --color-sky-500: oklch(0.68 var(--skin-c) var(--skin-h));
+  --color-teal-300: oklch(0.85 calc(var(--skin-c) * 0.8) var(--skin-h2));
+
+  --color-slate-50: oklch(0.98 0.005 var(--skin-h));
+  --color-slate-100: oklch(0.96 0.01 var(--skin-h));
+  --color-slate-200: oklch(0.92 0.015 var(--skin-h));
+  --color-slate-300: oklch(0.86 0.02 var(--skin-h));
+  --color-slate-400: oklch(0.71 0.025 var(--skin-h));
+  --color-slate-500: oklch(0.56 0.03 var(--skin-h));
+  --color-slate-600: oklch(0.45 0.03 var(--skin-h));
+  --color-slate-950: oklch(0.13 0.03 var(--skin-h));
+
+  --color-board-bg: oklch(0.2 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --color-board-surface: oklch(0.28 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --color-island: oklch(0.93 0.012 var(--skin-h));
+  --color-accent: oklch(0.76 var(--skin-c) var(--skin-h));
+
+  --skin-accent-from: oklch(0.8 var(--skin-c) var(--skin-h));
+  --skin-accent-to: oklch(0.67 var(--skin-c) var(--skin-h));
+  --skin-on-accent: oklch(0.2 calc(var(--skin-c) * 0.4) var(--skin-h));
+  --skin-accent-shadow: oklch(0.67 var(--skin-c) var(--skin-h) / 0.75);
+  --skin-brand-from: oklch(0.98 0.01 var(--skin-h));
+  --skin-brand-to: oklch(0.86 calc(var(--skin-c) * 0.6) var(--skin-h));
+  --skin-glow-a: oklch(0.75 var(--skin-c) var(--skin-h) / 0.13);
+  --skin-glow-b: oklch(0.8 var(--skin-c) var(--skin-h2) / 0.07);
+  --skin-dialog: oklch(0.23 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --skin-notice: oklch(0.27 calc(var(--skin-c) * 0.3) var(--skin-h) / 0.95);
+  --skin-mark-from: oklch(0.86 calc(var(--skin-c) * 0.8) var(--skin-h));
+  --skin-mark-to: oklch(0.67 var(--skin-c) var(--skin-h));
+  --skin-mark-line: oklch(0.71 0.025 var(--skin-h));
+  --skin-mark-text: oklch(0.2 calc(var(--skin-c) * 0.4) var(--skin-h));
+}
+
+/* Ein Eintrag je Farb-Set. Neues Set: hier, in `SKIN_SETS` und in `theme.ts`. */
+[data-menu-skin='ember'] {
+  --skin-h: 32;
+  --skin-c: 0.16;
+  --skin-h2: 60;
+}
+[data-menu-skin='forest'] {
+  --skin-h: 145;
+  --skin-c: 0.14;
+  --skin-h2: 110;
+}
+[data-menu-skin='amethyst'] {
+  --skin-h: 300;
+  --skin-c: 0.15;
+  --skin-h2: 340;
+}
+[data-menu-skin='glacier'] {
+  --skin-h: 205;
+  --skin-c: 0.11;
+  --skin-h2: 250;
+}
+[data-menu-skin='moonlight'] {
+  --skin-h: 265;
+  --skin-c: 0.03;
+  --skin-h2: 265;
+}
+[data-menu-skin='sakura'] {
+  --skin-h: 350;
+  --skin-c: 0.13;
+  --skin-h2: 30;
+}
+
 html,
 body,
 #root {
@@ -92,8 +219,8 @@ body {
      Darueber ein schwacher Lichtschein von oben, der dem Bildschirm Tiefe gibt. */
   background-color: var(--color-board-bg);
   background-image:
-    radial-gradient(120% 55% at 50% -8%, rgb(56 189 248 / 0.13), transparent 62%),
-    radial-gradient(90% 45% at 100% 105%, rgb(45 212 191 / 0.07), transparent 60%);
+    radial-gradient(120% 55% at 50% -8%, var(--skin-glow-a), transparent 62%),
+    radial-gradient(90% 45% at 100% 105%, var(--skin-glow-b), transparent 60%);
   background-attachment: fixed;
   color: var(--color-island);
   font-family:
@@ -160,15 +287,15 @@ body {
 
 /* Hauptaktion: Himmelblau mit leichtem Verlauf und Leuchten. */
 .accent-fill {
-  background-image: linear-gradient(180deg, #4cc9fb 0%, #0ea5e9 100%);
-  color: #04131f;
+  background-image: linear-gradient(180deg, var(--skin-accent-from) 0%, var(--skin-accent-to) 100%);
+  color: var(--skin-on-accent);
   box-shadow:
-    0 8px 24px -10px rgb(14 165 233 / 0.75),
+    0 8px 24px -10px var(--skin-accent-shadow),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 
 .brand-text {
-  background-image: linear-gradient(180deg, #f8fbff 0%, #a9dcf5 100%);
+  background-image: linear-gradient(180deg, var(--skin-brand-from) 0%, var(--skin-brand-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

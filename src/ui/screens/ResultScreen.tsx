@@ -1,7 +1,7 @@
 import { STARS } from '../../config/game.ts';
 import type { TranslationKey } from '../../i18n/index.ts';
 import { useAppStore } from '../../state/appStore.ts';
-import { ClockIcon, TrophyIcon } from '../components/Icons.tsx';
+import { ClockIcon, PaletteIcon, TrophyIcon } from '../components/Icons.tsx';
 import { Button, Stars } from '../components/Ui.tsx';
 import { formatDuration } from '../format.ts';
 
@@ -66,6 +66,29 @@ export function ResultScreen(): React.JSX.Element {
                 note={null}
               />
             </div>
+            {result.unlockedSets.map((id) => (
+              // Freischalt-Moment: direkt hier zeigen, was neu ist, und den Weg
+              // ins Design-Menue anbieten.
+              <div
+                key={id}
+                data-menu-skin={id}
+                className="animate-pop-in mt-6 flex items-center gap-3 rounded-3xl bg-(--color-board-bg) py-2 pr-2 pl-4 text-left ring-2 ring-sky-400/60"
+              >
+                <PaletteIcon className="h-6 w-6 text-sky-300" />
+                <p className="flex-1 text-sm font-semibold text-slate-100">
+                  {t('skins.unlocked', { name: t(`skins.set.${id}` as TranslationKey) })}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    useAppStore.getState().navigate('skins');
+                  }}
+                  className="accent-fill min-h-12 rounded-2xl px-4 text-sm font-semibold"
+                >
+                  {t('skins.show')}
+                </button>
+              </div>
+            ))}
             {result.hintsUsed > 0 ? (
               <p className="mt-4 text-xs text-slate-400">
                 {t('result.hintsUsed', { count: result.hintsUsed })}

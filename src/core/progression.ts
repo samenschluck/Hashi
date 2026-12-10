@@ -1,5 +1,7 @@
 import { ADS, HINTS, STARS, STORAGE, type Difficulty } from '../config/game.ts';
 
+import { DEFAULT_SKINS, type SkinSelection } from './skins.ts';
+
 export type Locale = 'de' | 'en';
 
 export interface Settings {
@@ -14,13 +16,12 @@ export interface Settings {
    */
   readonly colorblind: boolean;
   /**
-   * Kennung der Loesungs-Animation (siehe `src/render/effects/`). Als Text
-   * gespeichert, weil `src/core/` die Zeichenschicht nicht kennt; unbekannte
-   * Kennungen faellt die Zeichenschicht selbst auf die Standard-Animation
-   * zurueck. Noch ohne Auswahl in der Oberflaeche — die kommt mit dem
-   * Skin-Menue (ROADMAP.md).
+   * Gewaehltes Skin-Set je Gruppe (siehe `src/config/skins.ts`). Gespeichert
+   * wird nur die Wahl; ob sie frei ist, wird aus den Sternen berechnet
+   * (`effectiveSkins`). Die Gruppe `effect` ersetzt das fruehere Feld
+   * `solveEffect`, das nie eine Auswahl in der Oberflaeche hatte.
    */
-  readonly solveEffect: string;
+  readonly skins: SkinSelection;
   readonly locale: Locale;
   /**
    * Hat der Spieler die Sprache selbst gewaehlt?
@@ -94,8 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vibration: true,
   leftHanded: false,
   colorblind: false,
-  // Muss `DEFAULT_SOLVE_EFFECT.id` entsprechen; ein Test haelt beides gleich.
-  solveEffect: 'light-wave',
+  skins: DEFAULT_SKINS,
   // Englisch, nicht Deutsch: `src/core/` kennt keine Systemsprache, deshalb ist
   // das hier der Wert fuer den Fall, dass sich keine ermitteln laesst. Beim
   // Start ersetzt ihn `detectLocale()`, siehe `appStore.init`.

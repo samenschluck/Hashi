@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { SkinSelection } from '../../core/skins.ts';
 import { GestureRecognizer, type GestureEvent } from '../../input/gestures.ts';
 import { BoardRenderer, type BoardGuide } from '../../render/boardRenderer.ts';
-import { solveEffectById } from '../../render/effects/index.ts';
-import { DARK_THEME } from '../../render/theme.ts';
+import { solveEffectForSet } from '../../render/effects/index.ts';
+import { composeBoardTheme, effectColors } from '../../render/theme.ts';
 import { computeView } from '../../render/view.ts';
 import { useGameStore } from '../../state/gameStore.ts';
 import { useElementSize } from '../hooks/useElementSize.ts';
@@ -10,8 +11,10 @@ import { useElementSize } from '../hooks/useElementSize.ts';
 export interface BoardCanvasProps {
   /** Farbenblind-Modus aus den Einstellungen. */
   readonly colorblind?: boolean;
-  /** Kennung der Loesungs-Animation, die jetzt laufen soll; `null` fuer keine. */
-  readonly celebrate?: string | null;
+  /** Gewaehltes Aussehen je Gruppe (bereits auf Freigeschaltetes beschraenkt). */
+  readonly skins: SkinSelection;
+  /** Laeuft jetzt die Loesungs-Animation? Welche, entscheidet `skins.effect`. */
+  readonly celebrate?: boolean;
   /** Wird einmal gerufen, wenn die Loesungs-Animation zu Ende ist. */
   readonly onCelebrationEnd?: () => void;
   /** Fuehrung im Tutorial. */
@@ -27,7 +30,8 @@ export interface BoardCanvasProps {
  */
 export function BoardCanvas({
   colorblind = false,
-  celebrate = null,
+  skins,
+  celebrate = false,
   onCelebrationEnd,
   guide = null,
 }: BoardCanvasProps): React.JSX.Element {
@@ -45,6 +49,8 @@ export function BoardCanvas({
   }, [onCelebrationEnd]);
 
   const size = useElementSize(containerRef);
+  const theme = useMemo(() => composeBoardTheme(skins), [skins]);
+  const effectSet = skins.effect;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,7 +79,7 @@ export function BoardCanvas({
         return;
       }
 
-      renderer.setTheme(DARK_THEME);
+      renderer.setTheme(theme);
       renderer.resize(size.width, size.height, window.devicePixelRatio);
       renderer.setView(computeView(board, size, store.zoom, store.panX, store.panY));
       renderer.draw({
@@ -127,7 +133,7 @@ export function BoardCanvas({
         frameRef.current = null;
       }
     };
-  }, [size, colorblind, guide]);
+  }, [size, colorblind, guide, theme]);
 
   // Loesungs-Animation starten oder beenden.
   useEffect(() => {
@@ -135,7 +141,7 @@ export function BoardCanvas({
     if (!renderer) {
       return;
     }
-    if (celebrate === null) {
+    if (!celebrate) {
       renderer.stopEffect();
       return;
     }
@@ -148,9 +154,15 @@ export function BoardCanvas({
     const lastEdge =
       store.lastChangedEdge === null ? undefined : board.edges[store.lastChangedEdge];
     celebrationReportedRef.current = false;
-    renderer.startEffect(solveEffectById(celebrate), board, store.counts, lastEdge?.a ?? 0);
+    renderer.startEffect(
+      solveEffectForSet(effectSet),
+      effectColors(effectSet),
+      board,
+      store.counts,
+      lastEdge?.a ?? 0,
+    );
     requestDrawRef.current?.();
-  }, [celebrate]);
+  }, [celebrate, effectSet]);
 
   // Gestenerkennung mit dem jeweils aktuellen Blickfeld versorgen.
   useEffect(() => {

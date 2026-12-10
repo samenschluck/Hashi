@@ -448,6 +448,54 @@ Die Seite „Spielregeln" bleibt zum Nachlesen erreichbar, von der Abschlusskart
 Tutorials aus. Die Führung auf dem Brett (pulsierende Ringe, gestrichelte Ziel-Brücke)
 zeichnet der Renderer über ein eigenes `guide`-Feld.
 
+## Designs (Skins), Teil 1: Gerüst und Farbwelten (Dezember 2026)
+
+Noch **nicht** freigegeben und nicht gebaut. Plan und offene Punkte: `ROADMAP.md`.
+
+**Aufbau.** Ein Set liefert ein Aussehen für jede von sechs Gruppen: Oberfläche,
+Spielfeld, Inseln, Brücken, Mauern, Animation. Freigeschaltet wird ein Set als Ganzes,
+danach ist alles frei mischbar. Im neuen Menüpunkt **„Designs"** hat jede Gruppe einen
+Reiter; der Reiter „Sets" hat je Set den Knopf „Ganzes Set anziehen". Oben steht eine
+Live-Vorschau mit dem echten Renderer auf einem kleinen Brett, das fertig, zu viel, Tipp,
+„?" und Mauer zugleich zeigt. Gesperrte Teile lassen sich in der Vorschau ansehen, mit
+Schloss und Fortschritt („60 / 80 Sterne").
+
+- **Katalog** in `src/config/skins.ts`: Kennung, Stufe (`color` / `theme`), benötigte
+  Sterne. Es zählen nur Kampagnen-Sterne (Kennungen `easy-0001` usw.), nicht Tagesrätsel
+  und Endlos-Modus.
+- **Freischaltungen werden berechnet, nicht gespeichert** (`src/core/skins.ts`). Im
+  Spielstand steht nur die Wahl je Gruppe (`settings.skins`). Eine gesperrte oder
+  unbekannte Wahl wird als „Nachtmeer" angezeigt, ohne die Wahl zu löschen. Das frühere
+  Feld `solveEffect` (nie in der Oberfläche wählbar) entfällt beim Einlesen.
+- **Brett:** `src/render/theme.ts` setzt das Thema aus den Gruppen zusammen
+  (`composeBoardTheme`). Fertig, zu viel, Tipp und „?" kommen in jedem Set aus denselben
+  Farben. Neu ist ein weicher Lichtschein auf dem Spielfeld (`backgroundGlow`).
+- **Oberfläche:** über das Attribut `data-menu-skin` am `<html>`. Ein Set braucht in
+  `index.css` nur Farbton, Buntheit und Nebenfarbton; daraus werden Akzent (`sky`),
+  Grautöne (`slate`), Hintergrund, Dialoge und App-Zeichen abgeleitet. Grün, Rot und
+  Bernstein bleiben unberührt. Die Vorschaukarten setzen das Attribut auf sich selbst.
+- **Animation:** jedes Set hat eine der drei vorhandenen Animationen in eigenen Farben
+  (`EFFECT_FOR_SET`).
+- **Freischalt-Moment:** Wird mit einem Lösen ein Set frei, zeigt der Ergebnisbildschirm
+  „Neues Design frei: Wald" mit Knopf „Ansehen".
+
+**Farbwelten (Stufe 1):** Nachtmeer (0), Glut (10), Wald (25), Amethyst (50),
+Gletscher (80), Mondlicht (110), Kirschblüte (150 Sterne). Beschrieben in OKLCH, damit
+gleiche Helligkeitswerte in jedem Farbton gleich gut lesbar sind. Bei Glut und Wald sind
+die Inselkörper fast neutral, damit eine normale Insel nie wie „zu viel" oder „fertig"
+aussieht.
+
+**Geprüft:** `theme.test.ts` misst für jedes Set Kontrast der Ziffern (mindestens 7:1),
+Abstand normaler Inseln zu fertig/zu viel, Abstand Brücke zu Tipp und gleiche
+Bedeutungsfarben. Weitere Tests für Katalog, Kampagnen-Sterne, Rückfall bei gesperrter
+Wahl und das Einlesen alter Spielstände. Im Browser auf sieben Formaten angesehen:
+320×568, 360×740, 412×915, Telefon quer 915×412, 600×960, 800×1280, Tablet quer
+1280×800, ohne Konsolenfehler. Auf niedrigen Bildschirmen (unter 640 px Höhe) scrollt die
+Vorschau mit der Liste, sonst bliebe für die Liste kaum Platz.
+
+Bekannt: Startet die App mit einem anderen Oberflächen-Set als Nachtmeer, zeigt Android
+vor dem ersten Bild kurz das Nachtmeer-Blau (Startbildschirm des Systems).
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht

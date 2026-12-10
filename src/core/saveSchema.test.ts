@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STORAGE } from '../config/game.ts';
 import { createDefaultSave, recordSolved, type SaveData } from './progression.ts';
+import { DEFAULT_SKINS } from './skins.ts';
 import { deserializeSave, migrateSave, serializeSave } from './saveSchema.ts';
 
 const NOON = new Date(2026, 7, 19, 12, 0, 0).getTime();
@@ -45,6 +46,37 @@ describe('migrateSave', () => {
       expect(save.schemaVersion).toBe(STORAGE.schemaVersion);
       expect(save.levels).toEqual({});
     }
+  });
+
+  it('liest die Skin-Wahl Feld fuer Feld', () => {
+    // Ein Stand von vor den Skins hat noch `solveEffect` und keine `skins`:
+    // alles faellt auf „Nachtmeer", das alte Feld verschwindet.
+    const old = migrateSave(
+      { schemaVersion: 1, settings: { solveEffect: 'light-wave', sound: false } },
+      NOON,
+    );
+    expect(old.settings.skins).toEqual(DEFAULT_SKINS);
+    expect('solveEffect' in old.settings).toBe(false);
+    expect(old.settings.sound).toBe(false);
+
+    // Teilweise gefuellt, mit einer unbekannten Kennung und einer fremden Gruppe.
+    const partial = migrateSave(
+      {
+        schemaVersion: 1,
+        settings: { skins: { islands: 'forest', bridges: 'gibt-es-nicht', hats: 'ember' } },
+      },
+      NOON,
+    );
+    expect(partial.settings.skins).toEqual({ ...DEFAULT_SKINS, islands: 'forest' });
+    expect('hats' in partial.settings.skins).toBe(false);
+
+    // Und ein vollstaendiger Umlauf.
+    const save = createDefaultSave(NOON);
+    const chosen = {
+      ...save,
+      settings: { ...save.settings, skins: { ...DEFAULT_SKINS, menu: 'sakura', effect: 'ember' } },
+    };
+    expect(deserializeSave(serializeSave(chosen), NOON)).toEqual(chosen);
   });
 
   it('rettet, was lesbar ist, und ergaenzt den Rest', () => {

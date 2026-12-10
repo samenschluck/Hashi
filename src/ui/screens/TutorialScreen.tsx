@@ -11,6 +11,7 @@ import type { BoardGuide } from '../../render/boardRenderer.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { useGameStore } from '../../state/gameStore.ts';
 import { BoardCanvas } from '../components/BoardCanvas.tsx';
+import { useSkins } from '../hooks/useSkins.ts';
 import {
   BookIcon,
   BulbIcon,
@@ -34,7 +35,7 @@ import { prefersReducedMotion } from '../motion.ts';
 export function TutorialScreen(): React.JSX.Element {
   const t = useAppStore((store) => store.t);
   const back = useAppStore((store) => store.back);
-  const solveEffect = useAppStore((store) => store.save.settings.solveEffect);
+  const skins = useSkins();
   const colorblind = useAppStore((store) => store.save.settings.colorblind);
 
   const board = useGameStore((store) => store.board);
@@ -166,7 +167,8 @@ export function TutorialScreen(): React.JSX.Element {
         <BoardCanvas
           colorblind={colorblind}
           guide={guide}
-          celebrate={celebrating ? solveEffect : null}
+          skins={skins}
+          celebrate={celebrating}
           onCelebrationEnd={onCelebrationEnd}
         />
         {celebrating && !finished ? (

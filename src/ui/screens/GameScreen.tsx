@@ -3,6 +3,7 @@ import { useAdStore } from '../../state/adStore.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { useGameStore } from '../../state/gameStore.ts';
 import { BoardCanvas } from '../components/BoardCanvas.tsx';
+import { useSkins } from '../hooks/useSkins.ts';
 import {
   BulbIcon,
   ChevronLeftIcon,
@@ -31,7 +32,7 @@ export function GameScreen(): React.JSX.Element {
   const hint = useAppStore((store) => store.hint);
   const leftHanded = useAppStore((store) => store.save.settings.leftHanded);
   const colorblind = useAppStore((store) => store.save.settings.colorblind);
-  const solveEffect = useAppStore((store) => store.save.settings.solveEffect);
+  const skins = useSkins();
   const celebrating = useAppStore((store) => store.celebrating);
 
   const counts = useGameStore((store) => store.counts);
@@ -154,7 +155,8 @@ export function GameScreen(): React.JSX.Element {
       <main className="relative min-h-0 flex-1 px-2">
         <BoardCanvas
           colorblind={colorblind}
-          celebrate={celebrating ? solveEffect : null}
+          skins={skins}
+          celebrate={celebrating}
           onCelebrationEnd={onCelebrationEnd}
         />
         {celebrating ? (

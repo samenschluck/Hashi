@@ -36,29 +36,32 @@ erhalten, Darstellung an Kamera-Aussparung und Statusleiste.
 
 #### Grundidee
 
-Sterne sammeln schaltet Skins frei. Bisher haben Sterne keinen Zweck außer der Anzeige
-— mit Skins bekommen sie einen. Freigeschaltete Skins wählt man in einem eigenen
-**Skin-Menü** aus.
+Sterne sammeln schaltet Designs frei. Bisher haben Sterne keinen Zweck außer der Anzeige
+— mit Designs bekommen sie einen.
 
-**Anzahl:** viele, als „fette Update-Bombe". Die genaue Zahl wird erst bei der Umsetzung
-festgelegt.
+**Vom Betreiber festgelegt (Dezember 2026):**
 
-#### Kategorien
+- Designs kommen als **Sets**. Jedes Set gestaltet **alles**: Oberfläche (Hauptmenü und
+  alle Bildschirme), Spielfeld, Inseln, Brücken, Mauern und die Lösungs-Animation.
+- Alle Teile eines Sets haben **dieselbe Freischaltbedingung**.
+- Jede Gruppe hat ein **eigenes Auswahlmenü**, alles ist frei mischbar (z. B. Inseln aus
+  „Weltall", Brücken aus „Glut").
+- Jedes Set hat einen Knopf **„Ganzes Set anziehen"**.
+- **Zwei Stufen:**
+  1. **Farbwelten** — schnell frei, gleiche Formen, andere Farben (Rot, Grün, …).
+     ✅ Gerüst und sechs Farbwelten umgesetzt, siehe `PROGRESS.md`.
+  2. **Themen** — später frei, mit eigenen Grafiken. Erstes Thema: **Weltall** — Inseln
+     als zufällige Sterne und Planeten, Mauern als Kometen und so weiter. Grafiken mit
+     PixelLab (Pixel-Art), noch offen.
+- Muss auf allen Handy- und Tablet-Formaten funktionieren, hoch und quer.
 
-| Kategorie                   | Beispiele                                                 | Aufwand pro Skin                               |
-| --------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| **Inseln / Knotenpunkte**   | Kreis, Sechseck, Stein, Leuchtturm, Edelstein             | mittel — jede Form braucht eigenen Zeichencode |
-| **Brücken**                 | Linie, Holzplanken, Seil, Lichtstrahl, Kette              | mittel                                         |
-| **Mauern**                  | Block, Felsen, Ziegel, Hecke                              | klein bis mittel                               |
-| **Hintergrund / Spielfeld** | einfarbig, Verlauf, Raster, Wasserwellen, Sterne          | klein bis mittel                               |
-| **Schriftart**              | rund, kantig, handschriftlich, Pixel                      | klein                                          |
-| **Komplett-Paket**          | „Winter", „Retro", „Japan" — alles aufeinander abgestimmt | Summe der Teile                                |
+#### Noch offen für die Themen-Sets
 
-- **Mischen erlaubt:** Inseln aus einem Skin, Brücken aus einem anderen. Pakete setzen
-  alle Kategorien auf einmal.
-- **Schriftarten** müssen fest in die App, weil sie offline läuft — je etwa 20–100 KB.
-  Nur frei lizenzierte Schriften (z. B. OFL-Schriften von Google Fonts). Prüfstein sind
-  die **Ziffern**: Auf den Inseln stehen nur Zahlen, die auch klein lesbar bleiben müssen.
+- Weltall bauen, zeigen, freigeben lassen; danach zwei weitere Themen
+- Zeichencode für Grafik-Inseln und -Mauern: Bild statt Kreis, Zahl darüber; fertig und
+  zu viel als farbiger Ring um das Bild, damit die Lesbarkeit bleibt
+- Grafiken offline in der App (kein Nachladen), Größe im Blick behalten
+- Schwellen für Themen (Vorschlag: ab 250 Sternen)
 
 #### Feste Regel: Lesbarkeit geht vor
 
@@ -107,8 +110,8 @@ Bedingungen rund um die Tagesrätsel**, z. B.:
 #### Werbevideo-Skins für 24 Stunden
 
 - **Täglich** wird je Kategorie **ein zufälliger, noch nicht freigeschalteter Skin**
-  angeboten — **in allen Kategorien, die es gibt**: Knotenpunkte, Brücken, Mauern,
-  Hintergrund, Schriftart. Kommt später eine Kategorie hinzu, ist sie automatisch dabei.
+  angeboten — **in allen Kategorien, die es gibt**: Oberfläche, Spielfeld, Inseln,
+  Brücken, Mauern, Animation. Kommt später eine Kategorie hinzu, ist sie automatisch dabei.
 - **Pro Kategorie ein Werbevideo.** Wer es ansieht, kann diesen Skin **24 Stunden**
   benutzen.
 - Danach fällt er automatisch auf die vorherige Auswahl zurück.
@@ -145,12 +148,11 @@ Was der Kauf zusätzlich verlangt:
 
 #### Skin-Menü und Spielgefühl
 
-- Kategorien als Reiter: Inseln, Brücken, Mauern, Hintergrund, Schrift, Pakete
-- Gesperrte Skins mit Schloss, Bedingung und Fortschrittsbalken,
-  z. B. „73 / 100 Sterne in Mittel"
-- **Live-Vorschau** auf einem kleinen Beispielfeld vor der Auswahl
-- **Freischalt-Moment** auf dem Ergebnisbildschirm: „Neuer Skin freigeschaltet:
-  Holzbrücken" mit Knopf „Jetzt ausprobieren"
+- ✅ Reiter: Sets, Oberfläche, Spielfeld, Inseln, Brücken, Mauern, Animation
+- ✅ Gesperrte Skins mit Schloss, Bedingung und Fortschrittsbalken („60 / 80 Sterne")
+- ✅ **Live-Vorschau** auf einem kleinen Beispielfeld vor der Auswahl
+- ✅ **Freischalt-Moment** auf dem Ergebnisbildschirm: „Neues Design frei: Wald" mit
+  Knopf „Ansehen"
 - Bereich „Heute zum Ausprobieren" mit den vier täglichen Video-Skins
 
 #### Technische Leitplanken

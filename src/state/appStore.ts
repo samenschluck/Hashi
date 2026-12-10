@@ -19,6 +19,13 @@ import {
   type Settings,
 } from '../core/progression.ts';
 import { deserializeCounts } from '../core/parse.ts';
+import {
+  campaignStars,
+  isSkinSetUnlocked,
+  newlyUnlockedSkinSets,
+  selectionForSet,
+} from '../core/skins.ts';
+import type { SkinGroup } from '../config/skins.ts';
 import { loadLevel, loadPack } from '../data/puzzles.ts';
 import { TUTORIAL_PUZZLE } from '../data/tutorial.ts';
 import { detectLocale, translate, type TranslationKey } from '../i18n/index.ts';
@@ -39,7 +46,8 @@ export type Screen =
   | 'stats'
   | 'settings'
   | 'rules'
-  | 'tutorial';
+  | 'tutorial'
+  | 'skins';
 
 export type GameMode = 'campaign' | 'daily' | 'endless';
 
@@ -62,6 +70,8 @@ export interface LevelResult {
   readonly stars: number;
   /** War das die bisher beste Sternezahl fuer dieses Level? */
   readonly isNewBestStars: boolean;
+  /** Skin-Sets, die mit diesem Durchgang frei geworden sind. */
+  readonly unlockedSets: readonly string[];
 }
 
 export interface AppStore {
@@ -114,6 +124,10 @@ export interface AppStore {
   finishCelebration: () => void;
 
   updateSettings: (partial: Partial<Settings>) => void;
+  /** Ein Set in einer Gruppe ausruesten. Gesperrtes wird ignoriert. */
+  equipSkin: (group: SkinGroup, setId: string) => void;
+  /** Ein Set in allen Gruppen auf einmal ausruesten. */
+  equipSkinSet: (setId: string) => void;
   setConsentCompleted: (value: boolean) => void;
   clearProgress: () => Promise<void>;
   setNotice: (message: string | null) => void;
@@ -433,6 +447,7 @@ export const useAppStore = create<AppStore>((set, get) => {
 
       const previousBest = get().save.levels[active.levelId]?.bestTimeMs ?? null;
       const previousStars = get().save.levels[active.levelId]?.stars ?? 0;
+      const campaignBefore = campaignStars(get().save.levels);
       const hintsUsed = get().hintsUsedInLevel;
       const undosUsed = useGameStore.getState().undoCount;
       const stars = starsFor({ hintsUsed, undosUsed });
@@ -459,6 +474,7 @@ export const useAppStore = create<AppStore>((set, get) => {
           hintsUsed,
           stars,
           isNewBestStars: stars > previousStars,
+          unlockedSets: newlyUnlockedSkinSets(campaignBefore, campaignStars(next.levels)),
         },
         elapsedMs: timeMs,
         // Gespeichert ist alles sofort; der Bildschirmwechsel wartet auf die
@@ -487,6 +503,20 @@ export const useAppStore = create<AppStore>((set, get) => {
         // lesen kann, schliesst sie danach womoeglich gleich wieder.
         void flushSave();
       }
+    },
+
+    equipSkin: (group, setId) => {
+      if (!isSkinSetUnlocked(campaignStars(get().save.levels), setId)) {
+        return;
+      }
+      get().updateSettings({ skins: { ...get().save.settings.skins, [group]: setId } });
+    },
+
+    equipSkinSet: (setId) => {
+      if (!isSkinSetUnlocked(campaignStars(get().save.levels), setId)) {
+        return;
+      }
+      get().updateSettings({ skins: selectionForSet(setId) });
     },
 
     setConsentCompleted: (value) => {

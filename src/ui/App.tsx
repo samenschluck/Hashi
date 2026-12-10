@@ -14,6 +14,8 @@ import { RulesScreen } from './screens/RulesScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { TutorialScreen } from './screens/TutorialScreen.tsx';
+import { SkinsScreen } from './screens/SkinsScreen.tsx';
+import { useSkins } from './hooks/useSkins.ts';
 
 /** Wie lange eine kurze Rueckmeldung stehen bleibt. */
 const NOTICE_DURATION_MS = 2600;
@@ -23,6 +25,13 @@ export function App(): React.JSX.Element {
   const screen = useAppStore((store) => store.screen);
   const notice = useAppStore((store) => store.notice);
   const bannerHeightDp = useAdStore((store) => store.bannerHeightDp);
+  const menuSkin = useSkins().menu;
+
+  // Oberflaechen-Skin: Die Farben haengen in `index.css` am Attribut des
+  // Wurzelelements, jeder Bildschirm zieht damit von selbst mit.
+  useEffect(() => {
+    document.documentElement.dataset['menuSkin'] = menuSkin;
+  }, [menuSkin]);
 
   useEffect(() => {
     void useAppStore
@@ -105,6 +114,8 @@ function renderScreen(screen: Screen): React.JSX.Element {
       return <SettingsScreen />;
     case 'tutorial':
       return <TutorialScreen />;
+    case 'skins':
+      return <SkinsScreen />;
     case 'rules':
       return <RulesScreen />;
     case 'splash':
