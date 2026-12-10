@@ -173,7 +173,7 @@ describe('Probe-Design per Video', () => {
 
   it('gilt drei Stunden und faellt dann auf die Wahl davor zurueck', () => {
     const before = { ...DEFAULT_SKINS, islands: 'ember' };
-    const { skins, trial } = startTrial(before, null, 'japan', 0);
+    const { skins, trial } = startTrial(before, ctx(10), null, 'japan', 0);
     expect(skins).toEqual(selectionForSet('japan'));
     expect(trial.untilMs).toBe(3 * HOUR);
 
@@ -186,10 +186,19 @@ describe('Probe-Design per Video', () => {
 
   it('merkt sich bei einem zweiten Video die urspruengliche Wahl', () => {
     const before = selectionForSet('forest');
-    const first = startTrial(before, null, 'space', 0);
-    const second = startTrial(first.skins, first.trial, 'retro', HOUR);
+    const first = startTrial(before, ctx(30), null, 'space', 0);
+    const second = startTrial(first.skins, ctx(30), first.trial, 'retro', HOUR);
     expect(second.trial.previous).toEqual(before);
     expect(second.trial.untilMs).toBe(4 * HOUR);
+  });
+
+  it('behaelt die eigene Wahl auch bei einem neuen Video nach Ablauf', () => {
+    const before = selectionForSet('ember');
+    const first = startTrial(before, ctx(10), null, 'space', 0);
+    // Weltall ist abgelaufen, steht aber noch in der gespeicherten Wahl.
+    const second = startTrial(first.skins, ctx(10), first.trial, 'winter', 4 * HOUR);
+    expect(second.trial.previous).toEqual(before);
+    expect(effectiveSkins(second.skins, ctx(10), second.trial, 8 * HOUR)).toEqual(before);
   });
 });
 

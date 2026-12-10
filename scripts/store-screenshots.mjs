@@ -21,7 +21,7 @@ import { chromium } from 'playwright';
 const url = process.env.APP_URL ?? 'http://127.0.0.1:5173/';
 const locale = process.argv.find((value) => value.startsWith('--locale='))?.slice(9) ?? 'de';
 // Set fuer das Bild „Designs" (zum Vergleichen: --design=<Kennung>).
-const designSet = process.argv.find((value) => value.startsWith('--design='))?.slice(9) ?? 'space';
+const designSet = process.argv.find((value) => value.startsWith('--design='))?.slice(9) ?? 'aurora';
 const device = process.argv.find((value) => value.startsWith('--device='))?.slice(9) ?? 'phone';
 
 /**
@@ -250,7 +250,7 @@ await openLevel('medium', 4);
 await solvePart(0.5);
 await shot('spiel', captions.play);
 
-// 2 Designs: ein Brett im Themen-Set „Weltall". Angezogen als Probe-Design
+// 2 Designs: ein Brett im Set „Nordlicht" (Wahl des Betreibers). Angezogen als Probe-Design
 // (Wahl und Probe zusammen, wie nach dem Video), damit der Spielstand der Bilder
 // nicht 250 Sterne braucht. Danach zurueck auf die vorherige Wahl.
 const skinsBefore = await page.evaluate((designSet) => {

@@ -591,7 +591,7 @@ export const useAppStore = create<AppStore>((set, get) => {
         return null;
       }
       const now = effectiveNow(save, Date.now());
-      const next = startTrial(save.settings.skins, save.skinTrial, setId, now);
+      const next = startTrial(save.settings.skins, unlockContext(save), save.skinTrial, setId, now);
       mutate((current) =>
         touchClock(
           {

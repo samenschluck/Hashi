@@ -655,7 +655,11 @@ besondere Einzelteile.
 - Probe-Design per Video: jedes noch gesperrte ganze Set außer Farbwelten, künftige
   ganze Sets automatisch (`SKIN_TRIAL.excludedTiers`, `isTrialSet`).
 - Store-Bilder neu, mit neuem Bild „Über 60 Designs freispielen" (jetzt 8 je Format).
+  Gezeigt wird das Set „Nordlicht" (Wahl des Betreibers; `--design=` wählt ein anderes).
   Das Test-Menü der Entwicklerversion wird dabei ausgeblendet (`data-dev-panel`).
+- Codex-Befund behoben: Ein zweites Probe-Design nach Ablauf des ersten merkte sich
+  das abgelaufene Probe-Set als „vorher" — nach dem zweiten fiel man auf Nachtmeer
+  zurück. Jetzt gilt die tatsächlich angezeigte Wahl (Test in `skins.test.ts`).
 - Store-Texte: Abschnitt „Designs und Erfolge", Text „Neuigkeiten in 1.1.0" (de/en).
   Die veraltete Zeile „Dunkles und helles Erscheinungsbild" ist ersetzt — das helle
   Thema gibt es seit Langem nicht mehr.

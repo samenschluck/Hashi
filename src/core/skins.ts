@@ -226,16 +226,19 @@ export function pickTrialSet(
 /** Startet das Ausprobieren: ganzes Set an, alte Wahl gemerkt. */
 export function startTrial(
   chosen: SkinSelection,
+  context: UnlockContext,
   previousTrial: SkinTrial | null,
   setId: string,
   nowMs: number,
 ): { readonly skins: SkinSelection; readonly trial: SkinTrial } {
   // Laeuft noch ein Probe-Set, gilt dessen „vorher" weiter — sonst wuerde das
-  // alte Probe-Set selbst zur Wahl, auf die zurueckgefallen wird.
+  // alte Probe-Set selbst zur Wahl, auf die zurueckgefallen wird. Ist es schon
+  // abgelaufen, steht es trotzdem noch in `chosen`: Dann gilt, was tatsaechlich
+  // angezeigt wird, also die Wahl von davor.
   const previous =
     previousTrial !== null && activeTrialSet(previousTrial, nowMs) !== null
       ? previousTrial.previous
-      : chosen;
+      : effectiveSkins(chosen, context, previousTrial, nowMs);
   return {
     skins: selectionForSet(setId),
     trial: { setId, untilMs: nowMs + SKIN_TRIAL.durationMs, previous },
