@@ -20,6 +20,8 @@ import { chromium } from 'playwright';
 
 const url = process.env.APP_URL ?? 'http://127.0.0.1:5173/';
 const locale = process.argv.find((value) => value.startsWith('--locale='))?.slice(9) ?? 'de';
+// Set fuer das Bild „Designs" (zum Vergleichen: --design=<Kennung>).
+const designSet = process.argv.find((value) => value.startsWith('--design='))?.slice(9) ?? 'space';
 const device = process.argv.find((value) => value.startsWith('--device='))?.slice(9) ?? 'phone';
 
 /**
@@ -251,25 +253,25 @@ await shot('spiel', captions.play);
 // 2 Designs: ein Brett im Themen-Set „Weltall". Angezogen als Probe-Design
 // (Wahl und Probe zusammen, wie nach dem Video), damit der Spielstand der Bilder
 // nicht 250 Sterne braucht. Danach zurueck auf die vorherige Wahl.
-const skinsBefore = await page.evaluate(() => {
+const skinsBefore = await page.evaluate((designSet) => {
   const app = window.__bridgeletApp;
   const { save } = app.getState();
-  const space = Object.fromEntries(
-    Object.keys(save.settings.skins).map((group) => [group, 'space']),
+  const chosen = Object.fromEntries(
+    Object.keys(save.settings.skins).map((group) => [group, designSet]),
   );
   app.setState({
     save: {
       ...save,
-      settings: { ...save.settings, skins: space },
+      settings: { ...save.settings, skins: chosen },
       skinTrial: {
-        setId: 'space',
+        setId: designSet,
         untilMs: Date.now() + 60 * 60 * 1000,
         previous: save.settings.skins,
       },
     },
   });
   return save.settings.skins;
-});
+}, designSet);
 await openLevel('medium', 12);
 await solvePart(0.55);
 await page.waitForTimeout(800);
