@@ -574,6 +574,24 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
   Sterne auf 0, Rätsel fast lösen, jedes Design mit einem Tipp, Spielstand löschen.
   Dafür neue Store-Aktion `devSetCampaignStars`.
 
+## Designs, Teil 4: Probe-Design per Video und scrollbare Reiter (Dezember 2026)
+
+- **Themen-Design ausprobieren:** Karte oben im Reiter „Sets". Nach einem vollständig
+  angesehenen Werbevideo zieht `startSkinTrial` ein zufälliges, noch gesperrtes
+  Themen-Set für 3 Stunden ganz an (`SKIN_TRIAL` in `src/config/skins.ts`); nie zweimal
+  hintereinander dasselbe. Die Wahl von vorher steht in `save.skinTrial.previous`, und
+  `effectiveSkins` fällt nach Ablauf darauf zurück, ohne Neustart (`useSkinTrial`
+  zeichnet beim Ablauf neu). Während der Probe lässt sich das Set auch teilweise
+  anziehen; es trägt das Schild „Probe". Sind alle Themen frei, verschwindet die Karte.
+- Uhr zurückstellen hilft nicht (`effectiveNow`); ein gespeichertes Ende weiter als
+  3 Stunden in der Zukunft wird beim Laden gekürzt. Neues Spielstand-Feld `skinTrial`,
+  Feld für Feld gelesen, mit Test.
+- Mit `adsRemoved` gibt es das Probe-Design ohne Video. Abgebrochenes Video: nichts
+  passiert.
+- **Reiter scrollen am PC:** Das Mausrad dreht die Reiterzeile seitwärts, Ziehen mit
+  gedrückter Maus geht auch, der gewählte Reiter rückt ins Bild, weiche Kanten zeigen,
+  dass es weitergeht. Am Handy wie bisher wischen.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht

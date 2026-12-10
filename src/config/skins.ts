@@ -58,3 +58,13 @@ export const SKIN_SETS: readonly SkinSetDefinition[] = [
   { id: 'japan', tier: 'theme', starsRequired: 850 },
   { id: 'retro', tier: 'theme', starsRequired: 1100 },
 ];
+
+/**
+ * Probe-Design per Werbevideo: ein zufaelliges, noch gesperrtes Set der Stufe
+ * `tier` fuer `durationMs`. Danach faellt jede Gruppe auf die Wahl von vorher
+ * zurueck. Eigenes Angebot, zaehlt nicht zum Tageslimit der Tipp-Videos.
+ */
+export const SKIN_TRIAL = {
+  tier: 'theme' as SkinTier,
+  durationMs: 3 * 60 * 60 * 1000,
+} as const;

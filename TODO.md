@@ -151,6 +151,14 @@ Oberfläche neu erzeugen.
 
 ---
 
+## 🟣 Vor dem Update 1.1.0 (Designs) auf dem Gerät prüfen
+
+- Probe-Design per Video: echtes belohntes Video ansehen → zufälliges Themen-Design ist
+  3 Stunden frei, danach kommt die alte Wahl zurück. Testanzeigen nutzen, **nie** eine
+  echte eigene Anzeige ansehen.
+- Themen-Grafiken und Ringe auf echtem Handy und Tablet: Bildrate beim Lösen, Schärfe
+  der Pixel-Art.
+
 ## 🔵 Laufender Betrieb
 
 - **Anfragen zu Datenschutzrechten** — Vorlagen und Fristen in

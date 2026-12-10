@@ -1,6 +1,6 @@
 import { ADS, HINTS, STARS, STORAGE, type Difficulty } from '../config/game.ts';
 
-import { DEFAULT_SKINS, type SkinSelection } from './skins.ts';
+import { DEFAULT_SKINS, type SkinSelection, type SkinTrial } from './skins.ts';
 
 export type Locale = 'de' | 'en';
 
@@ -80,6 +80,8 @@ export interface SaveData {
     readonly hintsSpent: number;
     readonly solvedByDifficulty: Readonly<Record<Difficulty, number>>;
   };
+  /** Laufendes oder zuletzt abgelaufenes Probe-Design (`SKIN_TRIAL`). */
+  readonly skinTrial: SkinTrial | null;
   readonly clock: {
     /**
      * Zuletzt gesehener Zeitstempel. Springt die Systemzeit zurueck, wird der
@@ -118,6 +120,7 @@ export function createDefaultSave(nowMs = Date.now()): SaveData {
       hintsSpent: 0,
       solvedByDifficulty: { easy: 0, medium: 0, hard: 0, expert: 0 },
     },
+    skinTrial: null,
     clock: { lastSeenEpochMs: nowMs },
   };
 }

@@ -13,8 +13,9 @@ export interface RewardDialogProps {
 /**
  * „Keine Tipps mehr — Video ansehen?"
  *
- * Die einzige Belohnung im Spiel sind Tipps, und sie gibt es erst nach einem
- * **vollstaendig** angesehenen Video. Ein Abbruch kostet nichts und bringt nichts.
+ * Belohnung sind hier Tipps (die zweite Belohnung, ein Probe-Design, steht in
+ * `SkinTrialCard`), und es gibt sie erst nach einem **vollstaendig** angesehenen
+ * Video. Ein Abbruch kostet nichts und bringt nichts.
  *
  * Drei Faelle fuehren dazu, dass der Knopf gesperrt ist — und in allen dreien
  * steht eine klare Meldung statt eines Endlos-Spinners:

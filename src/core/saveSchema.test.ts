@@ -155,4 +155,41 @@ describe('migrateSave', () => {
     expect(save.hints.balance).toBe(0);
     expect(save.stats.hintsSpent).toBe(0);
   });
+
+  it('liest das Probe-Design und kuerzt ein zu langes Ende', () => {
+    const three = 3 * 60 * 60 * 1000;
+    expect(createDefaultSave(NOON).skinTrial).toBeNull();
+    expect(migrateSave({ schemaVersion: 1 }, NOON).skinTrial).toBeNull();
+
+    const ok = migrateSave(
+      {
+        schemaVersion: 1,
+        clock: { lastSeenEpochMs: NOON },
+        skinTrial: { setId: 'winter', untilMs: NOON + 1000, previous: { islands: 'forest' } },
+      },
+      NOON,
+    );
+    expect(ok.skinTrial).toEqual({
+      setId: 'winter',
+      untilMs: NOON + 1000,
+      previous: { ...DEFAULT_SKINS, islands: 'forest' },
+    });
+
+    // Farb-Sets und Unbekanntes gibt es nicht zum Ausprobieren.
+    for (const setId of ['ember', 'gibt-es-nicht', 42]) {
+      expect(
+        migrateSave({ schemaVersion: 1, skinTrial: { setId, untilMs: NOON + 1 } }, NOON).skinTrial,
+      ).toBeNull();
+    }
+
+    const tooLong = migrateSave(
+      {
+        schemaVersion: 1,
+        clock: { lastSeenEpochMs: NOON },
+        skinTrial: { setId: 'retro', untilMs: NOON + 100 * three },
+      },
+      NOON,
+    );
+    expect(tooLong.skinTrial?.untilMs).toBe(NOON + three);
+  });
 });

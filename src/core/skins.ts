@@ -3,6 +3,7 @@ import {
   DEFAULT_SKIN_SET,
   SKIN_GROUPS,
   SKIN_SETS,
+  SKIN_TRIAL,
   type SkinGroup,
   type SkinSetDefinition,
 } from '../config/skins.ts';
@@ -62,15 +63,98 @@ export function newlyUnlockedSkinSets(starsBefore: number, starsAfter: number): 
 }
 
 /**
- * Was tatsaechlich angezeigt wird. Eine gespeicherte Wahl, die (noch) nicht
- * frei ist oder unbekannt ist, faellt auf das Standard-Set zurueck — ohne die
- * gespeicherte Wahl zu ueberschreiben.
+ * Ein Set zum Ausprobieren, freigeschaltet durch ein Werbevideo
+ * (`SKIN_TRIAL`). `previous` ist die Wahl von vorher; auf sie faellt jede
+ * Gruppe zurueck, sobald die Zeit um ist.
  */
-export function effectiveSkins(chosen: SkinSelection, stars: number): SkinSelection {
+export interface SkinTrial {
+  readonly setId: string;
+  readonly untilMs: number;
+  readonly previous: SkinSelection;
+}
+
+/** Das gerade ausprobierte Set, oder `null`, wenn keins laeuft. */
+export function activeTrialSet(trial: SkinTrial | null, nowMs: number): string | null {
+  return trial !== null && nowMs < trial.untilMs ? trial.setId : null;
+}
+
+/** Frei — durch Sterne oder weil es gerade ausprobiert wird. */
+export function isSkinSetAvailable(
+  stars: number,
+  id: string,
+  trial: SkinTrial | null,
+  nowMs: number,
+): boolean {
+  return isSkinSetUnlocked(stars, id) || activeTrialSet(trial, nowMs) === id;
+}
+
+/** Sets, die ein Video zum Ausprobieren anbieten kann: gesperrt und gut genug. */
+export function trialCandidates(stars: number): readonly string[] {
+  return SKIN_SETS.filter((set) => set.tier === SKIN_TRIAL.tier && stars < set.starsRequired).map(
+    (set) => set.id,
+  );
+}
+
+/**
+ * Zieht ein Set fuer das Probe-Video. `random` liegt in [0, 1). Das zuletzt
+ * ausprobierte kommt nur dran, wenn es das einzige ist.
+ */
+export function pickTrialSet(
+  stars: number,
+  random: number,
+  lastSetId: string | null,
+): string | null {
+  const all = trialCandidates(stars);
+  const fresh = all.filter((id) => id !== lastSetId);
+  const pool = fresh.length > 0 ? fresh : all;
+  if (pool.length === 0) {
+    return null;
+  }
+  const index = Math.min(pool.length - 1, Math.floor(Math.max(0, random) * pool.length));
+  return pool[index] ?? null;
+}
+
+/** Startet das Ausprobieren: ganzes Set an, alte Wahl gemerkt. */
+export function startTrial(
+  chosen: SkinSelection,
+  previousTrial: SkinTrial | null,
+  setId: string,
+  nowMs: number,
+): { readonly skins: SkinSelection; readonly trial: SkinTrial } {
+  // Laeuft noch ein Probe-Set, gilt dessen „vorher" weiter — sonst wuerde das
+  // alte Probe-Set selbst zur Wahl, auf die zurueckgefallen wird.
+  const previous =
+    previousTrial !== null && activeTrialSet(previousTrial, nowMs) !== null
+      ? previousTrial.previous
+      : chosen;
+  return {
+    skins: selectionForSet(setId),
+    trial: { setId, untilMs: nowMs + SKIN_TRIAL.durationMs, previous },
+  };
+}
+
+/**
+ * Was tatsaechlich angezeigt wird. Eine gespeicherte Wahl, die (noch) nicht
+ * frei ist oder unbekannt ist, faellt zurueck — ohne die gespeicherte Wahl zu
+ * ueberschreiben: erst auf die Wahl vor einem abgelaufenen Probe-Set, sonst
+ * auf das Standard-Set.
+ */
+export function effectiveSkins(
+  chosen: SkinSelection,
+  stars: number,
+  trial: SkinTrial | null = null,
+  nowMs = 0,
+): SkinSelection {
   const result: Record<SkinGroup, string> = { ...DEFAULT_SKINS };
   for (const group of SKIN_GROUPS) {
     const id = chosen[group];
-    result[group] = isSkinSetUnlocked(stars, id) ? id : DEFAULT_SKIN_SET;
+    if (isSkinSetAvailable(stars, id, trial, nowMs)) {
+      result[group] = id;
+      continue;
+    }
+    const before = trial?.previous[group];
+    result[group] =
+      before !== undefined && isSkinSetUnlocked(stars, before) ? before : DEFAULT_SKIN_SET;
   }
   return result;
 }

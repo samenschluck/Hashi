@@ -22,9 +22,11 @@ import {
 import { deserializeCounts } from '../core/parse.ts';
 import {
   campaignStars,
-  isSkinSetUnlocked,
+  isSkinSetAvailable,
   newlyUnlockedSkinSets,
+  pickTrialSet,
   selectionForSet,
+  startTrial,
 } from '../core/skins.ts';
 import type { SkinGroup } from '../config/skins.ts';
 import { levelIds, loadLevel, loadPack } from '../data/puzzles.ts';
@@ -129,6 +131,12 @@ export interface AppStore {
   equipSkin: (group: SkinGroup, setId: string) => void;
   /** Ein Set in allen Gruppen auf einmal ausruesten. */
   equipSkinSet: (setId: string) => void;
+  /**
+   * Nach einem angesehenen Werbevideo: ein zufaelliges gesperrtes Themen-Set
+   * fuer drei Stunden anziehen (`SKIN_TRIAL`). Liefert seine Kennung oder
+   * `null`, wenn es keins mehr zum Ausprobieren gibt.
+   */
+  startSkinTrial: (random?: number) => string | null;
   setConsentCompleted: (value: boolean) => void;
   clearProgress: () => Promise<void>;
   /**
@@ -168,6 +176,17 @@ function currentElapsed(): number {
 
 export const useAppStore = create<AppStore>((set, get) => {
   /** Aendert den Spielstand und merkt ihn zum Speichern vor. */
+  /** Frei durch Sterne oder weil es gerade ausprobiert wird. */
+  const skinAvailable = (setId: string): boolean => {
+    const save = get().save;
+    return isSkinSetAvailable(
+      campaignStars(save.levels),
+      setId,
+      save.skinTrial,
+      effectiveNow(save, Date.now()),
+    );
+  };
+
   const mutate = (change: (save: SaveData) => SaveData): SaveData => {
     const next = change(get().save);
     set({ save: next });
@@ -513,17 +532,38 @@ export const useAppStore = create<AppStore>((set, get) => {
     },
 
     equipSkin: (group, setId) => {
-      if (!isSkinSetUnlocked(campaignStars(get().save.levels), setId)) {
+      if (!skinAvailable(setId)) {
         return;
       }
       get().updateSettings({ skins: { ...get().save.settings.skins, [group]: setId } });
     },
 
     equipSkinSet: (setId) => {
-      if (!isSkinSetUnlocked(campaignStars(get().save.levels), setId)) {
+      if (!skinAvailable(setId)) {
         return;
       }
       get().updateSettings({ skins: selectionForSet(setId) });
+    },
+
+    startSkinTrial: (random = Math.random()) => {
+      const save = get().save;
+      const setId = pickTrialSet(campaignStars(save.levels), random, save.skinTrial?.setId ?? null);
+      if (setId === null) {
+        return null;
+      }
+      const now = effectiveNow(save, Date.now());
+      const next = startTrial(save.settings.skins, save.skinTrial, setId, now);
+      mutate((current) =>
+        touchClock(
+          {
+            ...current,
+            skinTrial: next.trial,
+            settings: { ...current.settings, skins: next.skins },
+          },
+          now,
+        ),
+      );
+      return setId;
     },
 
     setConsentCompleted: (value) => {

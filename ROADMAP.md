@@ -105,25 +105,16 @@ Bedingungen rund um die Tagesrätsel**, z. B.:
 - 3 Tagesrätsel in Folge, dann 7, 14, 30, 100 …
 - (denkbar) eine Gesamtzahl gelöster Tagesrätsel
 
-#### Werbevideo-Skins für 24 Stunden
+#### Werbevideo: Themen-Design für 3 Stunden
 
-- **Täglich** wird je Kategorie **ein zufälliger, noch nicht freigeschalteter Skin**
-  angeboten — **in allen Kategorien, die es gibt**: Oberfläche, Spielfeld, Inseln,
-  Brücken, Mauern, Animation. Kommt später eine Kategorie hinzu, ist sie automatisch dabei.
-- **Pro Kategorie ein Werbevideo.** Wer es ansieht, kann diesen Skin **24 Stunden**
-  benutzen.
-- Danach fällt er automatisch auf die vorherige Auswahl zurück.
-- **Eigenes Limit, getrennt von den Tipp-Videos.** Die Skin-Videos sind schon von sich
-  aus begrenzt: ein Video pro Kategorie und Tag. Sie zählen deshalb **nicht** zum
-  Tageslimit der Tipp-Videos (siehe unten) — sonst würde wer Skins ausprobiert, keine
-  Tipps mehr nachladen können.
+✅ Umgesetzt (Entscheidung des Betreibers, ersetzt den früheren Plan mit täglichen
+24-Stunden-Skins je Kategorie), siehe `PROGRESS.md`:
 
-Umsetzungshinweise:
-
-- Die tägliche Auswahl offline und für jeden Tag fest bestimmen (Zufall mit dem Datum als
-  Startwert, wie beim Tagesrätsel). So lässt sie sich nicht durch Neustarten neu würfeln.
-- Die vorhandene Absicherung gegen Zurückstellen der Uhr (`effectiveNow`) auch für die
-  24 Stunden nutzen.
+- Ein Knopf im Design-Menü: Video ansehen → ein **zufälliges, noch gesperrtes
+  Themen-Set** (Weltall und höher) ist **3 Stunden** lang ganz angezogen.
+- Danach fällt jede Gruppe auf die Wahl von vorher zurück.
+- Eigenes Angebot, zählt nicht zum Tageslimit der Tipp-Videos. Ein neues Video gibt es
+  erst, wenn die 3 Stunden um sind.
 
 #### Kauf „Werbung entfernen"
 
@@ -151,7 +142,7 @@ Was der Kauf zusätzlich verlangt:
 - ✅ **Live-Vorschau** auf einem kleinen Beispielfeld vor der Auswahl
 - ✅ **Freischalt-Moment** auf dem Ergebnisbildschirm: „Neues Design frei: Wald" mit
   Knopf „Ansehen"
-- Bereich „Heute zum Ausprobieren" mit den vier täglichen Video-Skins
+- ✅ Karte „Themen-Design ausprobieren" (Video, 3 Stunden)
 
 #### Technische Leitplanken
 

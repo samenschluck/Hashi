@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronLeftIcon, ExternalIcon, StarIcon } from './Icons.tsx';
 
 /**
@@ -338,7 +338,14 @@ export function ToolButton({
   );
 }
 
-/** Reiterzeile, die bei Platzmangel seitlich scrollt statt umzubrechen. */
+/**
+ * Reiterzeile, die bei Platzmangel seitlich scrollt statt umzubrechen.
+ *
+ * Am Handy wischt man. Am PC (Testversion, Tablets mit Maus) dreht das
+ * Mausrad die Zeile seitwaerts, und sie laesst sich mit gedrueckter Maustaste
+ * ziehen. Der gewaehlte Reiter rueckt immer ganz ins Bild, und weiche Kanten
+ * zeigen, dass es daneben weitergeht.
+ */
 export function Tabs<T extends string>({
   items,
   value,
@@ -350,11 +357,48 @@ export function Tabs<T extends string>({
   readonly onChange: (id: T) => void;
   readonly label: string;
 }): React.JSX.Element {
+  const row = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+
+  useEffect(() => {
+    const selected = row.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    selected?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }, [value]);
+
   return (
     <div
+      ref={row}
       role="tablist"
       aria-label={label}
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      onWheel={(event) => {
+        const element = row.current;
+        if (element && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          element.scrollLeft += event.deltaY;
+        }
+      }}
+      onPointerDown={(event) => {
+        if (event.pointerType === 'mouse' && row.current) {
+          drag.current = { x: event.clientX, left: row.current.scrollLeft, moved: false };
+        }
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current;
+        if (!start || !row.current || (event.buttons & 1) === 0) {
+          return;
+        }
+        const distance = event.clientX - start.x;
+        if (Math.abs(distance) > 4) {
+          start.moved = true;
+        }
+        row.current.scrollLeft = start.left - distance;
+      }}
+      onPointerUp={() => {
+        // Nach einem Ziehen den Klick am Ende nicht als Reiterwahl werten.
+        window.setTimeout(() => {
+          drag.current = null;
+        }, 0);
+      }}
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-2rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {items.map((item) => (
         <button
@@ -363,6 +407,9 @@ export function Tabs<T extends string>({
           role="tab"
           aria-selected={item.id === value}
           onClick={() => {
+            if (drag.current?.moved === true) {
+              return;
+            }
             onChange(item.id);
           }}
           className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors ${

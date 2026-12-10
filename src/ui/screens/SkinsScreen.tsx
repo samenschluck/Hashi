@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { SKIN_GROUPS, SKIN_SETS, type SkinGroup, type SkinTier } from '../../config/skins.ts';
-import { isSkinSetUnlocked, selectionForSet, type SkinSelection } from '../../core/skins.ts';
+import { selectionForSet, type SkinSelection } from '../../core/skins.ts';
 import type { TranslationKey } from '../../i18n/index.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { CheckIcon, LockIcon, PlayIcon, StarIcon } from '../components/Icons.tsx';
 import { SetDots, SkinSwatch } from '../components/SkinSwatch.tsx';
 import { SkinPreview } from '../components/SkinPreview.tsx';
+import { SkinTrialCard } from '../components/SkinTrialCard.tsx';
 import { Button, ProgressBar, ScreenFrame, SectionLabel, Tabs } from '../components/Ui.tsx';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
-import { useCampaignStars, useSkins } from '../hooks/useSkins.ts';
+import { useCampaignStars, useSkinAvailable, useSkinTrial, useSkins } from '../hooks/useSkins.ts';
 
 type Tab = 'sets' | SkinGroup;
 
@@ -37,6 +38,8 @@ export function SkinsScreen(): React.JSX.Element {
   const colorblind = useAppStore((store) => store.save.settings.colorblind);
   const shown = useSkins();
   const stars = useCampaignStars();
+  const available = useSkinAvailable();
+  const trialSet = useSkinTrial().setId;
 
   // Auf niedrigen Bildschirmen — kleines Telefon, Telefon quer — bliebe unter
   // einer festen Vorschau kaum Platz fuer die Liste. Dort scrollt sie mit.
@@ -57,7 +60,7 @@ export function SkinsScreen(): React.JSX.Element {
 
   const previewId = preview?.id ?? null;
   const previewLockedAt =
-    previewId !== null && !isSkinSetUnlocked(stars, previewId)
+    previewId !== null && !available(previewId)
       ? (SKIN_SETS.find((set) => set.id === previewId)?.starsRequired ?? null)
       : null;
 
@@ -70,7 +73,7 @@ export function SkinsScreen(): React.JSX.Element {
 
   const choose = (next: Preview): void => {
     setPreview(next);
-    if (isSkinSetUnlocked(stars, next.id)) {
+    if (available(next.id)) {
       if (next.kind === 'group') {
         useAppStore.getState().equipSkin(next.group, next.id);
       }
@@ -143,6 +146,14 @@ export function SkinsScreen(): React.JSX.Element {
       top={short ? undefined : top}
     >
       {short ? top : null}
+      {tab === 'sets' ? (
+        <SkinTrialCard
+          onStarted={(setId) => {
+            setPreview({ kind: 'set', id: setId });
+            setPlayToken((value) => value + 1);
+          }}
+        />
+      ) : null}
       {TIERS.map((tier) => {
         const sets = SKIN_SETS.filter((set) => set.tier === tier);
         if (sets.length === 0) {
@@ -154,7 +165,7 @@ export function SkinsScreen(): React.JSX.Element {
             {tab === 'sets' ? (
               <div className="flex flex-col gap-3">
                 {sets.map((set) => {
-                  const unlocked = stars >= set.starsRequired;
+                  const unlocked = available(set.id);
                   const wearing = SKIN_GROUPS.every((group) => chosen[group] === set.id);
                   return (
                     <div
@@ -174,6 +185,7 @@ export function SkinsScreen(): React.JSX.Element {
                         <span className="flex-1 text-[0.95rem] font-semibold text-slate-100">
                           {setName(set.id)}
                         </span>
+                        {trialSet === set.id ? <TrialBadge /> : null}
                         {unlocked ? null : <LockIcon className="h-4 w-4 text-slate-400" />}
                       </button>
                       {unlocked ? (
@@ -200,7 +212,7 @@ export function SkinsScreen(): React.JSX.Element {
               <div className="grid grid-cols-2 gap-3 min-[30rem]:grid-cols-3">
                 {sets.map((set) => {
                   const group = tab;
-                  const unlocked = stars >= set.starsRequired;
+                  const unlocked = available(set.id);
                   const equipped = shown[group] === set.id;
                   return (
                     <button
@@ -219,6 +231,7 @@ export function SkinsScreen(): React.JSX.Element {
                       </span>
                       <span className="flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-100">
                         <span className="min-w-0 flex-1 truncate">{setName(set.id)}</span>
+                        {trialSet === set.id ? <TrialBadge /> : null}
                         {equipped ? <CheckIcon className="h-4 w-4 text-sky-300" /> : null}
                         {unlocked ? null : <LockIcon className="h-4 w-4 text-slate-400" />}
                       </span>
@@ -257,6 +270,16 @@ function LockedProgress({
         {t('skins.locked', { have: Math.min(have, need), need })}
       </span>
       <ProgressBar value={need === 0 ? 1 : have / need} />
+    </span>
+  );
+}
+
+/** Kleines Schild „Probe" an einem Set, das gerade ausprobiert wird. */
+function TrialBadge(): React.JSX.Element {
+  const t = useAppStore((store) => store.t);
+  return (
+    <span className="rounded-full bg-sky-400/15 px-2 py-0.5 text-xs font-semibold text-sky-200">
+      {t('skins.trial.badge')}
     </span>
   );
 }

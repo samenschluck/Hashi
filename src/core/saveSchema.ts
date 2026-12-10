@@ -1,6 +1,6 @@
 import { DIFFICULTIES, STARS, STORAGE, type Difficulty } from '../config/game.ts';
-import { SKIN_GROUPS, type SkinGroup } from '../config/skins.ts';
-import { DEFAULT_SKINS, skinSetById, type SkinSelection } from './skins.ts';
+import { SKIN_GROUPS, SKIN_TRIAL, type SkinGroup } from '../config/skins.ts';
+import { DEFAULT_SKINS, skinSetById, type SkinSelection, type SkinTrial } from './skins.ts';
 import {
   createDefaultSave,
   DEFAULT_SETTINGS,
@@ -68,7 +68,29 @@ export function migrateSave(raw: unknown, nowMs = Date.now()): SaveData {
       hintsSpent: Math.max(0, readNumber(stats['hintsSpent'], 0)),
       solvedByDifficulty: readSolvedByDifficulty(stats['solvedByDifficulty']),
     },
+    skinTrial: readSkinTrial(raw['skinTrial'], clock),
     clock: { lastSeenEpochMs: clock },
+  };
+}
+
+/**
+ * Probe-Design. Ungueltiges faellt weg. Ein Ende, das weiter in der Zukunft
+ * liegt, als ein Video je geben kann, ist kaputt oder geschummelt und wird auf
+ * die laengste moegliche Dauer gekuerzt.
+ */
+function readSkinTrial(value: unknown, clock: number): SkinTrial | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const setId = value['setId'];
+  const untilMs = readNumber(value['untilMs'], 0);
+  if (typeof setId !== 'string' || skinSetById(setId)?.tier !== SKIN_TRIAL.tier || untilMs <= 0) {
+    return null;
+  }
+  return {
+    setId,
+    untilMs: Math.min(untilMs, clock + SKIN_TRIAL.durationMs),
+    previous: readSkins(value['previous']),
   };
 }
 
