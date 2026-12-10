@@ -48,6 +48,11 @@ npm run android:prepare                         # Web-Build + Capacitor-Sync
 npm run store:screenshots:all                   # braucht laufendes `npm run dev`
 ```
 
+**Test am PC (Betreiber):** `tools/test-am-pc/Bridgelet-Test.bat` holt den zuletzt
+geänderten `claude/`-Branch und startet die Entwicklerversion im Handy-Fenster. Nach
+jeder Änderung pushen, dann reicht dort ein Enter. Das Test-Menü (`src/ui/dev/`) gibt es
+nur in der Entwicklerversion.
+
 Im Container liegt Chromium unter `/opt/pw-browsers/`; Playwright mit
 `executablePath` starten, nicht `playwright install`. Für die Screenshot-Skripte
 `CHROMIUM_PATH` setzen.

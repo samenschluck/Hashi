@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DAILY_DIFFICULTY, HINTS, type Difficulty } from '../config/game.ts';
+import { DAILY_DIFFICULTY, DIFFICULTIES, HINTS, type Difficulty } from '../config/game.ts';
 import { findHint, type Hint } from '../core/hint.ts';
 import { serializeCounts } from '../core/parse.ts';
 import {
@@ -15,6 +15,7 @@ import {
   spendHint,
   storeInProgress,
   touchClock,
+  type LevelProgress,
   type SaveData,
   type Settings,
 } from '../core/progression.ts';
@@ -26,7 +27,7 @@ import {
   selectionForSet,
 } from '../core/skins.ts';
 import type { SkinGroup } from '../config/skins.ts';
-import { loadLevel, loadPack } from '../data/puzzles.ts';
+import { levelIds, loadLevel, loadPack } from '../data/puzzles.ts';
 import { TUTORIAL_PUZZLE } from '../data/tutorial.ts';
 import { detectLocale, translate, type TranslationKey } from '../i18n/index.ts';
 import { setSoundEnabled } from '../services/audio.ts';
@@ -130,6 +131,12 @@ export interface AppStore {
   equipSkinSet: (setId: string) => void;
   setConsentCompleted: (value: boolean) => void;
   clearProgress: () => Promise<void>;
+  /**
+   * Nur fuer das Test-Menue der Entwicklerversion: setzt jedes Kampagnen-Level
+   * auf `stars` Sterne (0 = alle Level wieder ungeloest). Endlos-Modus und
+   * Tagesraetsel bleiben unberuehrt.
+   */
+  devSetCampaignStars: (stars: number) => Promise<void>;
   setNotice: (message: string | null) => void;
 }
 
@@ -528,6 +535,22 @@ export const useAppStore = create<AppStore>((set, get) => {
       const fresh = withDetectedLocale(createDefaultSave());
       applySettings(fresh.settings);
       set({ save: fresh, screen: 'menu', stack: [], active: null, result: null });
+    },
+
+    devSetCampaignStars: async (stars) => {
+      const ids = (
+        await Promise.all(DIFFICULTIES.map((difficulty) => levelIds(difficulty)))
+      ).flat();
+      mutate((save) => {
+        const campaign = new Set(ids);
+        const others = Object.entries(save.levels).filter(([id]) => !campaign.has(id));
+        const solved: [string, LevelProgress][] =
+          stars <= 0
+            ? []
+            : ids.map((id) => [id, { solved: true, bestTimeMs: 60_000, hintsUsed: 0, stars }]);
+        const levels: Record<string, LevelProgress> = Object.fromEntries([...others, ...solved]);
+        return { ...save, levels };
+      });
     },
 
     setNotice: (message) => {

@@ -23,3 +23,13 @@ createRoot(container).render(
     <App />
   </StrictMode>,
 );
+
+// Test-Menue fuer den Betreiber, nur in der Entwicklerversion (`src/ui/dev/`).
+// Eigene Wurzel, damit die App selbst davon nichts weiss.
+if (import.meta.env.DEV) {
+  void import('./ui/dev/DevPanel.tsx').then(({ DevPanel }) => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    createRoot(host).render(<DevPanel />);
+  });
+}

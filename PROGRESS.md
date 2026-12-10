@@ -552,6 +552,20 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
 - Geprüft auf Handy hoch (390×844), Tablet (800×1280) und Handy quer (915×412), ohne
   Konsolenfehler. Alle Prüfungen grün (237 Tests, 600 Rätsel eindeutig, 0 Verletzungen).
 
+## Test am PC für den Betreiber (Dezember 2026)
+
+- `tools/test-am-pc/Bridgelet-Test.bat` (Windows): prüft Git und Node 24, legt beim
+  ersten Start eine Testkopie in `%USERPROFILE%\Bridgelet-Test` an, holt den zuletzt
+  geänderten `claude/`-Branch (oder einen genannten), installiert Bausteine nur bei
+  geändertem `package-lock.json` und startet Vite. Das Spiel öffnet sich als Edge-App-Fenster
+  in Handy-, Quer- oder Tablet-Größe, jede Größe mit eigenem Profil. Enter holt die neueste
+  Änderung, Vite lädt die Seite selbst neu. Anleitung in `LIESMICH.md` daneben.
+  **Unter Windows nicht ausprobiert** (im Container gibt es kein Windows).
+- **Test-Menü** (`src/ui/dev/DevPanel.tsx`): Knopf „Test" am linken Rand, nur hinter
+  `import.meta.env.DEV`, im Store-Build nachweislich nicht enthalten. Alles freischalten,
+  Sterne auf 0, Rätsel fast lösen, jedes Design mit einem Tipp, Spielstand löschen.
+  Dafür neue Store-Aktion `devSetCampaignStars`.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht
