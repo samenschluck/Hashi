@@ -2,6 +2,8 @@ import { RENDER } from '../config/game.ts';
 import type { Board } from '../core/types.ts';
 import { cellToScreen, islandRadius, type BoardView } from './view.ts';
 import { DARK_THEME, type BoardTheme } from './theme.ts';
+import { networkDelays, type SolveEffect } from './effects/index.ts';
+import type { EffectBridge, EffectIsland } from './effects/types.ts';
 
 export interface RenderState {
   readonly board: Board;
@@ -44,6 +46,14 @@ export class BoardRenderer {
 
   /** Startzeitpunkt der Einschnapp-Animation je Kante. */
   private readonly animations = new Map<number, number>();
+
+  /** Laufende Loesungs-Animation samt der einmal berechneten Netz-Reihenfolge. */
+  private effect: {
+    readonly effect: SolveEffect;
+    readonly start: number;
+    readonly startIsland: number;
+    readonly delays: Float32Array;
+  } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d');
@@ -119,8 +129,43 @@ export class BoardRenderer {
     this.animations.set(edgeId, now);
   }
 
+  /**
+   * Startet eine Loesungs-Animation. Die Reihenfolge im Netz wird hier einmal
+   * berechnet; pro Bild werden nur noch Positionen umgerechnet.
+   */
+  startEffect(
+    effect: SolveEffect,
+    board: Board,
+    counts: ArrayLike<number>,
+    startIsland: number,
+    now = performance.now(),
+  ): void {
+    this.effect = {
+      effect,
+      start: now,
+      startIsland,
+      delays: networkDelays(board, counts, startIsland),
+    };
+  }
+
+  stopEffect(): void {
+    this.effect = null;
+  }
+
+  /** Fortschritt der Loesungs-Animation, `null` ohne Animation. */
+  effectProgress(now = performance.now()): number | null {
+    if (!this.effect) {
+      return null;
+    }
+    return Math.min(1, (now - this.effect.start) / this.effect.effect.durationMs);
+  }
+
   /** Laeuft gerade eine Animation? Nur dann braucht es die rAF-Schleife. */
   hasActiveAnimations(now = performance.now()): boolean {
+    const effect = this.effectProgress(now);
+    if (effect !== null && effect < 1) {
+      return true;
+    }
     for (const start of this.animations.values()) {
       if (now - start < RENDER.bridgeAnimationMs) {
         return true;
@@ -144,6 +189,7 @@ export class BoardRenderer {
 
     this.drawBridges(state, now);
     this.drawIslands(state);
+    this.drawEffect(state, now);
 
     // Abgelaufene Animationen aufraeumen, damit die Schleife wirklich anhaelt.
     for (const [edgeId, start] of this.animations) {
@@ -154,6 +200,56 @@ export class BoardRenderer {
   }
 
   // ---------------------------------------------------------------------------
+
+  private drawEffect(state: RenderState, now: number): void {
+    const progress = this.effectProgress(now);
+    if (progress === null || !this.effect) {
+      return;
+    }
+    const { view, context } = this;
+    const { board } = state;
+    const { delays } = this.effect;
+    const radius = islandRadius(view);
+
+    const islands: EffectIsland[] = board.islands.map((island) => {
+      const point = cellToScreen(view, island.x, island.y);
+      return { x: point.x, y: point.y, radius, delay: delays[island.id] ?? 1 };
+    });
+    const bridges: EffectBridge[] = [];
+    for (const edge of board.edges) {
+      const count = state.counts[edge.id] ?? 0;
+      if (count === 0) {
+        continue;
+      }
+      const a = islands[edge.a]!;
+      const b = islands[edge.b]!;
+      bridges.push({
+        ax: a.x,
+        ay: a.y,
+        bx: b.x,
+        by: b.y,
+        count,
+        horizontal: edge.horizontal,
+        delay: (a.delay + b.delay) / 2,
+      });
+    }
+    const origin = islands[this.effect.startIsland] ?? islands[0];
+
+    context.save();
+    this.effect.effect.draw({
+      context,
+      theme: this.theme,
+      progress,
+      cell: view.cell,
+      width: this.cssWidth,
+      height: this.cssHeight,
+      islands,
+      bridges,
+      originX: origin?.x ?? this.cssWidth / 2,
+      originY: origin?.y ?? this.cssHeight / 2,
+    });
+    context.restore();
+  }
 
   private drawBackdrop(board: Board): void {
     const context = this.backdropContext;

@@ -270,6 +270,10 @@ await page.evaluate(() => {
   Date.now = () => realNow() + 154_000;
 });
 await solvePart(1);
+// Die Loesungs-Animation ueberspringen, sonst zeigt das Bild noch das Brett.
+await page.evaluate(() => {
+  window.__bridgeletApp.getState().finishCelebration();
+});
 await shot('sterne', captions.stars);
 
 // 5 Levelauswahl mit den vier Stufen.

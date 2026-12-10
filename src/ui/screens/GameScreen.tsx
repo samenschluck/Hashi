@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAdStore } from '../../state/adStore.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { useGameStore } from '../../state/gameStore.ts';
@@ -30,6 +30,8 @@ export function GameScreen(): React.JSX.Element {
   const hint = useAppStore((store) => store.hint);
   const leftHanded = useAppStore((store) => store.save.settings.leftHanded);
   const colorblind = useAppStore((store) => store.save.settings.colorblind);
+  const solveEffect = useAppStore((store) => store.save.settings.solveEffect);
+  const celebrating = useAppStore((store) => store.celebrating);
 
   const counts = useGameStore((store) => store.counts);
   const solved = useGameStore((store) => store.solved);
@@ -63,8 +65,19 @@ export function GameScreen(): React.JSX.Element {
   useEffect(() => {
     if (solved) {
       useAppStore.getState().handleSolved();
+      // Wer in Android „Animationen entfernen" gewaehlt hat, sieht das Ergebnis sofort.
+      if (prefersReducedMotion()) {
+        useAppStore.getState().finishCelebration();
+      }
     }
   }, [solved]);
+
+  // Nach der Animation einen Augenblick stehen lassen, dann zum Ergebnis.
+  const onCelebrationEnd = useCallback(() => {
+    setTimeout(() => {
+      useAppStore.getState().finishCelebration();
+    }, CELEBRATION_HOLD_MS);
+  }, []);
 
   const requestHint = (): void => {
     const outcome = useAppStore.getState().requestHint();
@@ -138,7 +151,23 @@ export function GameScreen(): React.JSX.Element {
       </header>
 
       <main className="relative min-h-0 flex-1 px-2">
-        <BoardCanvas colorblind={colorblind} />
+        <BoardCanvas
+          colorblind={colorblind}
+          celebrate={celebrating ? solveEffect : null}
+          onCelebrationEnd={onCelebrationEnd}
+        />
+        {celebrating ? (
+          // Ein Tipp ueberspringt die Animation. Die Flaeche faengt zugleich alle
+          // Gesten ab: Ein geloestes Brett soll nicht mehr veraendert werden.
+          <button
+            type="button"
+            aria-label={t('result.title')}
+            className="absolute inset-0 z-10 cursor-pointer"
+            onClick={() => {
+              useAppStore.getState().finishCelebration();
+            }}
+          />
+        ) : null}
       </main>
 
       {hint ? (
@@ -151,7 +180,7 @@ export function GameScreen(): React.JSX.Element {
       ) : null}
 
       <nav
-        className={`screen-column flex items-stretch gap-2 px-3 pt-2 pb-3 ${leftHanded ? 'flex-row-reverse' : ''}`}
+        className={`screen-column flex items-stretch gap-2 px-3 pt-2 pb-3 transition-opacity ${leftHanded ? 'flex-row-reverse' : ''} ${celebrating ? 'pointer-events-none opacity-40' : ''}`}
       >
         {toolbar}
       </nav>
@@ -164,6 +193,17 @@ export function GameScreen(): React.JSX.Element {
         />
       ) : null}
     </div>
+  );
+}
+
+/** Wie lange das leuchtende Netz nach der Animation stehen bleibt. */
+const CELEBRATION_HOLD_MS = 350;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 

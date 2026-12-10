@@ -69,6 +69,11 @@ export interface AppStore {
   readonly notice: string | null;
   /** Laufende Spielzeit in Millisekunden. Sie laeuft nur hoch, nie ab. */
   readonly elapsedMs: number;
+  /**
+   * Das Raetsel ist geloest und gespeichert, die Loesungs-Animation laeuft noch.
+   * Der Ergebnisbildschirm kommt erst mit `finishCelebration`.
+   */
+  readonly celebrating: boolean;
 
   init: () => Promise<void>;
   t: (key: TranslationKey, params?: Readonly<Record<string, string | number>>) => string;
@@ -93,6 +98,8 @@ export interface AppStore {
 
   persistProgress: () => void;
   handleSolved: () => void;
+  /** Beendet die Loesungs-Animation und zeigt das Ergebnis. Mehrfacher Aufruf schadet nicht. */
+  finishCelebration: () => void;
 
   updateSettings: (partial: Partial<Settings>) => void;
   setConsentCompleted: (value: boolean) => void;
@@ -158,6 +165,7 @@ export const useAppStore = create<AppStore>((set, get) => {
       hint: null,
       hintsUsedInLevel: 0,
       result: null,
+      celebrating: false,
       busy: false,
       elapsedMs: accumulatedMs,
       screen: 'game',
@@ -179,6 +187,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     result: null,
     notice: null,
     elapsedMs: 0,
+    celebrating: false,
 
     init: async () => {
       const loaded = await loadSave();
@@ -222,7 +231,9 @@ export const useAppStore = create<AppStore>((set, get) => {
       const previous = stack[stack.length - 1] ?? 'menu';
       // Der Ergebnisbildschirm fuehrt nicht zurueck ins laufende Spiel.
       const target = previous === 'game' || previous === 'result' ? 'levels' : previous;
-      set({ screen: target, stack: stack.slice(0, -1) });
+      // Zurueck waehrend der Loesungs-Animation: Das Ergebnis ist bereits
+      // gespeichert, die Animation wird einfach nicht zu Ende gezeigt.
+      set({ screen: target, stack: stack.slice(0, -1), celebrating: false });
       return true;
     },
 
@@ -421,10 +432,18 @@ export const useAppStore = create<AppStore>((set, get) => {
           isNewBestStars: stars > previousStars,
         },
         elapsedMs: timeMs,
-        screen: 'result',
-        stack: [...get().stack, 'game'],
+        // Gespeichert ist alles sofort; der Bildschirmwechsel wartet auf die
+        // Loesungs-Animation (`finishCelebration`).
+        celebrating: true,
         save: next,
       });
+    },
+
+    finishCelebration: () => {
+      if (!get().celebrating) {
+        return;
+      }
+      set({ celebrating: false, screen: 'result', stack: [...get().stack, 'game'] });
     },
 
     updateSettings: (partial) => {

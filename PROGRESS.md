@@ -394,6 +394,32 @@ Regelprüfung, Web-Build — und erstmals ein **vollständiger Android-Release-B
 Entwicklungsumgebung** (AAB und APK, R8 aktiv). Nicht prüfbar ohne Gerät: Werbung,
 Einwilligungsdialog, Lage des Banners zur Navigationsleiste.
 
+## Lösungs-Animationen (Dezember 2026)
+
+Wird ein Rätsel gelöst, spielt auf dem Brett eine kurze Animation, bevor der
+Ergebnisbildschirm kommt. Gespeichert ist das Ergebnis sofort beim Lösen; die Animation
+verzögert nur den Bildschirmwechsel. Ein Tipp aufs Brett überspringt sie; bei
+„Animationen entfernen" in Android entfällt sie ganz.
+
+**Austauschbar gebaut**, weil sich später weitere Animationen freischalten lassen sollen
+(ROADMAP.md): Eine Animation ist ein reines Zeichenrezept mit fester Schnittstelle
+(`src/render/effects/types.ts`) — sie bekommt pro Bild den Fortschritt und die
+Bildschirmpositionen von Inseln und Brücken, hält keinen Zustand und kennt weder React
+noch den Spielstand. Eine neue Animation ist eine Datei plus ein Eintrag in
+`SOLVE_EFFECTS`. Die Wahl steht im Spielstand (`settings.solveEffect`); eine Auswahl in
+der Oberfläche kommt mit dem Skin-Menü.
+
+Drei Animationen sind angelegt:
+
+- **Lichtwelle** (Standard): läuft von der zuletzt gesetzten Brücke aus durch das
+  gelöste Netz — Brücke für Brücke, gemessen entlang der Brücken, nicht in Luftlinie.
+- **Funkenregen**: jede Insel versprüht nacheinander goldene und blaue Funken.
+- **Wellenringe**: Ringe laufen von der letzten Brücke über das Brett.
+
+Funkenregen und Wellenringe sind die ersten Kandidaten zum Freischalten. Alle
+Animationen zeichnen mit den Farben des Brett-Themas und passen damit zu künftigen
+Skins.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Kein Android SDK in der Entwicklungsumgebung: Der Gradle-/AAB-Build ist nur über den

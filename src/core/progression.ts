@@ -13,6 +13,14 @@ export interface Settings {
    * gestrichelte Raender nicht auftauchen.
    */
   readonly colorblind: boolean;
+  /**
+   * Kennung der Loesungs-Animation (siehe `src/render/effects/`). Als Text
+   * gespeichert, weil `src/core/` die Zeichenschicht nicht kennt; unbekannte
+   * Kennungen faellt die Zeichenschicht selbst auf die Standard-Animation
+   * zurueck. Noch ohne Auswahl in der Oberflaeche — die kommt mit dem
+   * Skin-Menue (ROADMAP.md).
+   */
+  readonly solveEffect: string;
   readonly locale: Locale;
   /**
    * Hat der Spieler die Sprache selbst gewaehlt?
@@ -86,6 +94,8 @@ export const DEFAULT_SETTINGS: Settings = {
   vibration: true,
   leftHanded: false,
   colorblind: false,
+  // Muss `DEFAULT_SOLVE_EFFECT.id` entsprechen; ein Test haelt beides gleich.
+  solveEffect: 'light-wave',
   // Englisch, nicht Deutsch: `src/core/` kennt keine Systemsprache, deshalb ist
   // das hier der Wert fuer den Fall, dass sich keine ermitteln laesst. Beim
   // Start ersetzt ihn `detectLocale()`, siehe `appStore.init`.
