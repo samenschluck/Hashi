@@ -28,23 +28,28 @@ export const SKIN_ART: Readonly<Record<string, SkinArtSources>> = {
   space: {
     // Sterne und Planeten gemischt, Variante je Insel fest aus ihrer Lage.
     islands: [...pick('space', 'star-'), ...pick('space', 'planet-')],
+    ring: 'orbit',
     // Abgekuehlte, kantige Asteroiden ohne Schweif.
     walls: pick('space', 'asteroid-'),
   },
   winter: {
     islands: [...pick('winter', 'orb-'), ...pick('winter', 'flake-')],
+    ring: 'frost',
     walls: pick('winter', 'ice-'),
   },
   underwater: {
     islands: [...pick('underwater', 'shell-'), ...pick('underwater', 'jelly-')],
+    ring: 'wave',
     walls: pick('underwater', 'rock-'),
   },
   japan: {
     islands: [...pick('japan', 'lantern-'), ...pick('japan', 'mon-')],
+    ring: 'double',
     walls: pick('japan', 'stone-'),
   },
   retro: {
     islands: [...pick('retro', 'coin-'), ...pick('retro', 'gem-')],
+    ring: 'pixel',
     walls: pick('retro', 'block-'),
   },
 };

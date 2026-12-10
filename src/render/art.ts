@@ -1,4 +1,5 @@
 import type { SkinSelection } from '../core/skins.ts';
+import type { RingStyle } from './rings.ts';
 import { SKIN_ART } from './skinArt.ts';
 
 /**
@@ -18,14 +19,18 @@ export interface BoardArt {
   /** Mehrere Varianten; welche Insel welche bekommt, folgt aus ihrer Lage. */
   readonly islands: readonly HTMLImageElement[] | null;
   readonly walls: readonly HTMLImageElement[] | null;
+  /** Form des Zustandsrings um Grafik-Inseln (`rings.ts`). */
+  readonly ring: RingStyle;
 }
 
-export const NO_ART: BoardArt = { islands: null, walls: null };
+export const NO_ART: BoardArt = { islands: null, walls: null, ring: 'plain' };
 
 /** Bildadressen eines Sets, je Gruppe. */
 export interface SkinArtSources {
   readonly islands?: readonly string[];
   readonly walls?: readonly string[];
+  /** Form des Zustandsrings um die Inseln dieses Sets. */
+  readonly ring?: RingStyle;
 }
 
 const cache = new Map<string, Promise<HTMLImageElement>>();
@@ -82,7 +87,7 @@ export async function loadBoardArt(selection: SkinSelection): Promise<BoardArt> 
     safe(loadAll(SKIN_ART[selection.islands]?.islands)),
     safe(loadAll(SKIN_ART[selection.walls]?.walls)),
   ]);
-  return { islands, walls };
+  return { islands, walls, ring: SKIN_ART[selection.islands]?.ring ?? 'plain' };
 }
 
 /**

@@ -543,6 +543,12 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
   `data-playing` einen dunklen Schleier darüber; im Menü bleibt das Bild voll sichtbar.
 - **Schriftzug „Bridgelet":** Das „g" wurde unten abgeschnitten (Verlaufsschrift endet
   an der Zeilenbox). `.brand-text` hat jetzt Platz für Unterlängen.
+- **Zustandsringe um Grafik-Inseln** (`src/render/rings.ts`): Der grüne/rote Ring lief
+  quer durch das Bild, das sah unruhig aus. Jetzt ist das Bild etwas kleiner (2,3 statt
+  2,5 Inselradien) und der Ring liegt außen herum. Jedes Thema hat eine eigene Ringform:
+  Weltall mit zwei kleinen Monden, Winter mit Eiszacken, Unterwasser wellig, Japan
+  doppelt, Retro aus groben Pixeln. Die Farbe bleibt immer die Bedeutungsfarbe; im
+  Farbenblind-Modus ist „zu viel" weiter gestrichelt (bei Retro mit Pixellücken).
 - Geprüft auf Handy hoch (390×844), Tablet (800×1280) und Handy quer (915×412), ohne
   Konsolenfehler. Alle Prüfungen grün (237 Tests, 600 Rätsel eindeutig, 0 Verletzungen).
 

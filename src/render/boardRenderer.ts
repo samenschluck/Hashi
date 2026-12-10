@@ -3,6 +3,7 @@ import type { Board, Cell } from '../core/types.ts';
 import { cellToScreen, islandRadius, type BoardView } from './view.ts';
 import { DARK_THEME, type BoardTheme, type EffectColors } from './theme.ts';
 import { networkDelays, type SolveEffect } from './effects/index.ts';
+import { drawStateRing } from './rings.ts';
 import { NO_ART, variantFor, type BoardArt } from './art.ts';
 import type { EffectBridge, EffectIsland } from './effects/types.ts';
 
@@ -622,7 +623,8 @@ export class BoardRenderer {
         // Bild selbst faerbt sich nicht: Gruen und Rot muessen trotzdem sofort
         // auffallen.
         const sprite = sprites[variantFor(island.x, island.y, sprites.length)]!;
-        const spriteSize = radius * 2.5;
+        // Etwas kleiner als die Zelle, damit der Ring darum herum Platz hat.
+        const spriteSize = radius * 2.3;
         context.imageSmoothingEnabled = false;
         context.drawImage(
           sprite,
@@ -633,15 +635,15 @@ export class BoardRenderer {
         );
         context.imageSmoothingEnabled = true;
         if (selected || satisfied || overfull) {
-          context.beginPath();
-          context.arc(center.x, center.y, radius * 1.12, 0, Math.PI * 2);
-          context.lineWidth = Math.max(2, radius * 0.16);
-          context.strokeStyle = selected ? theme.selection : border;
-          if (overfull && state.colorblind === true) {
-            context.setLineDash([radius * 0.35, radius * 0.25]);
-          }
-          context.stroke();
-          context.setLineDash([]);
+          drawStateRing(context, {
+            style: this.art.ring,
+            x: center.x,
+            y: center.y,
+            radius: radius * 1.24,
+            lineWidth: Math.max(2, radius * 0.11),
+            color: selected ? theme.selection : border,
+            dashed: overfull && state.colorblind === true,
+          });
         }
         // Dunkle Scheibe und Kontur hinter der Ziffer: lesbar auf hellen
         // Sonnen genauso wie auf dunklen Planeten.
