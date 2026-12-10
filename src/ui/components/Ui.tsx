@@ -1,24 +1,35 @@
 import type { ReactNode } from 'react';
+import { ChevronLeftIcon, ExternalIcon, StarIcon } from './Icons.tsx';
 
 /**
  * Kleine gemeinsame Bausteine der Oberflaeche.
  *
  * Alle Bedienelemente sind mindestens 48 dp hoch (`min-h-12`) — das ist die
  * Android-Vorgabe und der Grund, warum hier nirgends kleinere Knoepfe stehen.
+ *
+ * Farben stehen nur hier und in `styles/index.css`: Die Bildschirme setzen die
+ * Bausteine zusammen, faerben aber nicht selbst. Das haelt das Aussehen
+ * einheitlich — und macht die geplanten Skins (siehe ROADMAP.md) zu einer
+ * Frage weniger Stellen.
  */
 
 export interface ButtonProps {
   readonly children: ReactNode;
   readonly onClick: () => void;
-  readonly variant?: 'primary' | 'secondary' | 'ghost';
+  readonly variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   readonly disabled?: boolean;
   readonly full?: boolean;
+  /** Symbol vor der Beschriftung. */
+  readonly icon?: ReactNode;
+  /** Groesser und kraeftiger, fuer die eine Hauptaktion eines Bildschirms. */
+  readonly large?: boolean;
 }
 
 const VARIANTS: Readonly<Record<NonNullable<ButtonProps['variant']>, string>> = {
-  primary: 'bg-sky-500 text-slate-950 hover:bg-sky-400',
-  secondary: 'bg-slate-800 text-slate-100 hover:bg-slate-700',
-  ghost: 'bg-transparent text-slate-300 hover:bg-slate-800',
+  primary: 'accent-fill font-semibold',
+  secondary: 'surface text-slate-100 active:bg-white/10',
+  ghost: 'bg-transparent text-slate-300 active:bg-white/5',
+  danger: 'bg-transparent text-rose-300 active:bg-rose-500/10',
 };
 
 export function Button({
@@ -27,14 +38,19 @@ export function Button({
   variant = 'secondary',
   disabled = false,
   full = false,
+  icon,
+  large = false,
 }: ButtonProps): React.JSX.Element {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-12 min-w-0 rounded-xl px-4 text-sm font-medium transition-colors disabled:opacity-40 ${VARIANTS[variant]} ${full ? 'w-full' : ''}`}
+      className={`inline-flex min-w-0 items-center justify-center gap-2.5 rounded-2xl px-4 font-medium transition-[transform,background-color,opacity] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
+        large ? 'min-h-14 text-base' : 'min-h-12 text-sm'
+      } ${VARIANTS[variant]} ${full ? 'w-full' : ''}`}
     >
+      {icon}
       {children}
     </button>
   );
@@ -51,19 +67,45 @@ export function Button({
 export function LinkButton({
   href,
   children,
+  icon,
 }: {
   readonly href: string;
   readonly children: ReactNode;
+  readonly icon?: ReactNode;
 }): React.JSX.Element {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex min-h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-medium transition-colors ${VARIANTS.secondary}`}
+      className="flex min-h-12 w-full items-center gap-3 rounded-xl px-1 text-sm text-slate-100 active:bg-white/5"
+    >
+      {icon ? <span className="text-sky-300">{icon}</span> : null}
+      <span className="flex-1">{children}</span>
+      <ExternalIcon className="h-4 w-4 text-slate-500" />
+    </a>
+  );
+}
+
+/** Runder Knopf nur mit Symbol, z. B. „Zurueck". Die Beschriftung steht im aria-label. */
+export function IconButton({
+  label,
+  onClick,
+  children,
+}: {
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly children: ReactNode;
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="surface flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-200 transition-transform duration-150 active:scale-95"
     >
       {children}
-    </a>
+    </button>
   );
 }
 
@@ -84,23 +126,38 @@ export function ScreenFrame({
   footer,
 }: ScreenFrameProps): React.JSX.Element {
   return (
-    <div className="screen-column flex h-full flex-col">
-      <header className="flex items-center gap-2 px-4 py-3">
+    <div className="screen-column animate-screen-in flex h-full flex-col">
+      <header className="flex items-center gap-3 px-4 pt-3 pb-2">
         {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={backLabel}
-            className="-ml-2 flex min-h-12 min-w-12 items-center justify-center rounded-xl text-2xl text-slate-300"
-          >
-            ‹
-          </button>
+          <IconButton label={backLabel} onClick={onBack}>
+            <ChevronLeftIcon className="h-6 w-6" />
+          </IconButton>
         ) : null}
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-6">{children}</div>
       {footer ? <div className="px-4 pb-3">{footer}</div> : null}
     </div>
+  );
+}
+
+/** Abgesetzte Flaeche fuer zusammengehoerige Zeilen oder Werte. */
+export function Card({
+  children,
+  className = '',
+}: {
+  readonly children: ReactNode;
+  readonly className?: string;
+}): React.JSX.Element {
+  return <section className={`surface rounded-3xl px-4 ${className}`}>{children}</section>;
+}
+
+/** Kleine Ueberschrift ueber einer Karte. */
+export function SectionLabel({ children }: { readonly children: ReactNode }): React.JSX.Element {
+  return (
+    <h3 className="mt-6 mb-2 px-1 text-xs font-semibold tracking-[0.12em] text-slate-400 uppercase first:mt-0">
+      {children}
+    </h3>
   );
 }
 
@@ -113,10 +170,12 @@ export interface ToggleProps {
 
 export function Toggle({ label, checked, onChange, description }: ToggleProps): React.JSX.Element {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-2">
-      <span className="flex flex-col">
+    <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-2.5">
+      <span className="flex flex-col gap-0.5">
         <span className="text-sm text-slate-100">{label}</span>
-        {description ? <span className="text-xs text-slate-400">{description}</span> : null}
+        {description ? (
+          <span className="text-xs leading-snug text-slate-400">{description}</span>
+        ) : null}
       </span>
       <input
         type="checkbox"
@@ -124,41 +183,8 @@ export function Toggle({ label, checked, onChange, description }: ToggleProps): 
         onChange={(event) => {
           onChange(event.target.checked);
         }}
-        className="h-6 w-11 shrink-0 appearance-none rounded-full bg-slate-700 transition-colors before:block before:h-5 before:w-5 before:translate-x-0.5 before:translate-y-0.5 before:rounded-full before:bg-slate-300 before:transition-transform checked:bg-sky-500 checked:before:translate-x-5.5"
+        className="h-7 w-12 shrink-0 appearance-none rounded-full bg-white/12 transition-colors before:block before:h-6 before:w-6 before:translate-x-0.5 before:translate-y-0.5 before:rounded-full before:bg-slate-200 before:shadow-md before:transition-transform checked:bg-sky-500 checked:before:translate-x-5.5 checked:before:bg-white"
       />
-    </label>
-  );
-}
-
-export interface SelectProps<T extends string> {
-  readonly label: string;
-  readonly value: T;
-  readonly options: readonly { readonly value: T; readonly label: string }[];
-  readonly onChange: (value: T) => void;
-}
-
-export function Select<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: SelectProps<T>): React.JSX.Element {
-  return (
-    <label className="flex min-h-12 items-center justify-between gap-4 py-2">
-      <span className="text-sm text-slate-100">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value as T);
-        }}
-        className="min-h-10 rounded-lg bg-slate-800 px-3 text-sm text-slate-100"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
     </label>
   );
 }
@@ -168,25 +194,45 @@ export interface DialogProps {
   readonly children: ReactNode;
   readonly actions: ReactNode;
   readonly onDismiss: () => void;
+  /** Symbol ueber der Ueberschrift. */
+  readonly icon?: ReactNode;
 }
 
-export function Dialog({ title, children, actions, onDismiss }: DialogProps): React.JSX.Element {
+/**
+ * Dialog ueber dem ganzen Bildschirm.
+ *
+ * `fixed` statt `absolute`: Steht der Dialog in einem scrollbaren Bildschirm wie
+ * dem Hauptmenue, haengt `absolute` sich an dessen Inhalt und rutscht mit — der
+ * Dialog sass dann halb unten und das Menue schaute oben heraus.
+ */
+export function Dialog({
+  title,
+  children,
+  actions,
+  onDismiss,
+  icon,
+}: DialogProps): React.JSX.Element {
   return (
     <div
-      className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/70 px-6"
+      className="animate-fade-in fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 px-6"
       role="dialog"
       aria-modal="true"
       onClick={onDismiss}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-slate-900 p-5 shadow-xl"
+        className="animate-screen-in w-full max-w-sm rounded-[1.75rem] bg-[#111c31] p-6 text-center shadow-2xl ring-1 ring-white/10"
         onClick={(event) => {
           event.stopPropagation();
         }}
       >
-        <h3 className="text-lg font-semibold">{title}</h3>
-        <div className="mt-2 text-sm text-slate-300">{children}</div>
-        <div className="mt-5 flex flex-col gap-2">{actions}</div>
+        {icon ? (
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-amber-400/12 text-amber-300">
+            {icon}
+          </div>
+        ) : null}
+        <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+        <div className="mt-2 text-sm leading-relaxed text-slate-300">{children}</div>
+        <div className="mt-6 flex flex-col gap-2">{actions}</div>
       </div>
     </div>
   );
@@ -195,8 +241,8 @@ export function Dialog({ title, children, actions, onDismiss }: DialogProps): Re
 /** Kurze Rueckmeldung am oberen Rand, verschwindet von selbst. */
 export function Notice({ message }: { readonly message: string }): React.JSX.Element {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center px-4">
-      <span className="rounded-full bg-slate-800/95 px-4 py-2 text-center text-sm text-slate-100 shadow-lg">
+    <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-4">
+      <span className="animate-screen-in rounded-full bg-[#16233a]/95 px-4 py-2.5 text-center text-sm font-medium text-slate-100 shadow-xl ring-1 ring-white/10">
         {message}
       </span>
     </div>
@@ -205,28 +251,42 @@ export function Notice({ message }: { readonly message: string }): React.JSX.Ele
 
 interface StarsProps {
   readonly earned: number;
-  /** Kantenlaenge in Tailwind-Einheiten, z. B. `text-2xl`. */
+  /** Kantenlaenge als Tailwind-Klassen, z. B. `h-10 w-10`. */
   readonly size?: string;
   readonly label: string;
+  /** Sterne nacheinander aufploppen lassen (Ergebnisbildschirm). */
+  readonly animated?: boolean;
 }
 
 /**
- * Sternebewertung als Text, nicht als Grafik.
+ * Sternebewertung.
  *
  * Bewusst mit ausgeschriebenem `aria-label`: Ein Bildschirmleser soll „2 von 3
  * Sternen" vorlesen und nicht dreimal „Stern". Die Sterne selbst sind fuer ihn
  * ausgeblendet.
  */
-export function Stars({ earned, size = 'text-2xl', label }: StarsProps): React.JSX.Element {
+export function Stars({
+  earned,
+  size = 'h-6 w-6',
+  label,
+  animated = false,
+}: StarsProps): React.JSX.Element {
   return (
-    <span className={`inline-flex gap-0.5 ${size}`} role="img" aria-label={label}>
+    <span className="inline-flex items-center gap-1" role="img" aria-label={label}>
       {[0, 1, 2].map((index) => (
         <span
           key={index}
-          aria-hidden="true"
-          className={index < earned ? 'text-amber-400' : 'text-slate-600'}
+          className={animated ? 'animate-pop-in' : undefined}
+          style={animated ? { animationDelay: `${String(120 + index * 140)}ms` } : undefined}
         >
-          {index < earned ? '★' : '☆'}
+          <StarIcon
+            filled={index < earned}
+            className={`${size} ${
+              index < earned
+                ? 'text-amber-300 drop-shadow-[0_0_10px_rgb(251_191_36_/_0.45)]'
+                : 'text-slate-600'
+            }`}
+          />
         </span>
       ))}
     </span>

@@ -51,6 +51,8 @@
   "stats.hintsSpent": "Verbrauchte Tipps",
   "stats.none": "Noch keine Daten",
   "settings.title": "Einstellungen",
+  "settings.section.game": "Spiel",
+  "settings.section.about": "Über Bridgelet",
   "settings.sound": "Ton",
   "settings.vibration": "Vibration",
   "settings.leftHanded": "Linkshänder-Layout",

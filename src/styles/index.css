@@ -3,6 +3,10 @@
 /* Farbwelt und Layout-Konstanten. Tailwind 4 wird ueber @theme konfiguriert,
    eine tailwind.config.js gibt es nicht mehr. */
 @theme {
+  /* „Nachtmeer": tiefes Blau als Grund, Inseln als dunkle Scheiben mit hellem
+     Rand, ein kuehles Himmelblau als einzige Akzentfarbe. Gruen, Rot und
+     Bernstein sind fuer Bedeutungen reserviert (fertig, zu viel, Tipp) und
+     tauchen sonst nirgends auf. */
   --color-board-bg: #0f172a;
   --color-board-surface: #1e293b;
   --color-board-line: #334155;
@@ -12,6 +16,52 @@
   --color-bridge: #94a3b8;
   --color-bridge-hint: #fbbf24;
   --color-accent: #38bdf8;
+
+  --animate-screen-in: screen-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop-in: pop-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1.35) both;
+  --animate-fade-in: fade-in 180ms ease-out both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Wer in Android „Animationen entfernen" eingeschaltet hat, bekommt keine. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 :root {
@@ -37,7 +87,14 @@ body,
 
 body {
   margin: 0;
+  /* Grund bleibt dasselbe Dunkelblau wie bisher — Android zeigt es schon vor
+     dem ersten Bild der App, ein anderer Ton wuerde beim Start aufblitzen.
+     Darueber ein schwacher Lichtschein von oben, der dem Bildschirm Tiefe gibt. */
   background-color: var(--color-board-bg);
+  background-image:
+    radial-gradient(120% 55% at 50% -8%, rgb(56 189 248 / 0.13), transparent 62%),
+    radial-gradient(90% 45% at 100% 105%, rgb(45 212 191 / 0.07), transparent 60%);
+  background-attachment: fixed;
   color: var(--color-island);
   font-family:
     system-ui,
@@ -45,6 +102,8 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
+  /* Ziffern gleich breit: Uhr und Zaehler springen sonst beim Hochzaehlen. */
+  font-variant-numeric: tabular-nums;
 
   /* Auf Android soll nichts gummibandartig scrollen oder Text selektieren. */
   overscroll-behavior: none;
@@ -85,6 +144,34 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
+}
+
+/* Glasflaeche fuer Karten und Knoepfe: leicht aufgehellt, mit feiner Kante.
+   Bewusst ohne backdrop-filter — der kostet auf schwaecheren Telefonen Bildrate. */
+.surface {
+  background-color: rgb(255 255 255 / 0.045);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.surface-strong {
+  background-color: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+
+/* Hauptaktion: Himmelblau mit leichtem Verlauf und Leuchten. */
+.accent-fill {
+  background-image: linear-gradient(180deg, #4cc9fb 0%, #0ea5e9 100%);
+  color: #04131f;
+  box-shadow:
+    0 8px 24px -10px rgb(14 165 233 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.brand-text {
+  background-image: linear-gradient(180deg, #f8fbff 0%, #a9dcf5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .app-banner-slot {

@@ -3,6 +3,7 @@ import { onBackButton, onPause, onResume } from '../services/appLifecycle.ts';
 import { isNativePlatform } from '../services/platform.ts';
 import { useAdStore } from '../state/adStore.ts';
 import { useAppStore, type Screen } from '../state/appStore.ts';
+import { BrandMark } from './components/Icons.tsx';
 import { Notice } from './components/Ui.tsx';
 import { DailyScreen } from './screens/DailyScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
@@ -111,9 +112,9 @@ function renderScreen(screen: Screen): React.JSX.Element {
 
 function SplashScreen(): React.JSX.Element {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2">
-      <h1 className="text-3xl font-semibold tracking-tight">Bridgelet</h1>
-      <p className="text-sm text-slate-400">Brücken-Logikrätsel</p>
+    <div className="animate-fade-in flex h-full flex-col items-center justify-center gap-3">
+      <BrandMark className="h-14 w-28" />
+      <h1 className="brand-text text-4xl font-extrabold tracking-tight">Bridgelet</h1>
     </div>
   );
 }

@@ -327,6 +327,40 @@ Spielszene in Deutsch und Englisch für Telefon und beide Tablet-Größen.
 Offen nach dem Start: AdMob mit dem Store verknüpfen, damit die `app-ads.txt`-Prüfung
 greift (siehe `TODO.md`).
 
+## Visuelle Überarbeitung (Dezember 2026)
+
+Auf Wunsch des Betreibers: die ganze Oberfläche optisch überarbeitet, ohne die Spiellogik
+anzufassen. Noch **nicht** freigegeben und nicht gebaut.
+
+- **Farbwelt „Nachtmeer":** derselbe dunkelblaue Grund wie bisher (Android zeigt ihn vor
+  dem ersten Bild, ein anderer Ton würde aufblitzen), darüber ein schwacher Lichtschein.
+  Himmelblau ist die einzige Akzentfarbe; Grün, Rot und Bernstein bleiben den
+  Bedeutungen fertig, zu viel und Tipp vorbehalten.
+- **Spielfeld:** Inseln mit Glanz und Schatten, farbige Ränder und ein leichter Schein
+  für fertige und überfüllte Inseln, Brücken mit weichem Lichtsaum, Mauern als
+  beleuchtete Blöcke. Schatten und Schein sind einfache Kreise statt `shadowBlur`, damit
+  schwächere Telefone die Bildrate halten. Der Farbenblind-Modus funktioniert
+  unverändert.
+- **Eigene Symbole** als kleine SVG-Zeichnungen (`Icons.tsx`), keine neue Abhängigkeit.
+  Alle Symbole sind für Bildschirmleser ausgeblendet; die Namen der Knöpfe ändern sich
+  dadurch nicht.
+- **Hauptmenü** mit App-Zeichen, Menüliste und Tipp-Leiste; **Spielbildschirm** mit
+  Symbol-Leiste und Tipp-Zähler; **Levelauswahl** mit Sternbalken und hervorgehobenem
+  nächsten Level; **Ergebnis** mit aufploppenden Sternen; **Statistik** als Kacheln;
+  **Einstellungen** in Gruppen; **Spielregeln** als gegliederte Liste.
+- Kurze Einblend-Animationen; wer in Android „Animationen entfernen" aktiviert hat,
+  bekommt keine.
+
+Dabei zwei Fehler behoben:
+
+- Der Dialog „Keine Tipps mehr" hing im Hauptmenü nach unten verschoben, weil er sich am
+  scrollbaren Menü statt am Bildschirm ausrichtete (`absolute` → `fixed`).
+- Der Monatskalender beim Tagesrätsel begann immer in der ersten Spalte. Jetzt steht
+  jeder Tag unter seinem Wochentag, mit Kopfzeile, Woche ab Montag.
+
+Entfallen: das helle Spielfeld-Thema, das seit dem Wegfall der Einstellung
+„Erscheinungsbild" nicht mehr erreichbar war.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Kein Android SDK in der Entwicklungsumgebung: Der Gradle-/AAB-Build ist nur über den

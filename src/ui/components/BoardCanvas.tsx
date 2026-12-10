@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { GestureRecognizer, type GestureEvent } from '../../input/gestures.ts';
 import { BoardRenderer } from '../../render/boardRenderer.ts';
-import { themeByName, type ThemeName } from '../../render/theme.ts';
+import { DARK_THEME } from '../../render/theme.ts';
 import { computeView } from '../../render/view.ts';
 import { useGameStore } from '../../state/gameStore.ts';
 import { useElementSize } from '../hooks/useElementSize.ts';
 
 export interface BoardCanvasProps {
-  readonly theme?: ThemeName;
   /** Farbenblind-Modus aus den Einstellungen. */
   readonly colorblind?: boolean;
 }
@@ -19,10 +18,7 @@ export interface BoardCanvasProps {
  * ausgeloest durch Zustandsaenderungen — es gibt bewusst keinen React-Rerender pro
  * Bild und keine dauerhaft laufende Animationsschleife.
  */
-export function BoardCanvas({
-  theme = 'dark',
-  colorblind = false,
-}: BoardCanvasProps): React.JSX.Element {
+export function BoardCanvas({ colorblind = false }: BoardCanvasProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<BoardRenderer | null>(null);
@@ -58,7 +54,7 @@ export function BoardCanvas({
         return;
       }
 
-      renderer.setTheme(themeByName(theme));
+      renderer.setTheme(DARK_THEME);
       renderer.resize(size.width, size.height, window.devicePixelRatio);
       renderer.setView(computeView(board, size, store.zoom, store.panX, store.panY));
       renderer.draw({
@@ -102,7 +98,7 @@ export function BoardCanvas({
         frameRef.current = null;
       }
     };
-  }, [size, theme, colorblind]);
+  }, [size, colorblind]);
 
   // Gestenerkennung mit dem jeweils aktuellen Blickfeld versorgen.
   useEffect(() => {

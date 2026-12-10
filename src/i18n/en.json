@@ -51,6 +51,8 @@
   "stats.hintsSpent": "Hints used",
   "stats.none": "No data yet",
   "settings.title": "Settings",
+  "settings.section.game": "Gameplay",
+  "settings.section.about": "About",
   "settings.sound": "Sound",
   "settings.vibration": "Vibration",
   "settings.leftHanded": "Left-handed layout",

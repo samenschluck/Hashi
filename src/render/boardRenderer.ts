@@ -161,14 +161,18 @@ export class BoardRenderer {
     context.clearRect(0, 0, this.backdrop.width, this.backdrop.height);
     context.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
 
-    context.fillStyle = this.theme.background;
-    context.fillRect(0, 0, this.cssWidth, this.cssHeight);
+    // Ohne eigenen Grund bleibt die Flaeche durchsichtig: Der Lichtschein des
+    // App-Hintergrunds laeuft dann ohne Kante unter dem Brett weiter.
+    if (this.theme.background !== null) {
+      context.fillStyle = this.theme.background;
+      context.fillRect(0, 0, this.cssWidth, this.cssHeight);
+    }
 
     if (this.view.cell <= 0) {
       return;
     }
 
-    const dotRadius = Math.max(0.5, this.view.cell * 0.03);
+    const dotRadius = Math.max(0.75, this.view.cell * 0.035);
 
     for (let y = 0; y < board.height; y++) {
       for (let x = 0; x < board.width; x++) {
@@ -209,13 +213,18 @@ export class BoardRenderer {
         const left = point.x - size / 2;
         const top = point.y - size / 2;
 
-        context.fillStyle = this.theme.wall;
+        // Von oben beleuchtet: oben heller, unten der Grundton. Liest sich als
+        // Block, nicht als flaches Quadrat.
+        const shade = context.createLinearGradient(0, top, 0, top + size);
+        shade.addColorStop(0, this.theme.wallHighlight);
+        shade.addColorStop(1, this.theme.wall);
+        context.fillStyle = shade;
         context.beginPath();
         context.roundRect(left, top, size, size, radius);
         context.fill();
 
         context.strokeStyle = this.theme.wallBorder;
-        context.lineWidth = Math.max(1, this.view.cell * 0.035);
+        context.lineWidth = Math.max(1, this.view.cell * 0.03);
         context.stroke();
       }
     }
@@ -224,8 +233,8 @@ export class BoardRenderer {
   private drawBridges(state: RenderState, now: number): void {
     const { context, view } = this;
     const { board } = state;
-    const lineWidth = Math.max(1.5, view.cell * 0.07);
-    const gap = view.cell * 0.12;
+    const lineWidth = Math.max(2, view.cell * 0.075);
+    const gap = view.cell * 0.13;
 
     context.lineCap = 'round';
 
@@ -250,13 +259,26 @@ export class BoardRenderer {
           ? 1
           : Math.min(1, (now - animationStart) / RENDER.bridgeAnimationMs);
 
-      context.strokeStyle = isHint
+      const color = isHint
         ? this.theme.hint
         : isPreview
           ? this.theme.bridgePreview
           : this.theme.bridge;
-      context.globalAlpha = count === 0 ? 0.45 : 0.4 + 0.6 * progress;
-      context.lineWidth = lineWidth * (0.6 + 0.4 * progress);
+      const width = lineWidth * (0.6 + 0.4 * progress);
+
+      // Zuerst ein breiter, schwacher Schein unter der ganzen Bruecke, dann die
+      // Linien darueber. Ein Tipp leuchtet kraeftiger, damit er sofort auffaellt.
+      context.strokeStyle = isHint || isPreview ? color : this.theme.bridgeGlow;
+      context.globalAlpha = isHint ? 0.28 : isPreview ? 0.18 : 1;
+      context.lineWidth = drawnCount === 2 ? width * 2 + gap * 2.2 : width * 3.2;
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.stroke();
+
+      context.strokeStyle = color;
+      context.globalAlpha = count === 0 ? 0.5 : 0.4 + 0.6 * progress;
+      context.lineWidth = width;
 
       for (let index = 0; index < drawnCount; index++) {
         // Doppelbruecken laufen parallel links und rechts der Mittellinie.
@@ -291,7 +313,7 @@ export class BoardRenderer {
       }
     }
 
-    context.font = `600 ${String(Math.round(radius * 1.1))}px system-ui, sans-serif`;
+    context.font = `700 ${String(Math.round(radius * 1.05))}px system-ui, sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
 
@@ -299,28 +321,62 @@ export class BoardRenderer {
       const center = cellToScreen(view, island.x, island.y);
       const degree = degrees[island.id]!;
 
-      let fill = this.theme.island;
-      let text = this.theme.islandText;
+      const { theme } = this;
+      let fill = theme.island;
+      let highlight = theme.islandHighlight;
+      let border = theme.islandBorder;
+      let text = theme.islandText;
       // Eine verborgene Insel faerbt sich nie ein: „voll" oder „zu voll" waere
       // bereits ein Hinweis auf ihre Zahl.
       const overfull = !island.hidden && degree > island.required;
       const satisfied = !island.hidden && degree === island.required;
       if (overfull) {
-        fill = this.theme.islandError;
-        text = this.theme.islandErrorText;
+        fill = theme.islandError;
+        highlight = theme.islandErrorHighlight;
+        border = theme.islandErrorBorder;
+        text = theme.islandErrorText;
       } else if (satisfied) {
-        fill = this.theme.islandSatisfied;
-        text = this.theme.islandSatisfiedText;
+        fill = theme.islandSatisfied;
+        highlight = theme.islandSatisfiedHighlight;
+        border = theme.islandSatisfiedBorder;
+        text = theme.islandSatisfiedText;
       }
+      const selected = state.selectedIsland === island.id;
 
+      // Schatten und Leuchten als einfache Kreise statt `shadowBlur`: Der
+      // Weichzeichner kostet auf schwaecheren Telefonen spuerbar Bildrate.
+      context.fillStyle = 'rgba(2, 6, 18, 0.45)';
       context.beginPath();
-      context.arc(center.x, center.y, radius, 0, Math.PI * 2);
-      context.fillStyle = fill;
+      context.arc(center.x, center.y + radius * 0.12, radius * 1.04, 0, Math.PI * 2);
       context.fill();
 
-      const selected = state.selectedIsland === island.id;
-      context.lineWidth = selected ? Math.max(2, radius * 0.18) : Math.max(1, radius * 0.09);
-      context.strokeStyle = selected ? this.theme.selection : this.theme.islandBorder;
+      if (selected || satisfied || overfull) {
+        context.globalAlpha = selected ? 0.3 : 0.16;
+        context.fillStyle = selected ? theme.selection : border;
+        context.beginPath();
+        context.arc(center.x, center.y, radius * (selected ? 1.36 : 1.24), 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = 1;
+      }
+
+      // Koerper: Glanz oben links, zum Rand hin der Grundton.
+      const body = context.createRadialGradient(
+        center.x - radius * 0.35,
+        center.y - radius * 0.4,
+        radius * 0.1,
+        center.x,
+        center.y,
+        radius,
+      );
+      body.addColorStop(0, highlight);
+      body.addColorStop(1, fill);
+      context.beginPath();
+      context.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      context.fillStyle = body;
+      context.fill();
+
+      context.lineWidth = selected ? Math.max(2, radius * 0.16) : Math.max(1.25, radius * 0.08);
+      context.strokeStyle = selected ? theme.selection : border;
       // Rot und Gruen allein trennen die Zustaende nicht: Bei Rot-Gruen-Schwaeche
       // sehen „fertig" und „zu viele Bruecken" gleich aus. Im Farbenblind-Modus
       // traegt deshalb jeder Zustand zusaetzlich eine Form — ein gestrichelter,
@@ -329,15 +385,21 @@ export class BoardRenderer {
       if (overfull && state.colorblind === true) {
         context.lineWidth = Math.max(2, radius * 0.18);
         if (!selected) {
-          context.strokeStyle = this.theme.islandErrorText;
+          context.strokeStyle = theme.islandErrorText;
         }
         context.setLineDash([radius * 0.35, radius * 0.25]);
       }
       context.stroke();
       context.setLineDash([]);
 
-      context.fillStyle = island.hidden ? this.theme.islandUnknownText : text;
-      context.fillText(island.hidden ? '?' : String(island.required), center.x, center.y);
+      context.fillStyle = island.hidden ? theme.islandUnknownText : text;
+      // Ein Hauch unter der Mitte wirkt optisch zentriert — Ziffern haben keine
+      // Unterlaenge, rein rechnerisch saessen sie zu hoch.
+      context.fillText(
+        island.hidden ? '?' : String(island.required),
+        center.x,
+        center.y + radius * 0.04,
+      );
 
       if (satisfied && state.colorblind === true) {
         this.drawCheckBadge(center.x, center.y, radius);
@@ -362,7 +424,7 @@ export class BoardRenderer {
     context.fillStyle = theme.islandSatisfiedText;
     context.fill();
     context.lineWidth = Math.max(1, radius * 0.07);
-    context.strokeStyle = theme.background;
+    context.strokeStyle = theme.badgeOutline;
     context.stroke();
 
     context.beginPath();
