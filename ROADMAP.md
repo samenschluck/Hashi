@@ -22,23 +22,13 @@ soll getrennt vom neuen Feature sichtbar und prüfbar sein.
 
 ---
 
-### Teil 1 — Bibliotheken aktualisieren
+### Teil 1 — Bibliotheken aktualisieren — ✅ umgesetzt (Dezember 2026)
 
-Ziel: aktuelle Fassungen von Capacitor, AdMob-Plugin, React, Vite und den übrigen
-Abhängigkeiten.
+Stand und Begründungen: `PROGRESS.md`, Abschnitt „Bibliotheken auf Capacitor 9".
 
-Erhofft und zu prüfen:
-
-- Die beiden Hinweise der Play Console zur randlosen Anzeige verschwinden
-  (`LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`). Die Einstellung stammt nicht aus
-  unserem Code, sondern aus einer kompilierten Bibliothek — vermutlich AndroidX über
-  Capacitor. Erst ein Update dort behebt sie.
-- GitHub Actions auf Fassungen heben, die nicht mehr auf Node 20 zielen
-  (`checkout`, `setup-node`, `setup-java`, `upload-artifact`, `setup-android`).
-
-Nach dem Update vollständig prüfen: Einwilligungsdialog, Banner (auch nach Neustart),
-belohntes Video, Spielstand bleibt erhalten, Darstellung an Kamera-Aussparung und
-Statusleiste.
+Vor dem Release auf einem echten Gerät prüfen: Einwilligungsdialog, Banner (auch nach
+Neustart, und ob er die Navigationsleiste freilässt), belohntes Video, Spielstand bleibt
+erhalten, Darstellung an Kamera-Aussparung und Statusleiste.
 
 ---
 

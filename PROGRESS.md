@@ -361,6 +361,39 @@ Dabei zwei Fehler behoben:
 Entfallen: das helle Spielfeld-Thema, das seit dem Wegfall der Einstellung
 „Erscheinungsbild" nicht mehr erreichbar war.
 
+## Bibliotheken auf Capacitor 9 (Dezember 2026)
+
+- **Capacitor 8 → 9** mit allen Plugins, AdMob-Plugin 8.1 → 9.0. Umgestellt mit
+  `npx cap migrate`: Android Gradle Plugin 9.4.1, Gradle 9.8.2, Ziel- und
+  Kompilier-SDK 37 (Android 17), AndroidX auf die von Capacitor 9 verlangten Stände.
+- **Mindestversion Android 8** (bisher 7): Vorgabe von Capacitor 9. Geräte mit Android 7
+  bekommen keine Updates mehr; installiert bleibt die App dort.
+- **Node 24** ist Pflicht für Capacitor 9 — lokal (`engines` in `package.json`) und in
+  beiden Workflows. Mit Node 24 kommt npm 11; das alte npm 10 brach beim Aktualisieren
+  mit einem internen Fehler ab.
+- **GitHub Actions** auf Fassungen, die auf Node 24 laufen: `checkout@v7`,
+  `setup-node@v7`, `setup-java@v6`, `upload-artifact@v7`, `setup-android@v4`. Die
+  Node-20-Warnung ist damit erledigt.
+- **Werkzeuge:** ESLint 10, Vitest 5, `@capacitor/assets` 4, alle übrigen auf dem
+  neuesten Stand ihrer Hauptversion. **TypeScript bleibt bei 5.9:** `typescript-eslint`
+  unterstützt höchstens 6.0, TypeScript 7 ist erst danach möglich.
+
+**Randlose Anzeige.** `MainActivity` schaltet sie jetzt selbst ein
+(`EdgeToEdge.enable`), wie Capacitor 9 es verlangt. Das betrifft den Play-Hinweis
+„randlose Anzeige funktioniert möglicherweise nicht für alle Nutzer". Der zweite
+Hinweis (`LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`) wird wahrscheinlich **bleiben**:
+Im fertigen Build stammt die einzige Stelle mit diesem Wert aus Googles eigener
+Bibliothek `androidx.activity.EdgeToEdgeApi28` und läuft nur auf Android 9 und 10, wo es
+den neuen Wert noch nicht gibt. Ab Android 11 setzt dieselbe Bibliothek
+`LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`. Geprüft über den Dex-Code des Release-Builds und
+die R8-Zuordnungsdatei. Ein Nachbau ohne diese Stelle wäre ohne Gerätetest riskanter als
+der harmlose Hinweis.
+
+**Geprüft:** Lint, Typecheck, alle Tests samt Laufzeitmessung, Rätselprüfung,
+Regelprüfung, Web-Build — und erstmals ein **vollständiger Android-Release-Build in der
+Entwicklungsumgebung** (AAB und APK, R8 aktiv). Nicht prüfbar ohne Gerät: Werbung,
+Einwilligungsdialog, Lage des Banners zur Navigationsleiste.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Kein Android SDK in der Entwicklungsumgebung: Der Gradle-/AAB-Build ist nur über den
