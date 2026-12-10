@@ -175,8 +175,14 @@ describe('migrateSave', () => {
       previous: { ...DEFAULT_SKINS, islands: 'forest' },
     });
 
-    // Farb-Sets und Unbekanntes gibt es nicht zum Ausprobieren.
-    for (const setId of ['ember', 'gibt-es-nicht', 42]) {
+    // Auch Serien- und Erfolgs-Sets lassen sich ausprobieren.
+    expect(
+      migrateSave({ schemaVersion: 1, skinTrial: { setId: 'gold', untilMs: NOON + 1 } }, NOON)
+        .skinTrial?.setId,
+    ).toBe('gold');
+
+    // Farb-Sets, Einzelteile und Unbekanntes gibt es nicht zum Ausprobieren.
+    for (const setId of ['ember', 'rope', 'gibt-es-nicht', 42]) {
       expect(
         migrateSave({ schemaVersion: 1, skinTrial: { setId, untilMs: NOON + 1 } }, NOON).skinTrial,
       ).toBeNull();

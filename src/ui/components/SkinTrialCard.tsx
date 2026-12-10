@@ -8,9 +8,9 @@ import { PaletteIcon, PlayIcon } from './Icons.tsx';
 import { Button } from './Ui.tsx';
 
 /**
- * „Themen-Design ausprobieren": nach einem vollstaendig angesehenen Video ein
- * zufaelliges, noch gesperrtes Themen-Set fuer drei Stunden (`SKIN_TRIAL`).
- * Mit „Werbung entfernen" ohne Video. Sind alle Themen frei, verschwindet die
+ * „Design-Set ausprobieren": nach einem vollstaendig angesehenen Video ein
+ * zufaelliges, noch gesperrtes ganzes Set fuer drei Stunden (`SKIN_TRIAL`).
+ * Mit „Werbung entfernen" ohne Video. Sind alle solchen Sets frei, verschwindet die
  * Karte.
  */
 export function SkinTrialCard({

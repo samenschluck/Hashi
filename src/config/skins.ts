@@ -158,11 +158,13 @@ export const SKIN_SETS: readonly SkinSetDefinition[] = [
 ];
 
 /**
- * Probe-Design per Werbevideo: ein zufaelliges, noch gesperrtes Set der Stufe
- * `tier` fuer `durationMs`. Danach faellt jede Gruppe auf die Wahl von vorher
+ * Probe-Design per Werbevideo: ein zufaelliges, noch gesperrtes **ganzes Set**
+ * fuer `durationMs` — jedes Set mit eigenen Grafiken, also alle Stufen ausser
+ * den schnell freien Farbwelten (`excludedTiers`). Neue ganze Sets sind damit
+ * automatisch dabei. Danach faellt jede Gruppe auf die Wahl von vorher
  * zurueck. Eigenes Angebot, zaehlt nicht zum Tageslimit der Tipp-Videos.
  */
 export const SKIN_TRIAL = {
-  tier: 'theme' as SkinTier,
+  excludedTiers: ['color'] as readonly SkinTier[],
   durationMs: 3 * 60 * 60 * 1000,
 } as const;

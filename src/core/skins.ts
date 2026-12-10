@@ -54,6 +54,11 @@ export function isFullSet(set: SkinSetDefinition): boolean {
   return set.groups === undefined;
 }
 
+/** Kann dieses Set per Video ausprobiert werden? Jedes ganze Set ausser Farbwelten. */
+export function isTrialSet(set: SkinSetDefinition | undefined): boolean {
+  return set !== undefined && isFullSet(set) && !SKIN_TRIAL.excludedTiers.includes(set.tier);
+}
+
 /** Was ueber Freischaltungen entscheidet, einmal aus dem Spielstand gelesen. */
 export interface UnlockContext {
   /** Sterne aus der Kampagne. */
@@ -194,9 +199,9 @@ export function isSkinSetAvailable(
 
 /** Sets, die ein Video zum Ausprobieren anbieten kann: gesperrt und gut genug. */
 export function trialCandidates(context: UnlockContext): readonly string[] {
-  return SKIN_SETS.filter(
-    (set) => set.tier === SKIN_TRIAL.tier && !isUnlockMet(set.unlock, context),
-  ).map((set) => set.id);
+  return SKIN_SETS.filter((set) => isTrialSet(set) && !isUnlockMet(set.unlock, context)).map(
+    (set) => set.id,
+  );
 }
 
 /**

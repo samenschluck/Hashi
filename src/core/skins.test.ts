@@ -139,22 +139,36 @@ describe('selectionForSet / newlyUnlockedSkinSets', () => {
 
 describe('Probe-Design per Video', () => {
   const HOUR = 60 * 60 * 1000;
-  const themeIds = SKIN_SETS.filter((set) => set.tier === 'theme').map((set) => set.id);
+  const trialIds = SKIN_SETS.filter((set) => set.groups === undefined && set.tier !== 'color').map(
+    (set) => set.id,
+  );
 
-  it('bietet nur gesperrte Themen-Sets an', () => {
-    expect(trialCandidates(ctx(0))).toEqual(themeIds);
+  it('bietet jedes gesperrte ganze Set ausser Farbwelten an', () => {
+    expect(trialCandidates(ctx(0))).toEqual(trialIds);
+    // Themen, Serien- und Erfolgs-Sets sind alle dabei, Farbwelten und Einzelteile nicht.
+    expect(trialCandidates(ctx(0))).toEqual(expect.arrayContaining(['space', 'gold', 'volcano']));
     expect(trialCandidates(ctx(0))).not.toContain('ember');
+    expect(trialCandidates(ctx(0))).not.toContain('rope');
     const spaceStars = starsOf('space');
     expect(trialCandidates(ctx(spaceStars))).not.toContain('space');
-    expect(trialCandidates(ctx(1800))).toEqual([]);
-    expect(pickTrialSet(ctx(1800), 0.5, null)).toBeNull();
+    // Alles erreicht: nichts mehr zum Ausprobieren.
+    const everything = ctx(1800, {
+      longestStreak: 100,
+      achievements: new Set(
+        SKIN_SETS.flatMap((set) =>
+          set.unlock.kind === 'achievement' ? [set.unlock.achievement] : [],
+        ),
+      ),
+    });
+    expect(trialCandidates(everything)).toEqual([]);
+    expect(pickTrialSet(everything, 0.5, null)).toBeNull();
   });
 
   it('zieht nicht zweimal hintereinander dasselbe Set', () => {
     for (let index = 0; index < 20; index++) {
       expect(pickTrialSet(ctx(0), index / 20, 'space')).not.toBe('space');
     }
-    expect(pickTrialSet(ctx(0), 0.99999, null)).toBe(themeIds.at(-1));
+    expect(pickTrialSet(ctx(0), 0.99999, null)).toBe(trialIds.at(-1));
   });
 
   it('gilt drei Stunden und faellt dann auf die Wahl davor zurueck', () => {

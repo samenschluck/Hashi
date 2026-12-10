@@ -107,13 +107,15 @@ Bedingungen rund um die Tagesrätsel**, z. B.:
 - 3 Tagesrätsel in Folge, dann 7, 14, 30, 100 …
 - (denkbar) eine Gesamtzahl gelöster Tagesrätsel
 
-#### Werbevideo: Themen-Design für 3 Stunden
+#### Werbevideo: Design-Set für 3 Stunden
 
 ✅ Umgesetzt (Entscheidung des Betreibers, ersetzt den früheren Plan mit täglichen
 24-Stunden-Skins je Kategorie), siehe `PROGRESS.md`:
 
-- Ein Knopf im Design-Menü: Video ansehen → ein **zufälliges, noch gesperrtes
-  Themen-Set** (Weltall und höher) ist **3 Stunden** lang ganz angezogen.
+- Ein Knopf im Design-Menü: Video ansehen → ein **zufälliges, noch gesperrtes ganzes
+  Set** ist **3 Stunden** lang ganz angezogen. Zur Auswahl steht jedes ganze Set außer
+  den Farbwelten: Themen, Serien- und Erfolgs-Sets, und künftige ganze Sets automatisch
+  (Wunsch des Betreibers, Dezember 2026). Einzelteile nicht.
 - Danach fällt jede Gruppe auf die Wahl von vorher zurück.
 - Eigenes Angebot, zählt nicht zum Tageslimit der Tipp-Videos. Ein neues Video gibt es
   erst, wenn die 3 Stunden um sind.

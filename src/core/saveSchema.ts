@@ -1,6 +1,12 @@
 import { DIFFICULTIES, STARS, STORAGE, type Difficulty } from '../config/game.ts';
 import { SKIN_GROUPS, SKIN_TRIAL, type SkinGroup } from '../config/skins.ts';
-import { DEFAULT_SKINS, skinSetById, type SkinSelection, type SkinTrial } from './skins.ts';
+import {
+  DEFAULT_SKINS,
+  isTrialSet,
+  skinSetById,
+  type SkinSelection,
+  type SkinTrial,
+} from './skins.ts';
 import {
   createDefaultSave,
   DEFAULT_SETTINGS,
@@ -141,7 +147,7 @@ function readSkinTrial(value: unknown, clock: number): SkinTrial | null {
   }
   const setId = value['setId'];
   const untilMs = readNumber(value['untilMs'], 0);
-  if (typeof setId !== 'string' || skinSetById(setId)?.tier !== SKIN_TRIAL.tier || untilMs <= 0) {
+  if (typeof setId !== 'string' || !isTrialSet(skinSetById(setId)) || untilMs <= 0) {
     return null;
   }
   return {
