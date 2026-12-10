@@ -36,6 +36,8 @@ export interface Settings {
    * dort auf `false` — genau richtig, denn dort war es nie eine Entscheidung.
    */
   readonly localeChosen: boolean;
+  /** Im Design-Menue nur freigeschaltete Designs zeigen. */
+  readonly skinsOwnedOnly: boolean;
 }
 
 export interface LevelProgress {
@@ -84,6 +86,13 @@ export interface SaveData {
   readonly progress: ProgressCounters;
   /** Laufendes oder zuletzt abgelaufenes Probe-Design (`SKIN_TRIAL`). */
   readonly skinTrial: SkinTrial | null;
+  /**
+   * Freigeschaltete Designs, die der Spieler schon angesehen hat. Alles, was
+   * frei ist und hier fehlt, traegt im Design-Menue die Markierung „Neu".
+   * `null`: noch nie festgelegt (neuer Spieler oder Stand von vor dieser
+   * Funktion) — beim Start gilt dann alles schon Freie als gesehen.
+   */
+  readonly skinsSeen: readonly string[] | null;
   readonly clock: {
     /**
      * Zuletzt gesehener Zeitstempel. Springt die Systemzeit zurueck, wird der
@@ -141,6 +150,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Start ersetzt ihn `detectLocale()`, siehe `appStore.init`.
   locale: 'en',
   localeChosen: false,
+  skinsOwnedOnly: false,
 };
 
 export function createDefaultSave(nowMs = Date.now()): SaveData {
@@ -160,6 +170,7 @@ export function createDefaultSave(nowMs = Date.now()): SaveData {
     },
     progress: EMPTY_PROGRESS,
     skinTrial: null,
+    skinsSeen: null,
     clock: { lastSeenEpochMs: nowMs },
   };
 }

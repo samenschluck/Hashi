@@ -272,5 +272,8 @@
   "skins.set.coin-rain": "Coin Rain",
   "skins.set.rockets": "Rockets",
   "skins.set.fireworks": "Fireworks",
-  "skins.set.gold-frame": "Gold Frame"
+  "skins.set.gold-frame": "Gold Frame",
+  "skins.new": "New",
+  "skins.ownedOnly": "Show unlocked only",
+  "skins.ownedEmpty": "Nothing unlocked here yet."
 }

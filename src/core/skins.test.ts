@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SKIN_SET, SKIN_GROUPS, SKIN_SETS } from '../config/skins.ts';
-import type { LevelProgress } from './progression.ts';
+import { createDefaultSave, type LevelProgress } from './progression.ts';
 import {
   DEFAULT_SKINS,
   EMPTY_UNLOCK_CONTEXT,
   campaignStars,
   effectiveSkins,
   isSkinSetUnlocked,
+  markSkinsSeen,
+  newSkinSets,
+  withSkinsSeenInitialized,
   newlyUnlockedSkinSets,
   pickTrialSet,
   selectionForSet,
@@ -173,5 +176,35 @@ describe('Probe-Design per Video', () => {
     const second = startTrial(first.skins, first.trial, 'retro', HOUR);
     expect(second.trial.previous).toEqual(before);
     expect(second.trial.untilMs).toBe(4 * HOUR);
+  });
+});
+
+describe('Markierung „Neu"', () => {
+  it('zeigt frei gewordene, noch nicht angesehene Designs', () => {
+    expect([...newSkinSets(ctx(30), ['night-sea'])]).toEqual(['ember', 'forest']);
+    expect([...newSkinSets(ctx(30), ['night-sea', 'ember'])]).toEqual(['forest']);
+    // Noch nie festgelegt: keine Markierung.
+    expect(newSkinSets(ctx(30), null).size).toBe(0);
+  });
+
+  it('zaehlt ein Probe-Design nicht als neu', () => {
+    expect(newSkinSets(ctx(0), ['night-sea']).has('space')).toBe(false);
+  });
+
+  it('merkt angesehene Designs ohne Doppelte und ignoriert Unbekanntes', () => {
+    const save = { ...createDefaultSave(0), skinsSeen: ['night-sea'] };
+    const next = markSkinsSeen(save, ['ember', 'ember', 'gibt-es-nicht']);
+    expect(next.skinsSeen).toEqual(['night-sea', 'ember']);
+    expect(markSkinsSeen(next, ['ember'])).toBe(next);
+  });
+
+  it('nimmt beim ersten Start alles schon Freie als gesehen', () => {
+    const levels = Object.fromEntries(
+      Array.from({ length: 4 }, (_, index) => [`easy-${String(index)}`, level(3)]),
+    );
+    const save = withSkinsSeenInitialized({ ...createDefaultSave(0), levels });
+    // Sterne schalten Glut frei, die schnelle Zeit die Sternenkarte.
+    expect(save.skinsSeen).toEqual(['night-sea', 'ember', 'star-chart']);
+    expect(withSkinsSeenInitialized(save)).toBe(save);
   });
 });

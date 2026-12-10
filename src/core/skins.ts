@@ -280,3 +280,39 @@ export function selectionForSet(id: string, base: SkinSelection = DEFAULT_SKINS)
   }
   return result;
 }
+
+/**
+ * Frei, aber noch nicht angesehen: traegt im Design-Menue „Neu". Ein nur zur
+ * Probe getragenes Set zaehlt nicht — es ist nicht freigeschaltet.
+ */
+export function newSkinSets(
+  context: UnlockContext,
+  seen: readonly string[] | null,
+): ReadonlySet<string> {
+  if (seen === null) {
+    return new Set();
+  }
+  const known = new Set(seen);
+  return new Set(unlockedSkinSets(context).filter((id) => !known.has(id)));
+}
+
+/** Merkt Designs als angesehen. */
+export function markSkinsSeen(save: SaveData, ids: readonly string[]): SaveData {
+  const seen = save.skinsSeen ?? [];
+  const missing = [...new Set(ids)].filter(
+    (id) => !seen.includes(id) && skinSetById(id) !== undefined,
+  );
+  return missing.length === 0 && save.skinsSeen !== null
+    ? save
+    : { ...save, skinsSeen: [...seen, ...missing] };
+}
+
+/**
+ * Erster Start mit „Neu"-Markierungen: Was schon frei ist, gilt als gesehen.
+ * Sonst stuende nach dem Update an allem Freien „Neu".
+ */
+export function withSkinsSeenInitialized(save: SaveData): SaveData {
+  return save.skinsSeen !== null
+    ? save
+    : { ...save, skinsSeen: [...unlockedSkinSets(unlockContext(save))] };
+}

@@ -14,10 +14,12 @@ import {
 } from '../components/Icons.tsx';
 import { SplitFlag } from '../components/LanguageSwitch.tsx';
 import { RewardDialog } from '../components/RewardDialog.tsx';
-import { Button } from '../components/Ui.tsx';
+import { Button, NewDot } from '../components/Ui.tsx';
+import { useNewSkins } from '../hooks/useSkins.ts';
 
 export function MenuScreen(): React.JSX.Element {
   const t = useAppStore((store) => store.t);
+  const hasNewSkins = useNewSkins().size > 0;
   const navigate = useAppStore((store) => store.navigate);
   const hints = useAppStore((store) => store.save.hints.balance);
   const busy = useAppStore((store) => store.busy);
@@ -58,6 +60,7 @@ export function MenuScreen(): React.JSX.Element {
           <MenuRow
             icon={<PaletteIcon />}
             label={t('menu.skins')}
+            trailing={hasNewSkins ? <NewDot label={t('skins.new')} /> : undefined}
             onClick={() => {
               navigate('skins');
             }}

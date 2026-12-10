@@ -4,6 +4,7 @@ import {
   campaignStars,
   effectiveSkins,
   isSkinSetAvailable,
+  newSkinSets,
   unlockContext,
   type SkinSelection,
   type UnlockContext,
@@ -90,4 +91,11 @@ export function useAchievementMetrics(): AchievementMetrics {
   const save = useAppStore((store) => store.save);
   const { levels, daily, progress, stats } = save;
   return useMemo(() => achievementMetrics(save), [levels, daily, progress, stats]);
+}
+
+/** Freigeschaltet, aber noch nicht angesehen: Markierung „Neu". */
+export function useNewSkins(): ReadonlySet<string> {
+  const context = useUnlockContext();
+  const seen = useAppStore((store) => store.save.skinsSeen);
+  return useMemo(() => newSkinSets(context, seen), [context, seen]);
 }

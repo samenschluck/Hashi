@@ -24,11 +24,13 @@ import {
 import { deserializeCounts } from '../core/parse.ts';
 import {
   isSkinSetAvailable,
+  markSkinsSeen as markSeen,
   newlyUnlockedSkinSets,
   pickTrialSet,
   selectionForSet,
   startTrial,
   unlockContext,
+  withSkinsSeenInitialized,
 } from '../core/skins.ts';
 import { newlyCompletedAchievements } from '../core/achievements.ts';
 import type { SkinGroup } from '../config/skins.ts';
@@ -145,6 +147,8 @@ export interface AppStore {
   startSkinTrial: (random?: number) => string | null;
   /** Das gefuehrte Tutorial ist geschafft (Erfolg „Tutorial"). */
   completeTutorial: () => void;
+  /** Designs als angesehen merken; ihre Markierung „Neu" verschwindet. */
+  markSkinsSeen: (ids: readonly string[]) => void;
   setConsentCompleted: (value: boolean) => void;
   clearProgress: () => Promise<void>;
   /**
@@ -252,7 +256,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     init: async () => {
       const loaded = await loadSave();
       const { save: withHints, granted } = grantDailyHints(loaded, Date.now());
-      const start = withDetectedLocale(withHints);
+      const start = withSkinsSeenInitialized(withDetectedLocale(withHints));
 
       applySettings(start.settings);
       set({
@@ -563,6 +567,15 @@ export const useAppStore = create<AppStore>((set, get) => {
         return;
       }
       get().updateSettings({ skins: selectionForSet(setId, get().save.settings.skins) });
+      get().markSkinsSeen([setId]);
+    },
+
+    markSkinsSeen: (ids) => {
+      const save = get().save;
+      const next = markSeen(save, ids);
+      if (next !== save) {
+        mutate(() => next);
+      }
     },
 
     completeTutorial: () => {

@@ -272,5 +272,8 @@
   "skins.set.coin-rain": "Münzregen",
   "skins.set.rockets": "Raketen",
   "skins.set.fireworks": "Feuerwerk",
-  "skins.set.gold-frame": "Goldrahmen"
+  "skins.set.gold-frame": "Goldrahmen",
+  "skins.new": "Neu",
+  "skins.ownedOnly": "Nur freigeschaltete zeigen",
+  "skins.ownedEmpty": "Hier ist noch nichts freigeschaltet."
 }

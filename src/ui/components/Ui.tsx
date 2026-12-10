@@ -352,7 +352,7 @@ export function Tabs<T extends string>({
   onChange,
   label,
 }: {
-  readonly items: readonly { readonly id: T; readonly label: string }[];
+  readonly items: readonly { readonly id: T; readonly label: string; readonly badge?: string }[];
   readonly value: T;
   readonly onChange: (id: T) => void;
   readonly label: string;
@@ -416,7 +416,12 @@ export function Tabs<T extends string>({
             item.id === value ? 'accent-fill' : 'surface text-slate-300 active:bg-white/10'
           }`}
         >
-          {item.label}
+          <span className="flex items-center gap-1.5">
+            {item.label}
+            {item.badge !== undefined ? (
+              <NewDot label={item.badge} onAccent={item.id === value} />
+            ) : null}
+          </span>
         </button>
       ))}
     </div>
@@ -432,6 +437,42 @@ export function ProgressBar({ value }: { readonly value: number }): React.JSX.El
         className="block h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-400"
         style={{ width: `${String(percent)}%` }}
       />
+    </span>
+  );
+}
+
+/**
+ * Kleiner leuchtender Punkt fuer etwas Neues, etwa ein frisch freigeschaltetes
+ * Design. `label` steht fuer Bildschirmleser dabei.
+ */
+export function NewDot({
+  label,
+  onAccent = false,
+}: {
+  readonly label: string;
+  /** Auf einer Akzentflaeche (gewaehlter Reiter) dunkel statt hell. */
+  readonly onAccent?: boolean;
+}): React.JSX.Element {
+  return (
+    <span className="relative inline-flex h-2.5 w-2.5 shrink-0">
+      <span
+        aria-hidden="true"
+        className={`block h-2.5 w-2.5 rounded-full ${
+          onAccent
+            ? 'bg-(--skin-on-accent)'
+            : 'bg-sky-300 shadow-[0_0_6px_1px_var(--skin-accent-shadow)] ring-2 ring-slate-950/60'
+        }`}
+      />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+/** Schild „Neu" an einem frisch freigeschalteten Design. */
+export function NewBadge({ label }: { readonly label: string }): React.JSX.Element {
+  return (
+    <span className="accent-fill shrink-0 rounded-full px-2 py-0.5 text-[0.7rem] font-bold tracking-wide uppercase">
+      {label}
     </span>
   );
 }

@@ -637,6 +637,17 @@ besondere Einzelteile.
   durchgehend dunkel gebaut). Der „goldene Ring" für Kapitel Experte ist die Goldbrücke,
   die „glänzende Variante" für ein perfektes Kapitel die Goldbarren-Mauer.
 
+## Designs: Markierung „Neu" und Filter (Dezember 2026)
+
+- Frisch freigeschaltete Designs tragen das Schild „Neu"; Reiter mit solchen Designs und
+  der Menüpunkt „Designs" bekommen einen Punkt. Die Markierung verschwindet beim
+  Antippen des Designs (oder „Ganzes Set anziehen"). Ein Probe-Design zählt nicht.
+- Gespeichert wird, was schon angesehen ist (`skinsSeen`). Fehlt das Feld (alter Stand
+  oder neuer Spieler), gilt beim Start alles schon Freie als gesehen — sonst stünde nach
+  dem Update überall „Neu".
+- Häkchen „Nur freigeschaltete zeigen" in jedem Reiter, gespeichert in
+  `settings.skinsOwnedOnly`. Beide Felder mit Test in `saveSchema.test.ts`.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht

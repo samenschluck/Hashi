@@ -244,4 +244,22 @@ describe('migrateSave', () => {
     expect(save.settings.skins.bridges).toBe('rope');
     expect(save.settings.skins.islands).toBe(DEFAULT_SKINS.islands);
   });
+
+  it('liest angesehene Designs und die Filter-Einstellung Feld fuer Feld', () => {
+    const old = migrateSave({ schemaVersion: 1, settings: {} }, NOON);
+    // Alter Stand: noch nie festgelegt, der Start entscheidet.
+    expect(old.skinsSeen).toBeNull();
+    expect(old.settings.skinsOwnedOnly).toBe(false);
+
+    const save = migrateSave(
+      {
+        schemaVersion: 1,
+        settings: { skinsOwnedOnly: true },
+        skinsSeen: ['ember', 'gibt-es-nicht', 'ember', 42, 'rope'],
+      },
+      NOON,
+    );
+    expect(save.skinsSeen).toEqual(['ember', 'rope']);
+    expect(save.settings.skinsOwnedOnly).toBe(true);
+  });
 });

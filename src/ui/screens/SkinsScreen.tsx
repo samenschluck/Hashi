@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react';
-import { SKIN_GROUPS, SKIN_SETS, type SkinGroup, type SkinTier } from '../../config/skins.ts';
+import {
+  SKIN_GROUPS,
+  SKIN_SETS,
+  type SkinGroup,
+  type SkinSetDefinition,
+  type SkinTier,
+} from '../../config/skins.ts';
 import { isFullSet, selectionForSet, skinGroupsOf, type SkinSelection } from '../../core/skins.ts';
 import type { TranslationKey } from '../../i18n/index.ts';
 import { useAppStore } from '../../state/appStore.ts';
@@ -7,11 +13,17 @@ import { CheckIcon, LockIcon, PlayIcon, StarIcon } from '../components/Icons.tsx
 import { SetDots, SkinSwatch } from '../components/SkinSwatch.tsx';
 import { SkinPreview } from '../components/SkinPreview.tsx';
 import { SkinTrialCard } from '../components/SkinTrialCard.tsx';
-import { Button, ScreenFrame, SectionLabel, Tabs } from '../components/Ui.tsx';
+import { Button, NewBadge, ScreenFrame, SectionLabel, Tabs } from '../components/Ui.tsx';
 import { UnlockHint } from '../components/UnlockHint.tsx';
 import { useUnlockHint } from '../hooks/useUnlockHint.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
-import { useCampaignStars, useSkinAvailable, useSkinTrial, useSkins } from '../hooks/useSkins.ts';
+import {
+  useCampaignStars,
+  useNewSkins,
+  useSkinAvailable,
+  useSkinTrial,
+  useSkins,
+} from '../hooks/useSkins.ts';
 
 type Tab = 'sets' | SkinGroup;
 
@@ -42,6 +54,8 @@ export function SkinsScreen(): React.JSX.Element {
   const stars = useCampaignStars();
   const available = useSkinAvailable();
   const trialSet = useSkinTrial().setId;
+  const fresh = useNewSkins();
+  const ownedOnly = useAppStore((store) => store.save.settings.skinsOwnedOnly);
 
   // Auf niedrigen Bildschirmen — kleines Telefon, Telefon quer — bliebe unter
   // einer festen Vorschau kaum Platz fuer die Liste. Dort scrollt sie mit.
@@ -70,13 +84,26 @@ export function SkinsScreen(): React.JSX.Element {
 
   const setName = (id: string): string => t(`skins.set.${id}` as TranslationKey);
 
-  const tabs = [
-    { id: 'sets' as const, label: t('skins.tab.sets') },
-    ...SKIN_GROUPS.map((group) => ({ id: group, label: t(`skins.group.${group}`) })),
-  ];
+  // Reiter mit frisch freigeschalteten Designs bekommen einen Punkt.
+  const tabs = (['sets', ...SKIN_GROUPS] as const).map((id) => ({
+    id,
+    label: id === 'sets' ? t('skins.tab.sets') : t(`skins.group.${id}`),
+    ...(SKIN_SETS.some((set) => fresh.has(set.id) && inTab(set, id))
+      ? { badge: t('skins.new') }
+      : {}),
+  }));
+
+  const listed = (tier: SkinTier): readonly SkinSetDefinition[] =>
+    SKIN_SETS.filter(
+      (set) => set.tier === tier && inTab(set, tab) && (!ownedOnly || available(set.id)),
+    );
+  const nothingListed = TIERS.every((tier) => listed(tier).length === 0);
 
   const choose = (next: Preview): void => {
     setPreview(next);
+    if (fresh.has(next.id)) {
+      useAppStore.getState().markSkinsSeen([next.id]);
+    }
     if (available(next.id)) {
       if (next.kind === 'group') {
         useAppStore.getState().equipSkin(next.group, next.id);
@@ -150,6 +177,13 @@ export function SkinsScreen(): React.JSX.Element {
       top={short ? undefined : top}
     >
       {short ? top : null}
+      <OwnedOnlyToggle
+        checked={ownedOnly}
+        label={t('skins.ownedOnly')}
+        onChange={(value) => {
+          useAppStore.getState().updateSettings({ skinsOwnedOnly: value });
+        }}
+      />
       {tab === 'sets' ? (
         <SkinTrialCard
           onStarted={(setId) => {
@@ -159,11 +193,7 @@ export function SkinsScreen(): React.JSX.Element {
         />
       ) : null}
       {TIERS.map((tier) => {
-        const sets = SKIN_SETS.filter(
-          (set) =>
-            set.tier === tier &&
-            (tab === 'sets' ? isFullSet(set) : skinGroupsOf(set).includes(tab)),
-        );
+        const sets = listed(tier);
         if (sets.length === 0) {
           return null;
         }
@@ -193,6 +223,7 @@ export function SkinsScreen(): React.JSX.Element {
                         <span className="flex-1 text-[0.95rem] font-semibold text-slate-100">
                           {setName(set.id)}
                         </span>
+                        {fresh.has(set.id) ? <NewBadge label={t('skins.new')} /> : null}
                         {trialSet === set.id ? <TrialBadge /> : null}
                         {unlocked ? null : <LockIcon className="h-4 w-4 text-slate-400" />}
                       </button>
@@ -239,6 +270,7 @@ export function SkinsScreen(): React.JSX.Element {
                       </span>
                       <span className="flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-100">
                         <span className="min-w-0 flex-1 truncate">{setName(set.id)}</span>
+                        {fresh.has(set.id) ? <NewBadge label={t('skins.new')} /> : null}
                         {trialSet === set.id ? <TrialBadge /> : null}
                         {equipped ? <CheckIcon className="h-4 w-4 text-sky-300" /> : null}
                         {unlocked ? null : <LockIcon className="h-4 w-4 text-slate-400" />}
@@ -256,8 +288,48 @@ export function SkinsScreen(): React.JSX.Element {
           </section>
         );
       })}
+      {ownedOnly && nothingListed ? (
+        <p className="px-1 py-6 text-center text-sm text-slate-400">{t('skins.ownedEmpty')}</p>
+      ) : null}
       <p className="mt-6 px-1 text-xs leading-snug text-slate-400">{t('skins.starsHint')}</p>
     </ScreenFrame>
+  );
+}
+
+/** Steht ein Set im Reiter? „Sets" zeigt nur ganze Sets, Gruppen auch Einzelteile. */
+function inTab(set: SkinSetDefinition, tab: Tab): boolean {
+  return tab === 'sets' ? isFullSet(set) : skinGroupsOf(set).includes(tab);
+}
+
+/** Feld zum Anhaken: nur freigeschaltete Designs zeigen. */
+function OwnedOnlyToggle({
+  checked,
+  label,
+  onChange,
+}: {
+  readonly checked: boolean;
+  readonly label: string;
+  readonly onChange: (value: boolean) => void;
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => {
+        onChange(!checked);
+      }}
+      className="surface mb-3 flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 text-left text-sm font-medium text-slate-200 active:bg-white/10"
+    >
+      <span
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+          checked ? 'accent-fill' : 'ring-2 ring-slate-500 ring-inset'
+        }`}
+      >
+        {checked ? <CheckIcon className="h-3.5 w-3.5" /> : null}
+      </span>
+      {label}
+    </button>
   );
 }
 

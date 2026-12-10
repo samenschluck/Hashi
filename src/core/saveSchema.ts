@@ -72,6 +72,7 @@ export function migrateSave(raw: unknown, nowMs = Date.now()): SaveData {
     },
     progress: readProgress(raw['progress'], readLevels(raw['levels']), settings),
     skinTrial: readSkinTrial(raw['skinTrial'], clock),
+    skinsSeen: readSkinsSeen(raw['skinsSeen']),
     clock: { lastSeenEpochMs: clock },
   };
 }
@@ -123,6 +124,17 @@ function readProgress(
  * liegt, als ein Video je geben kann, ist kaputt oder geschummelt und wird auf
  * die laengste moegliche Dauer gekuerzt.
  */
+/**
+ * Angesehene Designs: nur bekannte Kennungen, jede einmal. Fehlt das Feld,
+ * bleibt es `null` — der Start legt es dann fest (`withSkinsSeenInitialized`).
+ */
+function readSkinsSeen(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  return [...new Set(readStringArray(value).filter((id) => skinSetById(id) !== undefined))];
+}
+
 function readSkinTrial(value: unknown, clock: number): SkinTrial | null {
   if (!isRecord(value)) {
     return null;
@@ -214,6 +226,7 @@ function readSettings(value: unknown, fallback: Settings): Settings {
     // Fehlt das Feld, stammt der Spielstand aus einer Fassung ohne
     // Sprachwahl — dort war die Sprache nie eine Entscheidung des Spielers.
     localeChosen: readBoolean(value['localeChosen'], DEFAULT_SETTINGS.localeChosen),
+    skinsOwnedOnly: readBoolean(value['skinsOwnedOnly'], DEFAULT_SETTINGS.skinsOwnedOnly),
   };
 }
 
