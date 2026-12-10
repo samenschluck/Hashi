@@ -1,3 +1,4 @@
+import { skinGroupsOf } from '../../core/skins.ts';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '../../core/progression.ts';
 import { parseBoard } from '../../core/parse.ts';
@@ -55,7 +56,7 @@ describe('SOLVE_EFFECTS', () => {
   });
 
   it('hat fuer jedes Skin-Set eine vorhandene Animation', () => {
-    for (const set of SKIN_SETS) {
+    for (const set of SKIN_SETS.filter((entry) => skinGroupsOf(entry).includes('effect'))) {
       const id = EFFECT_FOR_SET[set.id];
       expect(id, set.id).toBeDefined();
       expect(SOLVE_EFFECTS.some((effect) => effect.id === id)).toBe(true);

@@ -3,7 +3,7 @@ import { trialCandidates } from '../../core/skins.ts';
 import type { TranslationKey } from '../../i18n/index.ts';
 import { useAdStore } from '../../state/adStore.ts';
 import { useAppStore } from '../../state/appStore.ts';
-import { useCampaignStars, useSkinTrial } from '../hooks/useSkins.ts';
+import { useSkinTrial, useUnlockContext } from '../hooks/useSkins.ts';
 import { PaletteIcon, PlayIcon } from './Icons.tsx';
 import { Button } from './Ui.tsx';
 
@@ -21,7 +21,7 @@ export function SkinTrialCard({
   const t = useAppStore((store) => store.t);
   const adsRemoved = useAppStore((store) => store.save.ads.adsRemoved);
   const showing = useAdStore((store) => store.showingRewarded);
-  const stars = useCampaignStars();
+  const context = useUnlockContext();
   const trial = useSkinTrial();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -46,7 +46,7 @@ export function SkinTrialCard({
     );
   }
 
-  if (trialCandidates(stars).length === 0) {
+  if (trialCandidates(context).length === 0) {
     return null;
   }
 

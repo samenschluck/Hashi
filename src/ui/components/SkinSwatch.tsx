@@ -1,6 +1,10 @@
+import { useEffect, useRef } from 'react';
 import type { SkinGroup } from '../../config/skins.ts';
+import { DEFAULT_SKINS } from '../../core/skins.ts';
+import { drawBoardPattern } from '../../render/boardPatterns.ts';
+import { drawBridgeStroke } from '../../render/bridgeStyles.ts';
 import { SKIN_ART } from '../../render/skinArt.ts';
-import { DARK_THEME, SKIN_PALETTES } from '../../render/theme.ts';
+import { composeBoardTheme, DARK_THEME, SKIN_PALETTES } from '../../render/theme.ts';
 
 /**
  * Kleines Musterbild eines Sets fuer eine Gruppe — eine Insel, eine
@@ -63,15 +67,31 @@ export function SkinSwatch({
       );
     case 'board':
       return (
-        <span
+        <CanvasSwatch
           className={frame}
-          style={{
-            backgroundColor: 'rgb(255 255 255 / 0.03)',
-            backgroundImage: `radial-gradient(70% 70% at 50% 50%, ${
-              palette.board.backgroundGlow ?? 'transparent'
-            }, transparent), radial-gradient(circle, ${palette.board.grid} 1.6px, transparent 2px)`,
-            backgroundSize: '100% 100%, 14px 14px',
-            backgroundPosition: 'center, center',
+          draw={(context, width, height) => {
+            const theme = composeBoardTheme({ ...DEFAULT_SKINS, board: setId });
+            context.fillStyle = theme.background ?? 'rgba(255, 255, 255, 0.03)';
+            context.fillRect(0, 0, width, height);
+            const cell = 14;
+            drawBoardPattern(context, theme.boardPattern, {
+              width,
+              height,
+              originX: cell / 2,
+              originY: cell / 2,
+              cell,
+              columns: Math.ceil(width / cell),
+              rows: Math.ceil(height / cell),
+              color: theme.grid,
+            });
+            context.fillStyle = theme.grid;
+            for (let y = cell / 2; y < height; y += cell) {
+              for (let x = cell / 2; x < width; x += cell) {
+                context.beginPath();
+                context.arc(x, y, 1.6, 0, Math.PI * 2);
+                context.fill();
+              }
+            }
           }}
         />
       );
@@ -92,18 +112,31 @@ export function SkinSwatch({
       );
     case 'bridges':
       return (
-        <span className={`${frame} flex-col gap-1.5 px-4`}>
-          {[0, 1].map((index) => (
-            <span
-              key={index}
-              className="block h-1.5 w-full rounded-full"
-              style={{
-                backgroundColor: palette.bridges.bridge,
-                boxShadow: `0 0 8px 3px ${palette.bridges.bridgeGlow}`,
-              }}
-            />
-          ))}
-        </span>
+        <CanvasSwatch
+          className={frame}
+          draw={(context, width, height) => {
+            const theme = composeBoardTheme({ ...DEFAULT_SKINS, bridges: setId });
+            context.lineCap = 'round';
+            [height * 0.36, height * 0.64].forEach((y, index) => {
+              context.strokeStyle = theme.bridgeGlow;
+              context.lineWidth = 12;
+              context.beginPath();
+              context.moveTo(14, y);
+              context.lineTo(width - 14, y);
+              context.stroke();
+              drawBridgeStroke(context, theme.bridgeStyle, {
+                x1: 14,
+                y1: y,
+                x2: width - 14,
+                y2: y,
+                width: 5,
+                color: theme.bridge,
+                accent: theme.bridgeAccent,
+                seed: index,
+              });
+            });
+          }}
+        />
       );
     case 'walls':
       return (
@@ -174,6 +207,40 @@ export function SetDots({ setId }: { readonly setId: string }): React.JSX.Elemen
           style={{ backgroundColor: color }}
         />
       ))}
+    </span>
+  );
+}
+
+/**
+ * Kleines Musterbild, gezeichnet mit denselben Funktionen wie das Spielfeld.
+ * So sieht die Vorschau einer Brueckenart genau aus wie im Spiel.
+ */
+function CanvasSwatch({
+  className,
+  draw,
+}: {
+  readonly className: string;
+  readonly draw: (context: CanvasRenderingContext2D, width: number, height: number) => void;
+}): React.JSX.Element {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) {
+      return;
+    }
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    draw(context, width, height);
+  });
+  return (
+    <span className={className}>
+      <canvas ref={ref} aria-hidden="true" className="h-full w-full" />
     </span>
   );
 }

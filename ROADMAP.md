@@ -53,6 +53,8 @@ Sterne sammeln schaltet Designs frei. Bisher haben Sterne keinen Zweck außer de
   2. **Themen** — später frei, mit eigenen Grafiken (PixelLab, Pixel-Art).
      ✅ **Weltall** (250 Sterne), **Winter** (400), **Unterwasser** (600), **Japan** (850)
      und **Retro** (1.100) umgesetzt, siehe `PROGRESS.md`.
+  3. **Serien, Erfolge, Einzelteile, Kapitel** — ✅ umgesetzt (Dezember 2026): 14 weitere
+     Sets, 38 Erfolge, 36 Einzelteile, siehe `PROGRESS.md`, „Designs, Teil 5".
 - Muss auf allen Handy- und Tablet-Formaten funktionieren, hoch und quer.
 
 #### Noch offen für die Themen-Sets

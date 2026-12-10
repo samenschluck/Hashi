@@ -5,8 +5,10 @@ import {
   createDefaultSave,
   DEFAULT_SETTINGS,
   type InProgressEntry,
+  EMPTY_PROGRESS,
   type LevelProgress,
   type Locale,
+  type ProgressCounters,
   type SaveData,
   type Settings,
 } from './progression.ts';
@@ -68,8 +70,51 @@ export function migrateSave(raw: unknown, nowMs = Date.now()): SaveData {
       hintsSpent: Math.max(0, readNumber(stats['hintsSpent'], 0)),
       solvedByDifficulty: readSolvedByDifficulty(stats['solvedByDifficulty']),
     },
+    progress: readProgress(raw['progress'], readLevels(raw['levels']), settings),
     skinTrial: readSkinTrial(raw['skinTrial'], clock),
     clock: { lastSeenEpochMs: clock },
+  };
+}
+
+/**
+ * Zaehler fuer Erfolge. Ein Stand von vor den Erfolgen hat sie noch nicht:
+ * Was sich aus den Level-Eintraegen ablesen laesst, wird dann einmalig
+ * nachgerechnet (geloest ohne Tipp, mit 3 Sternen), damit niemand bei null
+ * anfaengt. Gebaute Bruecken und gespielte Tage lassen sich nicht
+ * rekonstruieren und beginnen bei null.
+ */
+function readProgress(
+  value: unknown,
+  levels: Readonly<Record<string, LevelProgress>>,
+  settings: Settings,
+): ProgressCounters {
+  const solved = Object.entries(levels).filter(([, entry]) => entry.solved);
+  const backfill: ProgressCounters = {
+    ...EMPTY_PROGRESS,
+    cleanSolves: solved.filter(([, entry]) => entry.hintsUsed === 0).length,
+    cleanExpertSolves: solved.filter(
+      ([id, entry]) => id.startsWith('expert-') && entry.hintsUsed === 0,
+    ).length,
+    perfectSolves: solved.filter(([, entry]) => entry.stars >= STARS.max).length,
+    worn: [...new Set([...EMPTY_PROGRESS.worn, ...Object.values(settings.skins)])],
+  };
+  if (!isRecord(value)) {
+    return backfill;
+  }
+  const count = (key: keyof ProgressCounters): number =>
+    Math.max(0, Math.floor(readNumber(value[key], 0)));
+  const worn = readStringArray(value['worn']).filter((id) => skinSetById(id) !== undefined);
+  return {
+    bridgesBuilt: count('bridgesBuilt'),
+    cleanSolves: count('cleanSolves'),
+    cleanExpertSolves: count('cleanExpertSolves'),
+    perfectSolves: count('perfectSolves'),
+    playStreak: count('playStreak'),
+    longestPlayStreak: count('longestPlayStreak'),
+    lastPlayDay: readOptionalString(value['lastPlayDay']),
+    playDays: count('playDays'),
+    tutorialDone: readBoolean(value['tutorialDone'], false),
+    worn: worn.length > 0 ? [...new Set(worn)] : EMPTY_PROGRESS.worn,
   };
 }
 
@@ -185,8 +230,9 @@ function readSkins(value: unknown): SkinSelection {
   const result: Record<SkinGroup, string> = { ...DEFAULT_SKINS };
   for (const group of SKIN_GROUPS) {
     const id = value[group];
-    if (typeof id === 'string' && skinSetById(id) !== undefined) {
-      result[group] = id;
+    const set = typeof id === 'string' ? skinSetById(id) : undefined;
+    if (set !== undefined && (set.groups ?? SKIN_GROUPS).includes(group)) {
+      result[group] = set.id;
     }
   }
   return result;

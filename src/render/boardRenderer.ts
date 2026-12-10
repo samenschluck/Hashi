@@ -5,6 +5,8 @@ import { DARK_THEME, type BoardTheme, type EffectColors } from './theme.ts';
 import { networkDelays, type SolveEffect } from './effects/index.ts';
 import { drawStateRing } from './rings.ts';
 import { NO_ART, variantFor, type BoardArt } from './art.ts';
+import { drawBoardPattern } from './boardPatterns.ts';
+import { drawBridgeStroke } from './bridgeStyles.ts';
 import type { EffectBridge, EffectIsland } from './effects/types.ts';
 
 export interface RenderState {
@@ -388,6 +390,18 @@ export class BoardRenderer {
       return;
     }
 
+    const origin = cellToScreen(this.view, 0, 0);
+    drawBoardPattern(context, this.theme.boardPattern, {
+      width: this.cssWidth,
+      height: this.cssHeight,
+      originX: origin.x,
+      originY: origin.y,
+      cell: this.view.cell,
+      columns: board.width,
+      rows: board.height,
+      color: this.theme.grid,
+    });
+
     const dotRadius = Math.max(0.75, this.view.cell * 0.035);
 
     for (let y = 0; y < board.height; y++) {
@@ -544,10 +558,21 @@ export class BoardRenderer {
         const shiftX = edge.horizontal ? 0 : offset;
         const shiftY = edge.horizontal ? offset : 0;
 
-        context.beginPath();
-        context.moveTo(start.x + shiftX, start.y + shiftY);
-        context.lineTo(end.x + shiftX, end.y + shiftY);
-        context.stroke();
+        // Tipp und Vorschau bleiben einfache Linien, in jedem Set gleich.
+        drawBridgeStroke(
+          context,
+          count === 0 || isHint || isPreview ? 'line' : this.theme.bridgeStyle,
+          {
+            x1: start.x + shiftX,
+            y1: start.y + shiftY,
+            x2: end.x + shiftX,
+            y2: end.y + shiftY,
+            width,
+            color,
+            accent: this.theme.bridgeAccent,
+            seed: edge.id + index,
+          },
+        );
       }
 
       context.globalAlpha = 1;

@@ -1,13 +1,16 @@
-import { DIFFICULTIES } from '../config/game.ts';
+import { DIFFICULTIES, PREGENERATED_PUZZLES_PER_DIFFICULTY } from '../config/game.ts';
 import {
   DEFAULT_SKIN_SET,
   SKIN_GROUPS,
   SKIN_SETS,
   SKIN_TRIAL,
+  type ChapterId,
   type SkinGroup,
   type SkinSetDefinition,
+  type SkinUnlock,
 } from '../config/skins.ts';
-import type { LevelProgress } from './progression.ts';
+import { completedAchievements } from './achievements.ts';
+import type { LevelProgress, SaveData } from './progression.ts';
 
 /** Gewaehltes Set je Gruppe. */
 export type SkinSelection = Readonly<Record<SkinGroup, string>>;
@@ -41,24 +44,125 @@ export function skinSetById(id: string): SkinSetDefinition | undefined {
   return SKIN_SETS.find((set) => set.id === id);
 }
 
+/** Gruppen, die ein Eintrag liefert: ganzes Set alle, Einzelteil seine. */
+export function skinGroupsOf(set: SkinSetDefinition): readonly SkinGroup[] {
+  return set.groups ?? SKIN_GROUPS;
+}
+
+/** Ist es ein ganzes Set (und kein Einzelteil)? */
+export function isFullSet(set: SkinSetDefinition): boolean {
+  return set.groups === undefined;
+}
+
+/** Was ueber Freischaltungen entscheidet, einmal aus dem Spielstand gelesen. */
+export interface UnlockContext {
+  /** Sterne aus der Kampagne. */
+  readonly stars: number;
+  /** Laengste Serie geloester Tagesraetsel. */
+  readonly longestStreak: number;
+  readonly achievements: ReadonlySet<string>;
+  /** Je Kapitel: geloeste Level und Level mit 3 Sternen. */
+  readonly chapters: Readonly<
+    Record<ChapterId, { readonly solved: number; readonly perfect: number }>
+  >;
+}
+
+export const EMPTY_UNLOCK_CONTEXT: UnlockContext = {
+  stars: 0,
+  longestStreak: 0,
+  achievements: new Set(),
+  chapters: {
+    easy: { solved: 0, perfect: 0 },
+    medium: { solved: 0, perfect: 0 },
+    hard: { solved: 0, perfect: 0 },
+    expert: { solved: 0, perfect: 0 },
+  },
+};
+
+export function unlockContext(save: SaveData): UnlockContext {
+  const chapters = {
+    easy: { solved: 0, perfect: 0 },
+    medium: { solved: 0, perfect: 0 },
+    hard: { solved: 0, perfect: 0 },
+    expert: { solved: 0, perfect: 0 },
+  };
+  for (const [levelId, progress] of Object.entries(save.levels)) {
+    const match = CAMPAIGN_LEVEL.exec(levelId);
+    const chapter = match?.[1] as ChapterId | undefined;
+    if (chapter === undefined || !progress.solved) {
+      continue;
+    }
+    chapters[chapter].solved++;
+    if (progress.stars >= 3) {
+      chapters[chapter].perfect++;
+    }
+  }
+  return {
+    stars: campaignStars(save.levels),
+    longestStreak: save.daily.longestStreak,
+    achievements: completedAchievements(save),
+    chapters,
+  };
+}
+
+/** Stand und Ziel einer Bedingung, fuer Fortschrittsbalken. */
+export function unlockProgress(
+  unlock: SkinUnlock,
+  context: UnlockContext,
+): { readonly have: number; readonly need: number } {
+  const size = PREGENERATED_PUZZLES_PER_DIFFICULTY;
+  switch (unlock.kind) {
+    case 'stars':
+      return { have: Math.min(context.stars, unlock.stars), need: unlock.stars };
+    case 'streak':
+      return { have: Math.min(context.longestStreak, unlock.days), need: unlock.days };
+    case 'achievement':
+      return { have: context.achievements.has(unlock.achievement) ? 1 : 0, need: 1 };
+    case 'chapter': {
+      const chapter = context.chapters[unlock.chapter];
+      const have = unlock.perfect === true ? chapter.perfect : chapter.solved;
+      return { have: Math.min(have, size), need: size };
+    }
+    case 'anyPerfectChapter': {
+      const best = Math.max(...Object.values(context.chapters).map((entry) => entry.perfect));
+      return { have: Math.min(best, size), need: size };
+    }
+    case 'allChapters': {
+      const total = Object.values(context.chapters).reduce(
+        (sum, entry) => sum + Math.min(entry.solved, size),
+        0,
+      );
+      return { have: total, need: size * DIFFICULTIES.length };
+    }
+  }
+}
+
+export function isUnlockMet(unlock: SkinUnlock, context: UnlockContext): boolean {
+  const { have, need } = unlockProgress(unlock, context);
+  return have >= need;
+}
+
 /**
- * Freischaltungen werden aus den Sternen **berechnet**, nicht gespeichert.
- * Sterne sinken nie, also geht nichts verloren — und ein spaeter geaenderter
- * Schwellwert wirkt sofort fuer alle.
+ * Freischaltungen werden aus dem Spielstand **berechnet**, nicht gespeichert.
+ * Sterne, Serien und Erfolge sinken nie, also geht nichts verloren — und eine
+ * spaeter geaenderte Bedingung wirkt sofort fuer alle.
  */
-export function isSkinSetUnlocked(stars: number, id: string): boolean {
+export function isSkinSetUnlocked(context: UnlockContext, id: string): boolean {
   const set = skinSetById(id);
-  return set !== undefined && stars >= set.starsRequired;
+  return set !== undefined && isUnlockMet(set.unlock, context);
 }
 
-export function unlockedSkinSets(stars: number): readonly string[] {
-  return SKIN_SETS.filter((set) => stars >= set.starsRequired).map((set) => set.id);
+export function unlockedSkinSets(context: UnlockContext): readonly string[] {
+  return SKIN_SETS.filter((set) => isUnlockMet(set.unlock, context)).map((set) => set.id);
 }
 
-/** Sets, die zwischen zwei Sternestaenden frei geworden sind. */
-export function newlyUnlockedSkinSets(starsBefore: number, starsAfter: number): readonly string[] {
+/** Eintraege, die zwischen zwei Spielstaenden frei geworden sind. */
+export function newlyUnlockedSkinSets(
+  before: UnlockContext,
+  after: UnlockContext,
+): readonly string[] {
   return SKIN_SETS.filter(
-    (set) => starsBefore < set.starsRequired && starsAfter >= set.starsRequired,
+    (set) => !isUnlockMet(set.unlock, before) && isUnlockMet(set.unlock, after),
   ).map((set) => set.id);
 }
 
@@ -80,19 +184,19 @@ export function activeTrialSet(trial: SkinTrial | null, nowMs: number): string |
 
 /** Frei — durch Sterne oder weil es gerade ausprobiert wird. */
 export function isSkinSetAvailable(
-  stars: number,
+  context: UnlockContext,
   id: string,
   trial: SkinTrial | null,
   nowMs: number,
 ): boolean {
-  return isSkinSetUnlocked(stars, id) || activeTrialSet(trial, nowMs) === id;
+  return isSkinSetUnlocked(context, id) || activeTrialSet(trial, nowMs) === id;
 }
 
 /** Sets, die ein Video zum Ausprobieren anbieten kann: gesperrt und gut genug. */
-export function trialCandidates(stars: number): readonly string[] {
-  return SKIN_SETS.filter((set) => set.tier === SKIN_TRIAL.tier && stars < set.starsRequired).map(
-    (set) => set.id,
-  );
+export function trialCandidates(context: UnlockContext): readonly string[] {
+  return SKIN_SETS.filter(
+    (set) => set.tier === SKIN_TRIAL.tier && !isUnlockMet(set.unlock, context),
+  ).map((set) => set.id);
 }
 
 /**
@@ -100,11 +204,11 @@ export function trialCandidates(stars: number): readonly string[] {
  * ausprobierte kommt nur dran, wenn es das einzige ist.
  */
 export function pickTrialSet(
-  stars: number,
+  context: UnlockContext,
   random: number,
   lastSetId: string | null,
 ): string | null {
-  const all = trialCandidates(stars);
+  const all = trialCandidates(context);
   const fresh = all.filter((id) => id !== lastSetId);
   const pool = fresh.length > 0 ? fresh : all;
   if (pool.length === 0) {
@@ -133,36 +237,45 @@ export function startTrial(
   };
 }
 
+/** Darf `id` in `group` stehen? Einzelteile nur in ihrer eigenen Gruppe. */
+function fitsGroup(id: string, group: SkinGroup): boolean {
+  const set = skinSetById(id);
+  return set !== undefined && skinGroupsOf(set).includes(group);
+}
+
 /**
  * Was tatsaechlich angezeigt wird. Eine gespeicherte Wahl, die (noch) nicht
- * frei ist oder unbekannt ist, faellt zurueck — ohne die gespeicherte Wahl zu
- * ueberschreiben: erst auf die Wahl vor einem abgelaufenen Probe-Set, sonst
- * auf das Standard-Set.
+ * frei ist, unbekannt ist oder nicht in die Gruppe passt, faellt zurueck —
+ * ohne die gespeicherte Wahl zu ueberschreiben: erst auf die Wahl vor einem
+ * abgelaufenen Probe-Set, sonst auf das Standard-Set.
  */
 export function effectiveSkins(
   chosen: SkinSelection,
-  stars: number,
+  context: UnlockContext,
   trial: SkinTrial | null = null,
   nowMs = 0,
 ): SkinSelection {
   const result: Record<SkinGroup, string> = { ...DEFAULT_SKINS };
   for (const group of SKIN_GROUPS) {
     const id = chosen[group];
-    if (isSkinSetAvailable(stars, id, trial, nowMs)) {
+    if (fitsGroup(id, group) && isSkinSetAvailable(context, id, trial, nowMs)) {
       result[group] = id;
       continue;
     }
     const before = trial?.previous[group];
     result[group] =
-      before !== undefined && isSkinSetUnlocked(stars, before) ? before : DEFAULT_SKIN_SET;
+      before !== undefined && fitsGroup(before, group) && isSkinSetUnlocked(context, before)
+        ? before
+        : DEFAULT_SKIN_SET;
   }
   return result;
 }
 
-/** Ein ganzes Set in jede Gruppe legen. */
-export function selectionForSet(id: string): SkinSelection {
-  const result: Record<SkinGroup, string> = { ...DEFAULT_SKINS };
-  for (const group of SKIN_GROUPS) {
+/** Ein ganzes Set in jede Gruppe legen; ein Einzelteil nur in seine. */
+export function selectionForSet(id: string, base: SkinSelection = DEFAULT_SKINS): SkinSelection {
+  const set = skinSetById(id);
+  const result: Record<SkinGroup, string> = { ...base };
+  for (const group of set ? skinGroupsOf(set) : SKIN_GROUPS) {
     result[group] = id;
   }
   return result;

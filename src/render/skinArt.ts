@@ -52,4 +52,51 @@ export const SKIN_ART: Readonly<Record<string, SkinArtSources>> = {
     ring: 'pixel',
     walls: pick('retro', 'block-'),
   },
+  // Sets aus Tagesraetsel-Serien und Erfolgen: zwei Inselarten (a, b) gemischt.
+  ...Object.fromEntries(
+    (
+      [
+        ['autumn', 'double'],
+        ['fairy-forest', 'plain'],
+        ['cyber-city', 'pixel'],
+        ['constellations', 'orbit'],
+        ['gold', 'double'],
+        ['pirates', 'wave'],
+        ['steampunk', 'double'],
+        ['crystal-cave', 'frost'],
+        ['deep-glow', 'wave'],
+        ['volcano', 'plain'],
+        ['egypt', 'double'],
+        ['desert', 'plain'],
+        ['aurora', 'frost'],
+        ['candy', 'plain'],
+      ] as const
+    ).map(([set, ring]) => [
+      set,
+      { islands: [...pick(set, 'a-'), ...pick(set, 'b-')], ring, walls: pick(set, 'wall-') },
+    ]),
+  ),
+  // Einzelteile: nur Inseln …
+  ...Object.fromEntries(
+    (
+      [
+        ['dice', 'plain'],
+        ['gingerbread', 'plain'],
+        ['clocks', 'double'],
+        ['animals', 'plain'],
+        ['sunflowers', 'plain'],
+        ['billiard', 'plain'],
+        ['snails', 'plain'],
+        ['mini-earth', 'orbit'],
+        ['compass', 'orbit'],
+      ] as const
+    ).map(([set, ring]) => [set, { islands: pick(set, 'i-'), ring }]),
+  ),
+  // … oder nur Mauern.
+  ...Object.fromEntries(
+    ['books', 'hay', 'crate', 'safe', 'diamond', 'gold-bars'].map((set) => [
+      set,
+      { walls: pick(set, 'w-') },
+    ]),
+  ),
 };

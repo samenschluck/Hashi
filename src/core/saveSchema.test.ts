@@ -192,4 +192,56 @@ describe('migrateSave', () => {
     );
     expect(tooLong.skinTrial?.untilMs).toBe(NOON + three);
   });
+
+  it('rechnet Erfolgs-Zaehler fuer alte Staende nach und liest neue Feld fuer Feld', () => {
+    const old = migrateSave(
+      {
+        schemaVersion: 1,
+        settings: { skins: { islands: 'forest' } },
+        levels: {
+          'easy-0001': { solved: true, bestTimeMs: 1, hintsUsed: 0, stars: 3 },
+          'expert-0001': { solved: true, bestTimeMs: 1, hintsUsed: 0, stars: 2 },
+          'hard-0001': { solved: true, bestTimeMs: 1, hintsUsed: 2, stars: 1 },
+        },
+      },
+      NOON,
+    );
+    expect(old.progress.cleanSolves).toBe(2);
+    expect(old.progress.cleanExpertSolves).toBe(1);
+    expect(old.progress.perfectSolves).toBe(1);
+    expect(old.progress.bridgesBuilt).toBe(0);
+    expect(old.progress.worn).toEqual(['night-sea', 'forest']);
+
+    const fresh = migrateSave(
+      {
+        schemaVersion: 1,
+        progress: {
+          bridgesBuilt: 120.7,
+          cleanSolves: -4,
+          tutorialDone: true,
+          lastPlayDay: '2026-12-09',
+          worn: ['ember', 'gibt-es-nicht', 'ember'],
+          fremd: 1,
+        },
+      },
+      NOON,
+    );
+    expect(fresh.progress).toMatchObject({
+      bridgesBuilt: 120,
+      cleanSolves: 0,
+      tutorialDone: true,
+      lastPlayDay: '2026-12-09',
+      worn: ['ember'],
+    });
+    expect('fremd' in fresh.progress).toBe(false);
+  });
+
+  it('verwirft ein Einzelteil in der falschen Gruppe', () => {
+    const save = migrateSave(
+      { schemaVersion: 1, settings: { skins: { bridges: 'rope', islands: 'rope' } } },
+      NOON,
+    );
+    expect(save.settings.skins.bridges).toBe('rope');
+    expect(save.settings.skins.islands).toBe(DEFAULT_SKINS.islands);
+  });
 });

@@ -1,5 +1,6 @@
 import { STARS } from '../../config/game.ts';
 import type { TranslationKey } from '../../i18n/index.ts';
+import { skinSetById } from '../../core/skins.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { ClockIcon, PaletteIcon, TrophyIcon } from '../components/Icons.tsx';
 import { Button, Stars } from '../components/Ui.tsx';
@@ -66,12 +67,37 @@ export function ResultScreen(): React.JSX.Element {
                 note={null}
               />
             </div>
-            {result.unlockedSets.map((id) => (
-              // Freischalt-Moment: direkt hier zeigen, was neu ist, und den Weg
-              // ins Design-Menue anbieten.
+            {result.achievements.map((id) => (
               <div
                 key={id}
-                data-menu-skin={id}
+                className="animate-pop-in mt-6 flex items-center gap-3 rounded-3xl bg-amber-300/10 py-2 pr-2 pl-4 text-left ring-2 ring-amber-300/60"
+              >
+                <TrophyIcon className="h-6 w-6 shrink-0 text-amber-300" />
+                <p className="flex-1 text-sm font-semibold text-slate-100">
+                  {t('achievements.new', {
+                    name: t(`achievements.name.${id}` as TranslationKey),
+                  })}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    useAppStore.getState().navigate('achievements');
+                  }}
+                  className="accent-fill min-h-12 rounded-2xl px-4 text-sm font-semibold"
+                >
+                  {t('skins.show')}
+                </button>
+              </div>
+            ))}
+            {result.unlockedSets.map((id) => (
+              // Freischalt-Moment: direkt hier zeigen, was neu ist, und den Weg
+              // ins Design-Menue anbieten. Einzelteile ohne eigene Oberflaeche
+              // behalten die aktuelle.
+              <div
+                key={id}
+                data-menu-skin={
+                  skinSetById(id)?.groups?.includes('menu') === false ? undefined : id
+                }
                 className="animate-pop-in mt-6 flex items-center gap-3 rounded-3xl bg-(--color-board-bg) py-2 pr-2 pl-4 text-left ring-2 ring-sky-400/60"
               >
                 <PaletteIcon className="h-6 w-6 text-sky-300" />

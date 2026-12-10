@@ -592,6 +592,45 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
   gedrückter Maus geht auch, der gewählte Reiter rückt ins Bild, weiche Kanten zeigen,
   dass es weitergeht. Am Handy wie bisher wischen.
 
+## Designs, Teil 5: Serien, Erfolge, Einzelteile, Kapitel (Dezember 2026)
+
+Vom Betreiber ausgewählt („1, 5 und 8"): Tagesrätsel-Serien schalten Sets frei, Erfolge
+schalten Einzelteile und bei schweren Zielen ganze Sets frei, komplette Kapitel geben
+besondere Einzelteile.
+
+- **Freischalt-Modell** (`config/skins.ts`): Jedes Set hat statt einer Sternzahl eine
+  Bedingung `unlock` — Sterne, Serie, Erfolg, Kapitel (auch „mit 3 Sternen"), irgendein
+  Kapitel perfekt, alle Kapitel. Einzelteile (`tier: 'item'`) gehören nur zu ihren
+  `groups`. Freischaltungen werden weiter aus dem Spielstand **berechnet**, nie
+  gespeichert (`core/skins.ts`, `unlockContext`).
+- **Serien:** 3 Tage Herbst, 7 Märchenwald, 14 Cyber-Stadt (statt Nordlicht, Wunsch des
+  Betreibers), 30 Sternbilder, 100 Gold. Gezählt wird die längste Tagesrätsel-Serie.
+- **38 Erfolge** (`config/achievements.ts`, Zähler in `core/achievements.ts`): gelöste
+  Rätsel, ohne Tipp, Experten ohne Tipp, 3 Sterne, Bestzeiten je Kapitel, gebaute
+  Brücken, Tage in Folge, Spieltage, Tagesrätsel, Endlos, getragene Designs, Tutorial.
+  Neue Seite „Erfolge" im Menü, Hinweis „Neuer Erfolg" nach dem Lösen.
+- **Neue Zähler im Spielstand** (`progress`): Brücken, saubere/perfekte Lösungen,
+  Spieltage und -serie, Tutorial, getragene Designs. Alte Stände werden beim Laden aus den
+  vorhandenen Leveldaten **nachgerechnet**, damit niemand bei null anfängt; Test in
+  `saveSchema.test.ts`.
+- **14 neue Sets mit Grafiken** (PixelLab, je zwei Inselarten, Mauern, Hintergrund):
+  Herbst, Märchenwald, Cyber-Stadt, Sternbilder, Gold, Piraten, Steampunk, Kristallhöhle,
+  Tiefsee-Leuchten, Vulkan, Altes Ägypten, Wüste, Nordlicht, Süßigkeiten.
+- **Einzelteile:** 9 Inselarten (Würfel, Lebkuchen, Uhren, Tierköpfe, Sonnenblumen,
+  Billard, Schnecken, Mini-Erden, Kompass), 6 Mauern (Bücher, Heu, Kiste, Tresor,
+  Diamant, Goldbarren), 8 Brückenarten (`render/bridgeStyles.ts`: Seil, Lichtpunkte,
+  Regenbogen, Blitz, Ketten, Lava, Planken, Gold), 5 Spielfeld-Muster
+  (`render/boardPatterns.ts`: Karopapier, Tafel, Holztisch, Bauplan, Sternenkarte),
+  7 Animationen (Konfetti, Schmetterlinge, Herzen, Musiknoten, Münzregen, Raketen,
+  Feuerwerk) und die Oberfläche „Goldrahmen". Dazu Set-Animationen Herbstlaub,
+  Glühwürmchen, Sternbild, Dampf, Glut, Sandwirbel (`effects/particles.ts` als Baukasten).
+- **Lesbarkeit:** Tipp und Vorschau bleiben in jeder Brückenart einfache Linien. Der
+  Lesbarkeitstest hat Seil, Planken und Ketten zu nah am Bernstein des Tipps gefunden —
+  sie sind jetzt heller und blasser. Keine roten oder grünen Grafiken ausgewählt.
+- **Bewusst anders als vorgeschlagen:** Die helle „Papier"-Oberfläche fehlt (die App ist
+  durchgehend dunkel gebaut). Der „goldene Ring" für Kapitel Experte ist die Goldbrücke,
+  die „glänzende Variante" für ein perfektes Kapitel die Goldbarren-Mauer.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht

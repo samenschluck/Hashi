@@ -80,6 +80,8 @@ export interface SaveData {
     readonly hintsSpent: number;
     readonly solvedByDifficulty: Readonly<Record<Difficulty, number>>;
   };
+  /** Zaehler fuer Erfolge (`src/config/achievements.ts`). */
+  readonly progress: ProgressCounters;
   /** Laufendes oder zuletzt abgelaufenes Probe-Design (`SKIN_TRIAL`). */
   readonly skinTrial: SkinTrial | null;
   readonly clock: {
@@ -91,6 +93,42 @@ export interface SaveData {
     readonly lastSeenEpochMs: number;
   };
 }
+
+/**
+ * Zaehler, die sich nicht aus den Level-Eintraegen ablesen lassen. Alles
+ * andere fuer Erfolge (geloeste Raetsel, Tagesraetsel, Bestzeiten) wird aus dem
+ * vorhandenen Spielstand berechnet.
+ */
+export interface ProgressCounters {
+  readonly bridgesBuilt: number;
+  /** Geloest ohne Tipp. */
+  readonly cleanSolves: number;
+  readonly cleanExpertSolves: number;
+  /** Geloest mit 3 Sternen. */
+  readonly perfectSolves: number;
+  /** Tage in Folge mit mindestens einem geloesten Raetsel. */
+  readonly playStreak: number;
+  readonly longestPlayStreak: number;
+  readonly lastPlayDay: string | null;
+  /** Tage mit mindestens einem geloesten Raetsel insgesamt. */
+  readonly playDays: number;
+  readonly tutorialDone: boolean;
+  /** Kennungen aller Designs, die schon einmal getragen wurden. */
+  readonly worn: readonly string[];
+}
+
+export const EMPTY_PROGRESS: ProgressCounters = {
+  bridgesBuilt: 0,
+  cleanSolves: 0,
+  cleanExpertSolves: 0,
+  perfectSolves: 0,
+  playStreak: 0,
+  longestPlayStreak: 0,
+  lastPlayDay: null,
+  playDays: 0,
+  tutorialDone: false,
+  worn: [DEFAULT_SKINS.menu],
+};
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
@@ -120,6 +158,7 @@ export function createDefaultSave(nowMs = Date.now()): SaveData {
       hintsSpent: 0,
       solvedByDifficulty: { easy: 0, medium: 0, hard: 0, expert: 0 },
     },
+    progress: EMPTY_PROGRESS,
     skinTrial: null,
     clock: { lastSeenEpochMs: nowMs },
   };
@@ -308,6 +347,57 @@ export function recordSolved(save: SaveData, record: SolveRecord): SaveData {
     },
     record.levelId,
   );
+}
+
+/** Ein geloestes Raetsel fuer die Erfolgs-Zaehler. */
+export interface ProgressRecord {
+  readonly difficulty: Difficulty;
+  /** Bruecken der Loesung (Doppelbruecken zaehlen doppelt). */
+  readonly bridges: number;
+  readonly hintsUsed: number;
+  readonly undosUsed: number;
+  /** Kalendertag der Loesung, `dayKey`. */
+  readonly day: string;
+}
+
+/** Fuehrt die Erfolgs-Zaehler nach einem geloesten Raetsel fort. */
+export function recordProgress(save: SaveData, record: ProgressRecord): SaveData {
+  const progress = save.progress;
+  const clean = record.hintsUsed === 0;
+  const newDay = progress.lastPlayDay !== record.day;
+  const playStreak = !newDay
+    ? progress.playStreak
+    : progress.lastPlayDay === previousDay(record.day)
+      ? progress.playStreak + 1
+      : 1;
+  return {
+    ...save,
+    progress: {
+      ...progress,
+      bridgesBuilt: progress.bridgesBuilt + Math.max(0, record.bridges),
+      cleanSolves: progress.cleanSolves + (clean ? 1 : 0),
+      cleanExpertSolves:
+        progress.cleanExpertSolves + (clean && record.difficulty === 'expert' ? 1 : 0),
+      perfectSolves: progress.perfectSolves + (starsFor(record) === STARS.max ? 1 : 0),
+      playStreak,
+      longestPlayStreak: Math.max(progress.longestPlayStreak, playStreak),
+      lastPlayDay: record.day,
+      playDays: progress.playDays + (newDay ? 1 : 0),
+    },
+  };
+}
+
+/** Merkt sich getragene Designs (Erfolge „Designs getragen"). */
+export function recordWorn(save: SaveData, ids: readonly string[]): SaveData {
+  const known = new Set(save.progress.worn);
+  const fresh = ids.filter((id) => !known.has(id));
+  if (fresh.length === 0) {
+    return save;
+  }
+  return {
+    ...save,
+    progress: { ...save.progress, worn: [...save.progress.worn, ...new Set(fresh)] },
+  };
 }
 
 /**

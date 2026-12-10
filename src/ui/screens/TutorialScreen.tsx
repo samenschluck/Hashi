@@ -89,6 +89,13 @@ export function TutorialScreen(): React.JSX.Element {
     return { islands, walls, edge };
   }, [board, step, phase]);
 
+  // Erfolg „Erste Schritte": zaehlt, sobald das Brett geloest ist.
+  useEffect(() => {
+    if (phase !== 'playing') {
+      useAppStore.getState().completeTutorial();
+    }
+  }, [phase]);
+
   const onCelebrationEnd = useCallback(() => {
     setTimeout(() => {
       setPhase('finished');

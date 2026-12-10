@@ -4,14 +4,28 @@ import {
   campaignStars,
   effectiveSkins,
   isSkinSetAvailable,
+  unlockContext,
   type SkinSelection,
+  type UnlockContext,
 } from '../../core/skins.ts';
+import { achievementMetrics, type AchievementMetrics } from '../../core/achievements.ts';
 import { useAppStore } from '../../state/appStore.ts';
 
 /** Sterne aus der Kampagne, die fuer Freischaltungen zaehlen. */
 export function useCampaignStars(): number {
   const levels = useAppStore((store) => store.save.levels);
   return useMemo(() => campaignStars(levels), [levels]);
+}
+
+/**
+ * Alles, was ueber Freischaltungen entscheidet: Sterne, Serien, Erfolge,
+ * Kapitel. Neu berechnet nur, wenn sich einer der Teile des Spielstands
+ * aendert, aus denen es entsteht.
+ */
+export function useUnlockContext(): UnlockContext {
+  const save = useAppStore((store) => store.save);
+  const { levels, daily, progress, stats } = save;
+  return useMemo(() => unlockContext(save), [levels, daily, progress, stats]);
 }
 
 /**
@@ -50,10 +64,10 @@ export function useSkinTrial(): {
 
 /** Frei durch Sterne oder gerade zum Ausprobieren? */
 export function useSkinAvailable(): (setId: string) => boolean {
-  const stars = useCampaignStars();
+  const context = useUnlockContext();
   const trial = useAppStore((store) => store.save.skinTrial);
   const { now } = useSkinTrial();
-  return (setId) => isSkinSetAvailable(stars, setId, trial, now);
+  return (setId) => isSkinSetAvailable(context, setId, trial, now);
 }
 
 /**
@@ -63,10 +77,17 @@ export function useSkinAvailable(): (setId: string) => boolean {
 export function useSkins(): SkinSelection {
   const chosen = useAppStore((store) => store.save.settings.skins);
   const trial = useAppStore((store) => store.save.skinTrial);
-  const stars = useCampaignStars();
+  const context = useUnlockContext();
   const { setId } = useSkinTrial();
   // Ob das Probe-Set laeuft, weiss `useSkinTrial` schon; als Zeitpunkt reicht
   // deshalb „davor" (0) oder „danach" (unendlich).
   const at = setId === null ? Number.POSITIVE_INFINITY : 0;
-  return useMemo(() => effectiveSkins(chosen, stars, trial, at), [chosen, stars, trial, at]);
+  return useMemo(() => effectiveSkins(chosen, context, trial, at), [chosen, context, trial, at]);
+}
+
+/** Zaehler fuer die Erfolge, neu berechnet nur bei Aenderungen am Spielstand. */
+export function useAchievementMetrics(): AchievementMetrics {
+  const save = useAppStore((store) => store.save);
+  const { levels, daily, progress, stats } = save;
+  return useMemo(() => achievementMetrics(save), [levels, daily, progress, stats]);
 }

@@ -10,6 +10,7 @@ import {
   GearIcon,
   PaletteIcon,
   PlayIcon,
+  TrophyIcon,
 } from '../components/Icons.tsx';
 import { SplitFlag } from '../components/LanguageSwitch.tsx';
 import { RewardDialog } from '../components/RewardDialog.tsx';
@@ -59,6 +60,13 @@ export function MenuScreen(): React.JSX.Element {
             label={t('menu.skins')}
             onClick={() => {
               navigate('skins');
+            }}
+          />
+          <MenuRow
+            icon={<TrophyIcon />}
+            label={t('menu.achievements')}
+            onClick={() => {
+              navigate('achievements');
             }}
           />
           <MenuRow

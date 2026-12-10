@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { SKIN_GROUPS, SKIN_SETS, type SkinGroup, type SkinTier } from '../../config/skins.ts';
-import { selectionForSet, type SkinSelection } from '../../core/skins.ts';
+import { isFullSet, selectionForSet, skinGroupsOf, type SkinSelection } from '../../core/skins.ts';
 import type { TranslationKey } from '../../i18n/index.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { CheckIcon, LockIcon, PlayIcon, StarIcon } from '../components/Icons.tsx';
 import { SetDots, SkinSwatch } from '../components/SkinSwatch.tsx';
 import { SkinPreview } from '../components/SkinPreview.tsx';
 import { SkinTrialCard } from '../components/SkinTrialCard.tsx';
-import { Button, ProgressBar, ScreenFrame, SectionLabel, Tabs } from '../components/Ui.tsx';
+import { Button, ScreenFrame, SectionLabel, Tabs } from '../components/Ui.tsx';
+import { UnlockHint } from '../components/UnlockHint.tsx';
+import { useUnlockHint } from '../hooks/useUnlockHint.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
 import { useCampaignStars, useSkinAvailable, useSkinTrial, useSkins } from '../hooks/useSkins.ts';
 
@@ -22,7 +24,7 @@ type Preview =
       readonly id: string;
     };
 
-const TIERS: readonly SkinTier[] = ['color', 'theme'];
+const TIERS: readonly SkinTier[] = ['color', 'theme', 'streak', 'achievement', 'item'];
 
 /**
  * Design-Menue.
@@ -59,9 +61,11 @@ export function SkinsScreen(): React.JSX.Element {
   }, [preview, shown]);
 
   const previewId = preview?.id ?? null;
-  const previewLockedAt =
-    previewId !== null && !available(previewId)
-      ? (SKIN_SETS.find((set) => set.id === previewId)?.starsRequired ?? null)
+  const unlockHint = useUnlockHint();
+  const previewSet = previewId !== null ? SKIN_SETS.find((set) => set.id === previewId) : undefined;
+  const previewLocked =
+    previewSet !== undefined && !available(previewSet.id)
+      ? unlockHint(previewSet.unlock).text
       : null;
 
   const setName = (id: string): string => t(`skins.set.${id}` as TranslationKey);
@@ -113,10 +117,10 @@ export function SkinsScreen(): React.JSX.Element {
         <div className="h-[clamp(7rem,22vh,12rem)] px-2 pb-2">
           <SkinPreview skins={previewSkins} colorblind={colorblind} playToken={playToken} />
         </div>
-        {previewLockedAt !== null ? (
-          <p className="flex items-center gap-1.5 px-4 pb-3 text-xs font-medium text-amber-200">
-            <LockIcon className="h-3.5 w-3.5" />
-            {t('skins.previewLocked', { need: previewLockedAt })}
+        {previewLocked !== null ? (
+          <p className="flex items-start gap-1.5 px-4 pb-3 text-xs leading-snug font-medium text-amber-200">
+            <LockIcon className="mt-px h-3.5 w-3.5 shrink-0" />
+            {previewLocked}
           </p>
         ) : null}
       </div>
@@ -155,7 +159,11 @@ export function SkinsScreen(): React.JSX.Element {
         />
       ) : null}
       {TIERS.map((tier) => {
-        const sets = SKIN_SETS.filter((set) => set.tier === tier);
+        const sets = SKIN_SETS.filter(
+          (set) =>
+            set.tier === tier &&
+            (tab === 'sets' ? isFullSet(set) : skinGroupsOf(set).includes(tab)),
+        );
         if (sets.length === 0) {
           return null;
         }
@@ -202,7 +210,7 @@ export function SkinsScreen(): React.JSX.Element {
                           {wearing ? t('skins.setEquipped') : t('skins.equipSet')}
                         </Button>
                       ) : (
-                        <LockedProgress have={stars} need={set.starsRequired} />
+                        <UnlockHint unlock={set.unlock} />
                       )}
                     </div>
                   );
@@ -237,7 +245,7 @@ export function SkinsScreen(): React.JSX.Element {
                       </span>
                       {unlocked ? null : (
                         <span className="px-1 pb-1">
-                          <LockedProgress have={stars} need={set.starsRequired} compact />
+                          <UnlockHint unlock={set.unlock} compact />
                         </span>
                       )}
                     </button>
@@ -250,27 +258,6 @@ export function SkinsScreen(): React.JSX.Element {
       })}
       <p className="mt-6 px-1 text-xs leading-snug text-slate-400">{t('skins.starsHint')}</p>
     </ScreenFrame>
-  );
-}
-
-function LockedProgress({
-  have,
-  need,
-  compact = false,
-}: {
-  readonly have: number;
-  readonly need: number;
-  readonly compact?: boolean;
-}): React.JSX.Element {
-  const t = useAppStore((store) => store.t);
-  return (
-    <span className={`flex flex-col gap-1.5 ${compact ? '' : 'px-1 pt-1 pb-0.5'}`}>
-      <span className="flex items-center gap-1 text-xs font-medium text-slate-400">
-        <StarIcon filled className="h-3.5 w-3.5 text-amber-300" />
-        {t('skins.locked', { have: Math.min(have, need), need })}
-      </span>
-      <ProgressBar value={need === 0 ? 1 : have / need} />
-    </span>
   );
 }
 

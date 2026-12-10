@@ -15,6 +15,7 @@ import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
 import { TutorialScreen } from './screens/TutorialScreen.tsx';
 import { SkinsScreen } from './screens/SkinsScreen.tsx';
+import { AchievementsScreen } from './screens/AchievementsScreen.tsx';
 import { useSkins } from './hooks/useSkins.ts';
 
 /** Wie lange eine kurze Rueckmeldung stehen bleibt. */
@@ -124,6 +125,8 @@ function renderScreen(screen: Screen): React.JSX.Element {
       return <TutorialScreen />;
     case 'skins':
       return <SkinsScreen />;
+    case 'achievements':
+      return <AchievementsScreen />;
     case 'rules':
       return <RulesScreen />;
     case 'splash':

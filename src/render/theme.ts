@@ -12,6 +12,8 @@
  */
 import { SKIN_SETS, DEFAULT_SKIN_SET } from '../config/skins.ts';
 import type { SkinSelection } from '../core/skins.ts';
+import type { BoardPattern } from './boardPatterns.ts';
+import type { BridgeStyle } from './bridgeStyles.ts';
 import { oklch, oklchAlpha } from './color.ts';
 
 export interface BoardTheme {
@@ -49,6 +51,12 @@ export interface BoardTheme {
   readonly islandUnknownText: string;
   /** Hintergrund hinter Abzeichen wie dem Haekchen im Farbenblind-Modus. */
   readonly badgeOutline: string;
+  /** Art der Bruecken (`bridgeStyles.ts`); Tipp und Vorschau bleiben Linien. */
+  readonly bridgeStyle: BridgeStyle;
+  /** Zweite Farbe der Brueckenart, etwa die Fugen der Planken. */
+  readonly bridgeAccent: string;
+  /** Muster des Spielfeld-Grunds (`boardPatterns.ts`). */
+  readonly boardPattern: BoardPattern;
 }
 
 export const DARK_THEME: BoardTheme = {
@@ -78,6 +86,9 @@ export const DARK_THEME: BoardTheme = {
   wallBorder: '#6b84a8',
   islandUnknownText: '#fbbf24',
   badgeOutline: '#0f172a',
+  bridgeStyle: 'line',
+  bridgeAccent: '#0f172a',
+  boardPattern: 'dots',
 };
 
 // ---------------------------------------------------------------------------
@@ -92,9 +103,11 @@ export type IslandColors = Pick<
   BoardTheme,
   'island' | 'islandHighlight' | 'islandBorder' | 'islandText' | 'selection'
 >;
-export type BridgeColors = Pick<BoardTheme, 'bridge' | 'bridgeGlow' | 'bridgePreview'>;
+export type BridgeColors = Pick<BoardTheme, 'bridge' | 'bridgeGlow' | 'bridgePreview'> &
+  Partial<Pick<BoardTheme, 'bridgeStyle' | 'bridgeAccent'>>;
 export type WallColors = Pick<BoardTheme, 'wall' | 'wallHighlight' | 'wallBorder'>;
-export type BoardColors = Pick<BoardTheme, 'background' | 'backgroundGlow' | 'grid' | 'stars'>;
+export type BoardColors = Pick<BoardTheme, 'background' | 'backgroundGlow' | 'grid' | 'stars'> &
+  Partial<Pick<BoardTheme, 'boardPattern'>>;
 
 /** Farben der Loesungs-Animation: Hauptton und zweiter Ton fuer Funken. */
 export interface EffectColors {
@@ -227,6 +240,9 @@ function themeSet(o: {
   readonly grid: string;
   readonly stars: string | null;
   readonly spark: string;
+  readonly bridgeStyle?: BridgeStyle;
+  readonly bridgeAccent?: string;
+  readonly pattern?: BoardPattern;
 }): SkinPalette {
   return {
     islands: {
@@ -236,13 +252,25 @@ function themeSet(o: {
       islandText: '#ffffff',
       selection: o.accent,
     },
-    bridges: { bridge: o.bridge, bridgeGlow: o.glow, bridgePreview: o.accent },
+    bridges: {
+      bridge: o.bridge,
+      bridgeGlow: o.glow,
+      bridgePreview: o.accent,
+      ...(o.bridgeStyle ? { bridgeStyle: o.bridgeStyle } : {}),
+      ...(o.bridgeAccent !== undefined ? { bridgeAccent: o.bridgeAccent } : {}),
+    },
     walls: {
       wall: oklch(0.32, 0.04, o.wallHue),
       wallHighlight: oklch(0.42, 0.05, o.wallHue),
       wallBorder: oklch(0.66, 0.07, o.wallHue),
     },
-    board: { background: null, backgroundGlow: o.boardGlow, grid: o.grid, stars: o.stars },
+    board: {
+      background: null,
+      backgroundGlow: o.boardGlow,
+      grid: o.grid,
+      stars: o.stars,
+      ...(o.pattern ? { boardPattern: o.pattern } : {}),
+    },
     effect: { primary: o.accent, secondary: o.spark },
   };
 }
@@ -299,6 +327,238 @@ const RETRO = themeSet({
   spark: oklch(0.85, 0.15, 330),
 });
 
+// --- Sets aus Tagesraetsel-Serien und Erfolgen -------------------------------
+
+/** Kurzform fuer die vielen Themen-Sets unten: Farbton plus Akzent. */
+function quickSet(o: {
+  readonly hue: number;
+  readonly accentHue: number;
+  readonly accentChroma?: number;
+  readonly wallHue?: number;
+  readonly stars?: string | null;
+  readonly spark: string;
+  readonly bridgeStyle?: BridgeStyle;
+  readonly bridge?: string;
+  readonly bridgeAccent?: string;
+  readonly pattern?: BoardPattern;
+}): SkinPalette {
+  const chroma = o.accentChroma ?? 0.11;
+  return themeSet({
+    hue: o.hue,
+    accent: oklch(0.84, chroma, o.accentHue),
+    bridge: o.bridge ?? oklch(0.9, chroma * 0.5, o.accentHue),
+    glow: oklchAlpha(0.8, chroma, o.accentHue, 0.26),
+    wallHue: o.wallHue ?? o.hue,
+    boardGlow: oklchAlpha(0.6, chroma, o.hue, 0.12),
+    grid: oklch(0.5, 0.06, o.hue),
+    stars: o.stars ?? null,
+    spark: o.spark,
+    ...(o.bridgeStyle ? { bridgeStyle: o.bridgeStyle } : {}),
+    ...(o.bridgeAccent !== undefined ? { bridgeAccent: o.bridgeAccent } : {}),
+    ...(o.pattern ? { pattern: o.pattern } : {}),
+  });
+}
+
+const ROPE_BRIDGE = { bridge: oklch(0.9, 0.035, 85), bridgeAccent: oklch(0.6, 0.05, 65) };
+const GOLD_BRIDGE = { bridge: oklch(0.92, 0.08, 100), bridgeAccent: '#fffbea' };
+
+const STREAK_AND_ACHIEVEMENT_SETS: Readonly<Record<string, SkinPalette>> = {
+  autumn: quickSet({ hue: 50, accentHue: 65, spark: '#fde68a', wallHue: 45 }),
+  'fairy-forest': quickSet({ hue: 290, accentHue: 300, spark: '#fff3b0', bridgeStyle: 'dots' }),
+  'cyber-city': quickSet({
+    hue: 280,
+    accentHue: 200,
+    accentChroma: 0.13,
+    spark: oklch(0.8, 0.17, 330),
+    pattern: 'graph',
+  }),
+  constellations: quickSet({
+    hue: 260,
+    accentHue: 230,
+    spark: '#fff6cf',
+    stars: '#e8ecff',
+    bridgeStyle: 'dots',
+    pattern: 'starmap',
+  }),
+  gold: quickSet({
+    hue: 260,
+    accentHue: 95,
+    spark: '#fffbea',
+    bridgeStyle: 'gold',
+    ...GOLD_BRIDGE,
+  }),
+  pirates: quickSet({
+    hue: 235,
+    accentHue: 75,
+    spark: '#f6c945',
+    bridgeStyle: 'rope',
+    ...ROPE_BRIDGE,
+  }),
+  steampunk: quickSet({
+    hue: 55,
+    accentHue: 70,
+    spark: '#e2e8f0',
+    bridgeStyle: 'chains',
+    bridge: oklch(0.88, 0.02, 250),
+    bridgeAccent: oklch(0.3, 0.03, 60),
+  }),
+  'crystal-cave': quickSet({
+    hue: 290,
+    accentHue: 250,
+    accentChroma: 0.12,
+    spark: '#f0e7ff',
+    wallHue: 300,
+  }),
+  'deep-glow': quickSet({
+    hue: 250,
+    accentHue: 215,
+    accentChroma: 0.13,
+    spark: oklch(0.85, 0.12, 300),
+    stars: '#9cc8ff',
+  }),
+  volcano: quickSet({
+    hue: 270,
+    accentHue: 55,
+    accentChroma: 0.14,
+    spark: '#ffd27a',
+    bridgeStyle: 'lava',
+    bridge: oklch(0.76, 0.15, 48),
+    bridgeAccent: '#fff1b8',
+    wallHue: 30,
+  }),
+  egypt: quickSet({
+    hue: 255,
+    accentHue: 85,
+    spark: '#93c5fd',
+    stars: '#f2e6c8',
+    bridgeStyle: 'planks',
+    bridge: oklch(0.91, 0.03, 85),
+    bridgeAccent: oklch(0.45, 0.05, 70),
+  }),
+  desert: quickSet({
+    hue: 300,
+    accentHue: 70,
+    spark: '#e9d5ff',
+    stars: '#fde7c7',
+    bridgeStyle: 'rope',
+    ...ROPE_BRIDGE,
+    wallHue: 60,
+  }),
+  aurora: quickSet({
+    hue: 230,
+    accentHue: 190,
+    accentChroma: 0.12,
+    spark: oklch(0.82, 0.13, 300),
+    stars: '#e6f6ff',
+    bridgeStyle: 'rainbow',
+  }),
+  candy: quickSet({
+    hue: 320,
+    accentHue: 340,
+    accentChroma: 0.12,
+    spark: '#a5f3fc',
+    bridgeStyle: 'rainbow',
+  }),
+};
+
+/** Einzelteil: Nachtmeer, nur die eigene Gruppe anders. */
+function item(override: {
+  readonly bridges?: Partial<BridgeColors>;
+  readonly board?: Partial<BoardColors>;
+  readonly effect?: EffectColors;
+}): SkinPalette {
+  return {
+    ...NIGHT_SEA,
+    bridges: { ...NIGHT_SEA.bridges, ...override.bridges },
+    board: { ...NIGHT_SEA.board, ...override.board },
+    effect: override.effect ?? NIGHT_SEA.effect,
+  };
+}
+
+const ITEMS: Readonly<Record<string, SkinPalette>> = {
+  // Inseln und Mauern: Grafiken, Farben vom Nachtmeer.
+  dice: item({}),
+  gingerbread: item({}),
+  clocks: item({}),
+  animals: item({}),
+  sunflowers: item({}),
+  billiard: item({}),
+  snails: item({}),
+  'mini-earth': item({}),
+  compass: item({}),
+  books: item({}),
+  hay: item({}),
+  crate: item({}),
+  safe: item({}),
+  diamond: item({}),
+  'gold-bars': item({}),
+  'gold-frame': item({}),
+  // Bruecken
+  rope: item({ bridges: { bridgeStyle: 'rope', ...ROPE_BRIDGE } }),
+  dotted: item({ bridges: { bridgeStyle: 'dots', bridge: oklch(0.88, 0.08, 215) } }),
+  rainbow: item({ bridges: { bridgeStyle: 'rainbow', bridge: '#e9e3ff' } }),
+  lightning: item({
+    bridges: {
+      bridgeStyle: 'lightning',
+      bridge: oklch(0.93, 0.06, 235),
+      bridgeGlow: oklchAlpha(0.8, 0.12, 235, 0.32),
+    },
+  }),
+  chains: item({
+    bridges: { bridgeStyle: 'chains', bridge: oklch(0.82, 0.02, 250), bridgeAccent: '#0f172a' },
+  }),
+  lava: item({
+    bridges: {
+      bridgeStyle: 'lava',
+      bridge: oklch(0.76, 0.15, 48),
+      bridgeAccent: '#fff1b8',
+      bridgeGlow: oklchAlpha(0.7, 0.16, 45, 0.3),
+    },
+  }),
+  planks: item({
+    bridges: {
+      bridgeStyle: 'planks',
+      bridge: oklch(0.9, 0.035, 75),
+      bridgeAccent: oklch(0.42, 0.05, 60),
+    },
+  }),
+  'gold-bridge': item({
+    bridges: { bridgeStyle: 'gold', ...GOLD_BRIDGE, bridgeGlow: oklchAlpha(0.85, 0.1, 95, 0.28) },
+  }),
+  // Spielfeld
+  'graph-paper': item({ board: { boardPattern: 'graph', grid: oklch(0.45, 0.05, 240) } }),
+  chalkboard: item({
+    board: {
+      boardPattern: 'chalk',
+      background: oklch(0.27, 0.025, 200),
+      grid: oklch(0.85, 0.01, 200),
+    },
+  }),
+  'wood-table': item({
+    board: { boardPattern: 'wood', background: oklch(0.29, 0.035, 55), grid: oklch(0.5, 0.05, 60) },
+  }),
+  blueprint: item({
+    board: {
+      boardPattern: 'blueprint',
+      background: oklch(0.3, 0.08, 255),
+      grid: oklch(0.85, 0.05, 240),
+    },
+  }),
+  'star-chart': item({
+    board: { boardPattern: 'starmap', stars: '#e8ecff', grid: oklch(0.6, 0.05, 260) },
+  }),
+  // Animationen
+  confetti: item({
+    effect: { primary: oklch(0.82, 0.13, 340), secondary: oklch(0.85, 0.12, 200) },
+  }),
+  butterflies: item({ effect: { primary: oklch(0.8, 0.13, 300), secondary: '#fde68a' } }),
+  hearts: item({ effect: { primary: oklch(0.78, 0.15, 355), secondary: oklch(0.85, 0.09, 350) } }),
+  'music-notes': item({ effect: { primary: oklch(0.85, 0.1, 225), secondary: '#ffffff' } }),
+  'coin-rain': item({ effect: { primary: '#f6c945', secondary: '#fff4c2' } }),
+  rockets: item({ effect: { primary: '#e2e8f0', secondary: oklch(0.8, 0.15, 60) } }),
+  fireworks: item({ effect: { primary: oklch(0.85, 0.12, 200), secondary: '#fde68a' } }),
+};
+
 /** Paletten aller Farb-Sets. Neues Set: Eintrag hier, in `SKIN_SETS` und in `index.css`. */
 export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = {
   'night-sea': NIGHT_SEA,
@@ -313,6 +573,8 @@ export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = {
   underwater: UNDERWATER,
   japan: JAPAN,
   retro: RETRO,
+  ...STREAK_AND_ACHIEVEMENT_SETS,
+  ...ITEMS,
 };
 
 function palette(id: string): SkinPalette {

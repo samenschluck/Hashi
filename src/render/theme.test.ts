@@ -59,10 +59,28 @@ describe('Lesbarkeit jedes Skin-Sets', () => {
 describe('Themen-Sets', () => {
   it('haben Grafiken fuer Inseln und Mauern', async () => {
     const { SKIN_ART } = await import('./skinArt.ts');
-    for (const set of SKIN_SETS.filter((entry) => entry.tier === 'theme')) {
+    const withArt = SKIN_SETS.filter(
+      (entry) => entry.tier === 'theme' || entry.tier === 'streak' || entry.tier === 'achievement',
+    );
+    for (const set of withArt) {
       const art = SKIN_ART[set.id];
       expect(art?.islands?.length, set.id).toBeGreaterThanOrEqual(4);
       expect(art?.walls?.length, set.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
+
+describe('Einzelteile', () => {
+  it('Insel- und Mauer-Teile haben Grafiken', async () => {
+    const { SKIN_ART } = await import('./skinArt.ts');
+    for (const set of SKIN_SETS.filter((entry) => entry.tier === 'item')) {
+      const groups = set.groups ?? [];
+      if (groups.includes('islands')) {
+        expect(SKIN_ART[set.id]?.islands?.length, set.id).toBeGreaterThanOrEqual(4);
+      }
+      if (groups.includes('walls')) {
+        expect(SKIN_ART[set.id]?.walls?.length, set.id).toBeGreaterThanOrEqual(1);
+      }
     }
   });
 });

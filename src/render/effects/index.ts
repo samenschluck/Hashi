@@ -1,3 +1,16 @@
+import { BUTTERFLIES } from './butterflies.ts';
+import { COIN_RAIN } from './coinRain.ts';
+import { CONFETTI } from './confetti.ts';
+import { CONSTELLATION } from './constellation.ts';
+import { EMBERS } from './embers.ts';
+import { FIREFLIES } from './fireflies.ts';
+import { FIREWORKS } from './fireworks.ts';
+import { HEARTS } from './hearts.ts';
+import { LEAVES } from './leaves.ts';
+import { MUSIC_NOTES } from './musicNotes.ts';
+import { ROCKETS } from './rockets.ts';
+import { SAND_SWIRL } from './sandSwirl.ts';
+import { STEAM } from './steam.ts';
 import { BUBBLES_EFFECT } from './bubbles.ts';
 import { LIGHT_WAVE } from './lightWave.ts';
 import { PETALS_EFFECT } from './petals.ts';
@@ -27,12 +40,25 @@ export const SOLVE_EFFECTS: readonly SolveEffect[] = [
   BUBBLES_EFFECT,
   PETALS_EFFECT,
   PIXEL_BURST,
+  BUTTERFLIES,
+  COIN_RAIN,
+  CONFETTI,
+  CONSTELLATION,
+  EMBERS,
+  FIREFLIES,
+  FIREWORKS,
+  HEARTS,
+  LEAVES,
+  MUSIC_NOTES,
+  ROCKETS,
+  SAND_SWIRL,
+  STEAM,
 ];
 
 /**
  * Animation je Skin-Set (Gruppe „Animation"). Die Farben kommen aus der
  * Palette des Sets (`effectColors`), damit dieselbe Welle in jedem Set anders
- * aussieht. Ein Test prueft, dass jedes Set hier steht.
+ * aussieht. Ein Test prueft, dass jedes Set mit einer Animation hier steht.
  */
 export const EFFECT_FOR_SET: Readonly<Record<string, string>> = {
   'night-sea': 'light-wave',
@@ -47,6 +73,27 @@ export const EFFECT_FOR_SET: Readonly<Record<string, string>> = {
   underwater: 'bubbles',
   japan: 'petals',
   retro: 'pixel-burst',
+  autumn: 'leaves',
+  'fairy-forest': 'fireflies',
+  'cyber-city': 'pixel-burst',
+  constellations: 'constellation',
+  gold: 'coin-rain',
+  pirates: 'coin-rain',
+  steampunk: 'steam',
+  'crystal-cave': 'sparkle-burst',
+  'deep-glow': 'bubbles',
+  volcano: 'embers',
+  egypt: 'sand-swirl',
+  desert: 'sand-swirl',
+  aurora: 'light-wave',
+  candy: 'confetti',
+  confetti: 'confetti',
+  butterflies: 'butterflies',
+  hearts: 'hearts',
+  'music-notes': 'music-notes',
+  'coin-rain': 'coin-rain',
+  rockets: 'rockets',
+  fireworks: 'fireworks',
 };
 
 export function solveEffectForSet(setId: string): SolveEffect {

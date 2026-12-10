@@ -239,6 +239,112 @@
   --skin-bg-image: url('../assets/skins/retro/background.png');
 }
 
+/* Sets aus Tagesraetsel-Serien und Erfolgen (Bild als Grund, siehe unten). */
+[data-menu-skin='autumn'] {
+  --skin-h: 50;
+  --skin-c: 0.12;
+  --skin-h2: 70;
+  --skin-bg-image: url('../assets/skins/autumn/background.png');
+}
+[data-menu-skin='fairy-forest'] {
+  --skin-h: 295;
+  --skin-c: 0.12;
+  --skin-h2: 90;
+  --skin-bg-image: url('../assets/skins/fairy-forest/background.png');
+}
+[data-menu-skin='cyber-city'] {
+  --skin-h: 290;
+  --skin-c: 0.15;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/cyber-city/background.png');
+}
+[data-menu-skin='constellations'] {
+  --skin-h: 260;
+  --skin-c: 0.09;
+  --skin-h2: 230;
+  --skin-bg-image: url('../assets/skins/constellations/background.png');
+}
+[data-menu-skin='gold'] {
+  --skin-h: 85;
+  --skin-c: 0.11;
+  --skin-h2: 260;
+  --skin-bg-image: url('../assets/skins/gold/background.png');
+}
+[data-menu-skin='pirates'] {
+  --skin-h: 235;
+  --skin-c: 0.09;
+  --skin-h2: 75;
+  --skin-bg-image: url('../assets/skins/pirates/background.png');
+}
+[data-menu-skin='steampunk'] {
+  --skin-h: 60;
+  --skin-c: 0.08;
+  --skin-h2: 75;
+  --skin-bg-image: url('../assets/skins/steampunk/background.png');
+}
+[data-menu-skin='crystal-cave'] {
+  --skin-h: 290;
+  --skin-c: 0.13;
+  --skin-h2: 250;
+  --skin-bg-image: url('../assets/skins/crystal-cave/background.png');
+}
+[data-menu-skin='deep-glow'] {
+  --skin-h: 245;
+  --skin-c: 0.12;
+  --skin-h2: 300;
+  --skin-bg-image: url('../assets/skins/deep-glow/background.png');
+}
+[data-menu-skin='volcano'] {
+  --skin-h: 40;
+  --skin-c: 0.13;
+  --skin-h2: 60;
+  --skin-bg-image: url('../assets/skins/volcano/background.png');
+}
+[data-menu-skin='egypt'] {
+  --skin-h: 75;
+  --skin-c: 0.09;
+  --skin-h2: 240;
+  --skin-bg-image: url('../assets/skins/egypt/background.png');
+}
+[data-menu-skin='desert'] {
+  --skin-h: 300;
+  --skin-c: 0.09;
+  --skin-h2: 60;
+  --skin-bg-image: url('../assets/skins/desert/background.png');
+}
+[data-menu-skin='aurora'] {
+  --skin-h: 195;
+  --skin-c: 0.11;
+  --skin-h2: 300;
+  --skin-bg-image: url('../assets/skins/aurora/background.png');
+}
+[data-menu-skin='candy'] {
+  --skin-h: 335;
+  --skin-c: 0.12;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/candy/background.png');
+}
+
+/* Goldrahmen (Belohnung fuer alle Kapitel): Nachtblau mit goldenem Akzent und
+   einem feinen Goldrand an Karten und Knoepfen. Die doppelte Bedingung hebt
+   die Regel ueber die allgemeine Farbwelt-Regel oben. */
+[data-menu-skin='gold-frame']:not([data-menu-skin='night-sea']) {
+  --skin-h: 88;
+  --skin-c: 0.12;
+  --skin-h2: 60;
+  --color-board-bg: oklch(0.19 0.035 262);
+  --color-board-surface: oklch(0.27 0.035 262);
+  --skin-dialog: oklch(0.22 0.035 262);
+  --skin-notice: oklch(0.26 0.035 262 / 0.95);
+  --color-slate-950: oklch(0.13 0.03 262);
+  --skin-glow-a: oklch(0.82 0.1 88 / 0.07);
+  --skin-glow-b: oklch(0.7 0.08 262 / 0.1);
+}
+[data-menu-skin='gold-frame'] .surface,
+[data-menu-skin='gold-frame'] .surface-strong {
+  box-shadow: inset 0 0 0 1.5px oklch(0.82 0.12 88 / 0.55);
+}
+
 /* Lesbarkeit auf Bild-Hintergruenden (Themen-Sets).
    1. Schleier: Ausser im Hauptmenue dunkelt ein Schleier das Bild ab. Es bleibt
       als Stimmung sichtbar, lenkt aber nicht von Text, Inseln und Bruecken ab.
@@ -261,7 +367,21 @@
   [data-menu-skin='winter'],
   [data-menu-skin='underwater'],
   [data-menu-skin='japan'],
-  [data-menu-skin='retro']
+  [data-menu-skin='retro'],
+  [data-menu-skin='autumn'],
+  [data-menu-skin='fairy-forest'],
+  [data-menu-skin='cyber-city'],
+  [data-menu-skin='constellations'],
+  [data-menu-skin='gold'],
+  [data-menu-skin='pirates'],
+  [data-menu-skin='steampunk'],
+  [data-menu-skin='crystal-cave'],
+  [data-menu-skin='deep-glow'],
+  [data-menu-skin='volcano'],
+  [data-menu-skin='egypt'],
+  [data-menu-skin='desert'],
+  [data-menu-skin='aurora'],
+  [data-menu-skin='candy']
 ) {
   --surface-bg: color-mix(in oklab, var(--skin-dialog) 88%, transparent);
   --surface-strong-bg: color-mix(in oklab, var(--skin-dialog) 94%, white 6%);

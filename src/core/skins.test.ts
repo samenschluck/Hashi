@@ -3,6 +3,7 @@ import { DEFAULT_SKIN_SET, SKIN_GROUPS, SKIN_SETS } from '../config/skins.ts';
 import type { LevelProgress } from './progression.ts';
 import {
   DEFAULT_SKINS,
+  EMPTY_UNLOCK_CONTEXT,
   campaignStars,
   effectiveSkins,
   isSkinSetUnlocked,
@@ -11,27 +12,68 @@ import {
   selectionForSet,
   startTrial,
   trialCandidates,
+  unlockProgress,
+  type UnlockContext,
 } from './skins.ts';
+
+/** Nur Sterne, sonst nichts erreicht. */
+function ctx(stars: number, extra: Partial<UnlockContext> = {}): UnlockContext {
+  return { ...EMPTY_UNLOCK_CONTEXT, stars, ...extra };
+}
+
+function starsOf(id: string): number {
+  const unlock = SKIN_SETS.find((set) => set.id === id)!.unlock;
+  return unlock.kind === 'stars' ? unlock.stars : Number.NaN;
+}
 
 function level(stars: number): LevelProgress {
   return { solved: true, bestTimeMs: 1000, hintsUsed: 0, stars };
 }
 
 describe('Skin-Katalog', () => {
-  it('hat eindeutige Kennungen und steigende Schwellen', () => {
+  it('hat eindeutige Kennungen und steigende Sterne-Schwellen', () => {
     const ids = SKIN_SETS.map((set) => set.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (let index = 1; index < SKIN_SETS.length; index++) {
-      expect(SKIN_SETS[index]!.starsRequired).toBeGreaterThanOrEqual(
-        SKIN_SETS[index - 1]!.starsRequired,
-      );
+    const starSets = SKIN_SETS.filter((set) => set.unlock.kind === 'stars');
+    for (let index = 1; index < starSets.length; index++) {
+      expect(starsOf(starSets[index]!.id)).toBeGreaterThanOrEqual(starsOf(starSets[index - 1]!.id));
     }
     // Hoechstens so viele Sterne, wie die Kampagne hergibt.
-    expect(SKIN_SETS.at(-1)!.starsRequired).toBeLessThanOrEqual(1800);
+    expect(starsOf(starSets.at(-1)!.id)).toBeLessThanOrEqual(1800);
   });
 
   it('schaltet das Standard-Set ohne Sterne frei', () => {
-    expect(isSkinSetUnlocked(0, DEFAULT_SKIN_SET)).toBe(true);
+    expect(isSkinSetUnlocked(ctx(0), DEFAULT_SKIN_SET)).toBe(true);
+  });
+
+  it('Einzelteile liefern genau eine Gruppe, ganze Sets alle', () => {
+    for (const set of SKIN_SETS) {
+      if (set.tier === 'item') {
+        expect(set.groups?.length).toBe(1);
+      } else {
+        expect(set.groups).toBeUndefined();
+      }
+    }
+  });
+
+  it('schaltet ueber Serien, Erfolge und Kapitel frei', () => {
+    expect(isSkinSetUnlocked(ctx(0), 'autumn')).toBe(false);
+    expect(isSkinSetUnlocked(ctx(0, { longestStreak: 3 }), 'autumn')).toBe(true);
+    expect(isSkinSetUnlocked(ctx(0, { longestStreak: 3 }), 'fairy-forest')).toBe(false);
+
+    expect(isSkinSetUnlocked(ctx(0), 'dice')).toBe(false);
+    expect(isSkinSetUnlocked(ctx(0, { achievements: new Set(['solve-10']) }), 'dice')).toBe(true);
+
+    const full = { solved: 150, perfect: 0 };
+    const chapters = { ...EMPTY_UNLOCK_CONTEXT.chapters, easy: full };
+    expect(isSkinSetUnlocked(ctx(0, { chapters }), 'planks')).toBe(true);
+    expect(isSkinSetUnlocked(ctx(0, { chapters }), 'gold-bridge')).toBe(false);
+    expect(isSkinSetUnlocked(ctx(0, { chapters }), 'gold-bars')).toBe(false);
+    const perfect = { ...chapters, easy: { solved: 150, perfect: 150 } };
+    expect(isSkinSetUnlocked(ctx(0, { chapters: perfect }), 'gold-bars')).toBe(true);
+    const all = { easy: full, medium: full, hard: full, expert: full };
+    expect(isSkinSetUnlocked(ctx(0, { chapters: all }), 'fireworks')).toBe(true);
+    expect(unlockProgress({ kind: 'allChapters' }, ctx(0, { chapters })).have).toBe(150);
   });
 });
 
@@ -51,14 +93,14 @@ describe('campaignStars', () => {
 describe('effectiveSkins', () => {
   it('zeigt eine gesperrte Wahl als Standard-Set, ohne sie zu vergessen', () => {
     const chosen = { ...DEFAULT_SKINS, islands: 'sakura', bridges: 'ember' };
-    const shown = effectiveSkins(chosen, 10);
+    const shown = effectiveSkins(chosen, ctx(10));
     expect(shown.bridges).toBe('ember');
     expect(shown.islands).toBe(DEFAULT_SKIN_SET);
-    expect(effectiveSkins(chosen, 1800).islands).toBe('sakura');
+    expect(effectiveSkins(chosen, ctx(1800)).islands).toBe('sakura');
   });
 
   it('faellt bei unbekannter Kennung auf das Standard-Set zurueck', () => {
-    expect(effectiveSkins({ ...DEFAULT_SKINS, walls: 'gibt-es-nicht' }, 1800).walls).toBe(
+    expect(effectiveSkins({ ...DEFAULT_SKINS, walls: 'gibt-es-nicht' }, ctx(1800)).walls).toBe(
       DEFAULT_SKIN_SET,
     );
   });
@@ -73,9 +115,22 @@ describe('selectionForSet / newlyUnlockedSkinSets', () => {
   });
 
   it('meldet genau die Sets, deren Schwelle ueberschritten wurde', () => {
-    expect(newlyUnlockedSkinSets(9, 10)).toEqual(['ember']);
-    expect(newlyUnlockedSkinSets(10, 11)).toEqual([]);
-    expect(newlyUnlockedSkinSets(0, 1800).length).toBe(SKIN_SETS.length - 1);
+    expect(newlyUnlockedSkinSets(ctx(9), ctx(10))).toEqual(['ember']);
+    expect(newlyUnlockedSkinSets(ctx(10), ctx(11))).toEqual([]);
+    const starSets = SKIN_SETS.filter((set) => set.unlock.kind === 'stars');
+    expect(newlyUnlockedSkinSets(ctx(0), ctx(1800)).length).toBe(starSets.length - 1);
+  });
+
+  it('legt ein Einzelteil nur in seine Gruppe und zeigt es nur dort', () => {
+    const selection = selectionForSet('rope', selectionForSet('forest'));
+    expect(selection).toEqual({ ...selectionForSet('forest'), bridges: 'rope' });
+    const won = ctx(0, { achievements: new Set(['solve-50']) });
+    expect(effectiveSkins(selection, ctx(1800)).bridges).toBe(DEFAULT_SKIN_SET);
+    expect(effectiveSkins({ ...DEFAULT_SKINS, bridges: 'rope' }, won).bridges).toBe('rope');
+    // Am falschen Platz faellt es zurueck.
+    expect(effectiveSkins({ ...DEFAULT_SKINS, islands: 'rope' }, won).islands).toBe(
+      DEFAULT_SKIN_SET,
+    );
   });
 });
 
@@ -84,19 +139,19 @@ describe('Probe-Design per Video', () => {
   const themeIds = SKIN_SETS.filter((set) => set.tier === 'theme').map((set) => set.id);
 
   it('bietet nur gesperrte Themen-Sets an', () => {
-    expect(trialCandidates(0)).toEqual(themeIds);
-    expect(trialCandidates(0)).not.toContain('ember');
-    const spaceStars = SKIN_SETS.find((set) => set.id === 'space')!.starsRequired;
-    expect(trialCandidates(spaceStars)).not.toContain('space');
-    expect(trialCandidates(1800)).toEqual([]);
-    expect(pickTrialSet(1800, 0.5, null)).toBeNull();
+    expect(trialCandidates(ctx(0))).toEqual(themeIds);
+    expect(trialCandidates(ctx(0))).not.toContain('ember');
+    const spaceStars = starsOf('space');
+    expect(trialCandidates(ctx(spaceStars))).not.toContain('space');
+    expect(trialCandidates(ctx(1800))).toEqual([]);
+    expect(pickTrialSet(ctx(1800), 0.5, null)).toBeNull();
   });
 
   it('zieht nicht zweimal hintereinander dasselbe Set', () => {
     for (let index = 0; index < 20; index++) {
-      expect(pickTrialSet(0, index / 20, 'space')).not.toBe('space');
+      expect(pickTrialSet(ctx(0), index / 20, 'space')).not.toBe('space');
     }
-    expect(pickTrialSet(0, 0.99999, null)).toBe(themeIds.at(-1));
+    expect(pickTrialSet(ctx(0), 0.99999, null)).toBe(themeIds.at(-1));
   });
 
   it('gilt drei Stunden und faellt dann auf die Wahl davor zurueck', () => {
@@ -106,10 +161,10 @@ describe('Probe-Design per Video', () => {
     expect(trial.untilMs).toBe(3 * HOUR);
 
     // Waehrend der drei Stunden ist Japan ueberall zu sehen …
-    expect(effectiveSkins(skins, 10, trial, 2 * HOUR)).toEqual(selectionForSet('japan'));
+    expect(effectiveSkins(skins, ctx(10), trial, 2 * HOUR)).toEqual(selectionForSet('japan'));
     // … danach kommt die alte Wahl zurueck, soweit sie frei ist.
-    expect(effectiveSkins(skins, 10, trial, 3 * HOUR)).toEqual(before);
-    expect(effectiveSkins(skins, 0, trial, 3 * HOUR)).toEqual(DEFAULT_SKINS);
+    expect(effectiveSkins(skins, ctx(10), trial, 3 * HOUR)).toEqual(before);
+    expect(effectiveSkins(skins, ctx(0), trial, 3 * HOUR)).toEqual(DEFAULT_SKINS);
   });
 
   it('merkt sich bei einem zweiten Video die urspruengliche Wahl', () => {
