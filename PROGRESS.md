@@ -663,6 +663,11 @@ besondere Einzelteile.
 - Store-Texte: Abschnitt „Designs und Erfolge", Text „Neuigkeiten in 1.1.0" (de/en).
   Die veraltete Zeile „Dunkles und helles Erscheinungsbild" ist ersetzt — das helle
   Thema gibt es seit Langem nicht mehr.
+- Neue englische Vorstellungsgrafik `store/feature-graphic-en.png` (1024×500): Text
+  links, rechts ein Ausschnitt aus dem Spielfeld im Nordlicht-Design. Erzeugt mit
+  `node scripts/feature-graphic.mjs en` (oder `de`), braucht `CHROMIUM_PATH` im Container
+  und das vorher erzeugte Store-Bild „designs". Die alte deutsche Grafik
+  `store/feature-graphic.png` bleibt unverändert.
 
 ## Bekannte Probleme und Anmerkungen
 
