@@ -496,6 +496,33 @@ Vorschau mit der Liste, sonst bliebe für die Liste kaum Platz.
 Bekannt: Startet die App mit einem anderen Oberflächen-Set als Nachtmeer, zeigt Android
 vor dem ersten Bild kurz das Nachtmeer-Blau (Startbildschirm des Systems).
 
+## Designs, Teil 2: erstes Themen-Set „Weltall" (Dezember 2026)
+
+Noch **nicht** freigegeben und nicht gebaut. Frei ab **250 Kampagnen-Sternen**.
+
+- **Grafiken mit PixelLab** (Pixel-Art, 64×64): 6 Sterne, 10 Planeten, 4 Kometen und ein
+  Nebel-Hintergrund für die Oberfläche, zusammen rund 130 KB, fest in der App unter
+  `src/assets/skins/space/`. Aus je 16 Vorschlägen ausgewählt; **rote und grüne Planeten
+  und Kometen bewusst weggelassen**, weil Rot und Grün auf dem Brett „zu viel" und
+  „fertig" bedeuten.
+- **Inseln** sind Sterne und Planeten. Welche Insel welches Bild bekommt, folgt fest aus
+  ihrer Lage (`variantFor`), sieht also bei jedem Start gleich aus. Die Ziffer steht auf
+  einer dunklen Scheibe mit Kontur, damit sie auf hellen Sonnen genauso lesbar ist. Fertig
+  und zu viel zeigt ein kräftiger grüner bzw. roter Ring; der Farbenblind-Modus
+  (Strichelring, Häkchen) gilt auch hier.
+- **Mauern** sind Kometen, **Brücken** kühle Lichtstrahlen.
+- **Spielfeld:** ein ruhiges, gezeichnetes Sternenfeld statt eines Bildes. Ein erster
+  Versuch mit dem Nebelbild auch unter dem Brett lag doppelt und versetzt über dem Bild der
+  Oberfläche und war zu unruhig.
+- **Oberfläche:** dunkler Nebel als Hintergrund (über die CSS-Variable `--skin-bg-image`),
+  Akzent in Violett.
+- **Animation „Sternschnuppen"** (`shootingStars.ts`): jede Insel funkelt als
+  vierzackiger Stern auf, Sternschnuppen schießen davon.
+- Technik: `src/render/art.ts` lädt die Bilder eines Sets einmal und hält sie vor;
+  `src/render/skinArt.ts` ordnet die Dateien den Sets zu. Fehlt ein Bild, zeichnet der
+  Renderer die normale Form — das Spiel läuft weiter. Ein Test prüft, dass jedes
+  Themen-Set Grafiken für Inseln und Mauern hat.
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht

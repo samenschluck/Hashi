@@ -50,18 +50,15 @@ Sterne sammeln schaltet Designs frei. Bisher haben Sterne keinen Zweck außer de
 - **Zwei Stufen:**
   1. **Farbwelten** — schnell frei, gleiche Formen, andere Farben (Rot, Grün, …).
      ✅ Gerüst und sechs Farbwelten umgesetzt, siehe `PROGRESS.md`.
-  2. **Themen** — später frei, mit eigenen Grafiken. Erstes Thema: **Weltall** — Inseln
-     als zufällige Sterne und Planeten, Mauern als Kometen und so weiter. Grafiken mit
-     PixelLab (Pixel-Art), noch offen.
+  2. **Themen** — später frei, mit eigenen Grafiken (PixelLab, Pixel-Art).
+     ✅ **Weltall** umgesetzt (ab 250 Sternen), siehe `PROGRESS.md`.
 - Muss auf allen Handy- und Tablet-Formaten funktionieren, hoch und quer.
 
 #### Noch offen für die Themen-Sets
 
-- Weltall bauen, zeigen, freigeben lassen; danach zwei weitere Themen
-- Zeichencode für Grafik-Inseln und -Mauern: Bild statt Kreis, Zahl darüber; fertig und
-  zu viel als farbiger Ring um das Bild, damit die Lesbarkeit bleibt
-- Grafiken offline in der App (kein Nachladen), Größe im Blick behalten
-- Schwellen für Themen (Vorschlag: ab 250 Sternen)
+- Weltall vom Betreiber freigeben lassen; danach zwei weitere Themen (Ideen und
+  Schwellen offen)
+- Grafiken bleiben offline in der App; Größe im Blick behalten (Weltall: rund 130 KB)
 
 #### Feste Regel: Lesbarkeit geht vor
 

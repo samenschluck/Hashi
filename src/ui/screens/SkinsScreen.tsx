@@ -87,7 +87,9 @@ export function SkinsScreen(): React.JSX.Element {
         className="relative overflow-hidden rounded-3xl bg-(--color-board-bg) ring-1 ring-white/10"
         style={{
           backgroundImage:
-            'radial-gradient(120% 70% at 50% -10%, var(--skin-glow-a), transparent 70%), radial-gradient(90% 60% at 100% 110%, var(--skin-glow-b), transparent 70%)',
+            'radial-gradient(120% 70% at 50% -10%, var(--skin-glow-a), transparent 70%), radial-gradient(90% 60% at 100% 110%, var(--skin-glow-b), transparent 70%), var(--skin-bg-image)',
+          backgroundSize: 'cover',
+          imageRendering: 'pixelated',
         }}
       >
         <div className="flex items-center justify-between gap-2 px-4 pt-3">

@@ -1,5 +1,6 @@
 import { LIGHT_WAVE } from './lightWave.ts';
 import { RIPPLE } from './ripple.ts';
+import { SHOOTING_STARS } from './shootingStars.ts';
 import { SPARKLE_BURST } from './sparkleBurst.ts';
 import type { SolveEffect } from './types.ts';
 
@@ -13,7 +14,12 @@ export { networkDelays } from './network.ts';
  * eintragen. Die Reihenfolge ist die spaetere Anzeigereihenfolge im Skin-Menue.
  * Kennungen nie aendern oder wiederverwenden — sie stehen im Spielstand.
  */
-export const SOLVE_EFFECTS: readonly SolveEffect[] = [LIGHT_WAVE, SPARKLE_BURST, RIPPLE];
+export const SOLVE_EFFECTS: readonly SolveEffect[] = [
+  LIGHT_WAVE,
+  SPARKLE_BURST,
+  RIPPLE,
+  SHOOTING_STARS,
+];
 
 /**
  * Animation je Skin-Set (Gruppe „Animation"). Die Farben kommen aus der
@@ -28,6 +34,7 @@ export const EFFECT_FOR_SET: Readonly<Record<string, string>> = {
   glacier: 'ripple',
   moonlight: 'light-wave',
   sakura: 'sparkle-burst',
+  space: 'shooting-stars',
 };
 
 export function solveEffectForSet(setId: string): SolveEffect {

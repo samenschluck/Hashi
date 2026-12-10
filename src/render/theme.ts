@@ -19,6 +19,8 @@ export interface BoardTheme {
   readonly background: string | null;
   /** Weicher Lichtschein in der Brettmitte, `null` fuer keinen. */
   readonly backgroundGlow: string | null;
+  /** Farbe eines ruhigen Sternenfelds auf dem Spielfeld, `null` fuer keins. */
+  readonly stars: string | null;
   readonly grid: string;
   readonly island: string;
   /** Heller Glanz oben links auf der Insel, gibt ihr Koerper. */
@@ -52,6 +54,7 @@ export interface BoardTheme {
 export const DARK_THEME: BoardTheme = {
   background: null,
   backgroundGlow: null,
+  stars: null,
   grid: '#2a3a55',
   island: '#16233a',
   islandHighlight: '#25395a',
@@ -91,7 +94,7 @@ export type IslandColors = Pick<
 >;
 export type BridgeColors = Pick<BoardTheme, 'bridge' | 'bridgeGlow' | 'bridgePreview'>;
 export type WallColors = Pick<BoardTheme, 'wall' | 'wallHighlight' | 'wallBorder'>;
-export type BoardColors = Pick<BoardTheme, 'background' | 'backgroundGlow' | 'grid'>;
+export type BoardColors = Pick<BoardTheme, 'background' | 'backgroundGlow' | 'grid' | 'stars'>;
 
 /** Farben der Loesungs-Animation: Hauptton und zweiter Ton fuer Funken. */
 export interface EffectColors {
@@ -129,6 +132,7 @@ const NIGHT_SEA: SkinPalette = {
     background: DARK_THEME.background,
     backgroundGlow: DARK_THEME.backgroundGlow,
     grid: DARK_THEME.grid,
+    stars: DARK_THEME.stars,
   },
   effect: { primary: DARK_THEME.selection, secondary: DARK_THEME.hint },
 };
@@ -174,10 +178,43 @@ function colorSet({ hue, chroma, islandChroma, sparkHue }: ColorSetOptions): Ski
       background: null,
       backgroundGlow: oklchAlpha(0.6, chroma, hue, 0.07),
       grid: oklch(0.38, chroma * 0.35, hue),
+      stars: null,
     },
     effect: { primary: oklch(0.8, chroma, hue), secondary: oklch(0.85, 0.13, sparkHue) },
   };
 }
+
+/**
+ * „Weltall": tiefes Violettblau, Bruecken als kuehle Lichtstrahlen, ein
+ * ruhiges Sternenfeld als Grund. Inseln und Mauern sind Grafiken (`skinArt.ts`); die Farben hier gelten fuer
+ * Ziffern, Ringe und als Rueckfall, falls ein Bild nicht laedt.
+ */
+const SPACE: SkinPalette = {
+  islands: {
+    island: oklch(0.24, 0.06, 285),
+    islandHighlight: oklch(0.34, 0.08, 285),
+    islandBorder: oklch(0.7, 0.1, 285),
+    islandText: '#ffffff',
+    selection: oklch(0.82, 0.13, 220),
+  },
+  bridges: {
+    bridge: oklch(0.88, 0.08, 220),
+    bridgeGlow: oklchAlpha(0.75, 0.15, 220, 0.28),
+    bridgePreview: oklch(0.82, 0.13, 220),
+  },
+  walls: {
+    wall: oklch(0.3, 0.05, 260),
+    wallHighlight: oklch(0.4, 0.06, 260),
+    wallBorder: oklch(0.65, 0.08, 230),
+  },
+  board: {
+    background: null,
+    backgroundGlow: oklchAlpha(0.55, 0.15, 300, 0.12),
+    grid: oklch(0.5, 0.06, 280),
+    stars: '#e6e9ff',
+  },
+  effect: { primary: oklch(0.88, 0.1, 220), secondary: '#fff1a8' },
+};
 
 /** Paletten aller Farb-Sets. Neues Set: Eintrag hier, in `SKIN_SETS` und in `index.css`. */
 export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = {
@@ -188,6 +225,7 @@ export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = {
   glacier: colorSet({ hue: 205, chroma: 0.11, islandChroma: 0.04, sparkHue: 250 }),
   moonlight: colorSet({ hue: 265, chroma: 0.03, islandChroma: 0.012, sparkHue: 90 }),
   sakura: colorSet({ hue: 350, chroma: 0.13, islandChroma: 0.04, sparkHue: 30 }),
+  space: SPACE,
 };
 
 function palette(id: string): SkinPalette {

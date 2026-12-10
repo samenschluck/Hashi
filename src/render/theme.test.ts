@@ -55,3 +55,14 @@ describe('Lesbarkeit jedes Skin-Sets', () => {
     expect(oklch(0, 0, 0)).toBe('#000000');
   });
 });
+
+describe('Themen-Sets', () => {
+  it('haben Grafiken fuer Inseln und Mauern', async () => {
+    const { SKIN_ART } = await import('./skinArt.ts');
+    for (const set of SKIN_SETS.filter((entry) => entry.tier === 'theme')) {
+      const art = SKIN_ART[set.id];
+      expect(art?.islands?.length, set.id).toBeGreaterThanOrEqual(4);
+      expect(art?.walls?.length, set.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+});

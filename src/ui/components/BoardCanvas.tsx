@@ -6,6 +6,7 @@ import { solveEffectForSet } from '../../render/effects/index.ts';
 import { composeBoardTheme, effectColors } from '../../render/theme.ts';
 import { computeView } from '../../render/view.ts';
 import { useGameStore } from '../../state/gameStore.ts';
+import { useBoardArt } from '../hooks/useBoardArt.ts';
 import { useElementSize } from '../hooks/useElementSize.ts';
 
 export interface BoardCanvasProps {
@@ -51,6 +52,7 @@ export function BoardCanvas({
   const size = useElementSize(containerRef);
   const theme = useMemo(() => composeBoardTheme(skins), [skins]);
   const effectSet = skins.effect;
+  const art = useBoardArt(skins);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -80,6 +82,7 @@ export function BoardCanvas({
       }
 
       renderer.setTheme(theme);
+      renderer.setArt(art);
       renderer.resize(size.width, size.height, window.devicePixelRatio);
       renderer.setView(computeView(board, size, store.zoom, store.panX, store.panY));
       renderer.draw({
@@ -133,7 +136,7 @@ export function BoardCanvas({
         frameRef.current = null;
       }
     };
-  }, [size, colorblind, guide, theme]);
+  }, [size, colorblind, guide, theme, art]);
 
   // Loesungs-Animation starten oder beenden.
   useEffect(() => {

@@ -118,6 +118,7 @@
   --skin-mark-to: #0ea5e9;
   --skin-mark-line: #94a3b8;
   --skin-mark-text: #06202f;
+  --skin-bg-image: none;
 }
 
 /*
@@ -206,6 +207,14 @@
   --skin-h2: 30;
 }
 
+/* Themen-Sets: dieselben drei Zahlen, dazu ein Bild als Grund. */
+[data-menu-skin='space'] {
+  --skin-h: 285;
+  --skin-c: 0.12;
+  --skin-h2: 220;
+  --skin-bg-image: url('../assets/skins/space/nebula.png');
+}
+
 html,
 body,
 #root {
@@ -220,8 +229,12 @@ body {
   background-color: var(--color-board-bg);
   background-image:
     radial-gradient(120% 55% at 50% -8%, var(--skin-glow-a), transparent 62%),
-    radial-gradient(90% 45% at 100% 105%, var(--skin-glow-b), transparent 60%);
+    radial-gradient(90% 45% at 100% 105%, var(--skin-glow-b), transparent 60%), var(--skin-bg-image);
+  background-size: cover;
+  background-position: center;
   background-attachment: fixed;
+  /* Pixel-Art eines Themen-Sets bleibt beim Vergroessern scharf. */
+  image-rendering: pixelated;
   color: var(--color-island);
   font-family:
     system-ui,

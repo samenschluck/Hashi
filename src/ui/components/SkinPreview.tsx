@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef } from 'react';
 import { parseBoard } from '../../core/parse.ts';
 import type { SkinSelection } from '../../core/skins.ts';
 import type { Board } from '../../core/types.ts';
+import type { BoardArt } from '../../render/art.ts';
 import { BoardRenderer } from '../../render/boardRenderer.ts';
 import { solveEffectForSet } from '../../render/effects/index.ts';
 import { composeBoardTheme, effectColors, type BoardTheme } from '../../render/theme.ts';
 import type { BoardView } from '../../render/view.ts';
+import { useBoardArt } from '../hooks/useBoardArt.ts';
 import { useElementSize, type ElementSize } from '../hooks/useElementSize.ts';
 
 /**
@@ -70,6 +72,7 @@ export function SkinPreview({ skins, colorblind, playToken }: SkinPreviewProps):
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useElementSize(containerRef);
   const theme = useMemo(() => composeBoardTheme(skins), [skins]);
+  const art = useBoardArt(skins);
 
   /** Renderer, Zeichenschleife und die jeweils neuesten Werte. */
   const stateRef = useRef<PreviewState | null>(null);
@@ -80,6 +83,7 @@ export function SkinPreview({ skins, colorblind, playToken }: SkinPreviewProps):
       renderer: canvas ? new BoardRenderer(canvas) : null,
       frame: null,
       theme,
+      art,
       size,
       colorblind,
     };
@@ -101,10 +105,11 @@ export function SkinPreview({ skins, colorblind, playToken }: SkinPreviewProps):
       return;
     }
     state.theme = theme;
+    state.art = art;
     state.size = size;
     state.colorblind = colorblind;
     requestFrame(state);
-  }, [theme, size, colorblind]);
+  }, [theme, art, size, colorblind]);
 
   // Loesungs-Animation abspielen.
   const effectSet = skins.effect;
@@ -137,6 +142,7 @@ interface PreviewState {
   renderer: BoardRenderer | null;
   frame: number | null;
   theme: BoardTheme;
+  art: BoardArt;
   size: ElementSize;
   colorblind: boolean;
 }
@@ -168,6 +174,7 @@ function drawPreview(state: PreviewState): void {
     panY: 0,
   };
   renderer.setTheme(state.theme);
+  renderer.setArt(state.art);
   renderer.resize(size.width, size.height, window.devicePixelRatio);
   renderer.setView(view);
   renderer.draw({

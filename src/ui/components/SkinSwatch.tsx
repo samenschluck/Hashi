@@ -1,4 +1,5 @@
 import type { SkinGroup } from '../../config/skins.ts';
+import { SKIN_ART } from '../../render/skinArt.ts';
 import { DARK_THEME, SKIN_PALETTES } from '../../render/theme.ts';
 
 /**
@@ -19,6 +20,26 @@ export function SkinSwatch({
     return <span />;
   }
   const frame = 'flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl';
+  const art = SKIN_ART[setId];
+  const pixel = { imageRendering: 'pixelated' } as const;
+
+  // Themen-Sets zeigen ihre Grafiken statt gezeichneter Formen.
+  if (group === 'islands' && art?.islands) {
+    return (
+      <span className={`${frame} gap-1`}>
+        {[art.islands[0], art.islands.at(-1)].map((url, index) => (
+          <img key={index} src={url} alt="" className="h-12 w-12" style={pixel} />
+        ))}
+      </span>
+    );
+  }
+  if (group === 'walls' && art?.walls?.[0] !== undefined) {
+    return (
+      <span className={frame}>
+        <img src={art.walls[0]} alt="" className="h-12 w-12" style={pixel} />
+      </span>
+    );
+  }
 
   switch (group) {
     case 'menu':
@@ -28,7 +49,9 @@ export function SkinSwatch({
           className={`${frame} flex-col gap-1.5 bg-(--color-board-bg) px-3`}
           style={{
             backgroundImage:
-              'radial-gradient(120% 90% at 50% -10%, var(--skin-glow-a), transparent 70%)',
+              'radial-gradient(120% 90% at 50% -10%, var(--skin-glow-a), transparent 70%), var(--skin-bg-image)',
+            backgroundSize: 'cover',
+            imageRendering: 'pixelated',
           }}
         >
           <span className="accent-fill block h-4 w-full rounded-md" />

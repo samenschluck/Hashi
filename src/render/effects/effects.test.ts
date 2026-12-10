@@ -72,11 +72,13 @@ describe('SOLVE_EFFECTS', () => {
   });
 
   it('zeichnet jede Animation von Anfang bis Ende ohne Fehler', () => {
-    // Ein Ersatz fuer den Canvas-Kontext, der jeden Aufruf annimmt.
+    // Ein Ersatz fuer den Canvas-Kontext, der jeden Aufruf annimmt. Verlaeufe
+    // (`createLinearGradient`) liefern ein Objekt, das ebenfalls alles annimmt.
+    const gradient = { addColorStop: () => undefined };
     const context = new Proxy(
       {},
       {
-        get: () => () => undefined,
+        get: () => () => gradient,
         set: () => true,
       },
     ) as unknown as CanvasRenderingContext2D;

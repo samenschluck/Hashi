@@ -3,6 +3,7 @@ import type { Board, Cell } from '../core/types.ts';
 import { cellToScreen, islandRadius, type BoardView } from './view.ts';
 import { DARK_THEME, type BoardTheme, type EffectColors } from './theme.ts';
 import { networkDelays, type SolveEffect } from './effects/index.ts';
+import { NO_ART, variantFor, type BoardArt } from './art.ts';
 import type { EffectBridge, EffectIsland } from './effects/types.ts';
 
 export interface RenderState {
@@ -50,6 +51,7 @@ export class BoardRenderer {
   private readonly backdropContext: CanvasRenderingContext2D;
 
   private theme: BoardTheme = DARK_THEME;
+  private art: BoardArt = NO_ART;
   private view: BoardView = { cell: 0, originX: 0, originY: 0, zoom: 1, panX: 0, panY: 0 };
   private cssWidth = 0;
   private cssHeight = 0;
@@ -91,6 +93,14 @@ export class BoardRenderer {
   setTheme(theme: BoardTheme): void {
     if (this.theme !== theme) {
       this.theme = theme;
+      this.backdropDirty = true;
+    }
+  }
+
+  /** Grafiken eines Themen-Sets; `NO_ART` fuer gezeichnete Formen. */
+  setArt(art: BoardArt): void {
+    if (this.art !== art) {
+      this.art = art;
       this.backdropDirty = true;
     }
   }
@@ -354,6 +364,9 @@ export class BoardRenderer {
       context.fillStyle = this.theme.background;
       context.fillRect(0, 0, this.cssWidth, this.cssHeight);
     }
+    if (this.theme.stars !== null) {
+      this.drawStars(this.theme.stars);
+    }
     if (this.theme.backgroundGlow !== null) {
       const radius = Math.max(this.cssWidth, this.cssHeight) * 0.6;
       const glow = context.createRadialGradient(
@@ -412,6 +425,22 @@ export class BoardRenderer {
           continue;
         }
         const point = cellToScreen(this.view, x, y);
+        const sprites = this.art.walls;
+        if (sprites !== null && sprites.length > 0) {
+          // Grafik-Mauer: etwas groesser als der Block, Pixel bleiben scharf.
+          const sprite = sprites[variantFor(x, y, sprites.length)]!;
+          const spriteSize = this.view.cell * 0.86;
+          context.imageSmoothingEnabled = false;
+          context.drawImage(
+            sprite,
+            point.x - spriteSize / 2,
+            point.y - spriteSize / 2,
+            spriteSize,
+            spriteSize,
+          );
+          context.imageSmoothingEnabled = true;
+          continue;
+        }
         const left = point.x - size / 2;
         const top = point.y - size / 2;
 
@@ -430,6 +459,32 @@ export class BoardRenderer {
         context.stroke();
       }
     }
+  }
+
+  /**
+   * Ruhiges Sternenfeld fuer den Grund eines Themen-Sets. Lage und Groesse
+   * folgen fest aus einem Zaehler, nicht aus dem Zufall: Das Feld sieht bei
+   * jedem Zeichnen gleich aus und liegt im zwischengespeicherten Untergrund.
+   */
+  private drawStars(color: string): void {
+    const context = this.backdropContext;
+    const count = Math.round((this.cssWidth * this.cssHeight) / 1400);
+    context.fillStyle = color;
+    for (let index = 0; index < count; index++) {
+      const x = fraction(index * 0.7548776662) * this.cssWidth;
+      const y = fraction(index * 0.569840291) * this.cssHeight;
+      const kind = fraction(index * 0.1234567);
+      context.globalAlpha = 0.25 + 0.5 * kind;
+      const size = kind > 0.93 ? 2 : 1;
+      context.fillRect(Math.round(x), Math.round(y), size, size);
+      if (kind > 0.985) {
+        // Ein paar groessere Funkelsterne als kleines Kreuz.
+        context.globalAlpha = 0.5;
+        context.fillRect(Math.round(x) - 2, Math.round(y), 6, 1);
+        context.fillRect(Math.round(x) + 0.5, Math.round(y) - 2.5, 1, 6);
+      }
+    }
+    context.globalAlpha = 1;
   }
 
   private drawBridges(state: RenderState, now: number): void {
@@ -561,38 +616,84 @@ export class BoardRenderer {
         context.globalAlpha = 1;
       }
 
-      // Koerper: Glanz oben links, zum Rand hin der Grundton.
-      const body = context.createRadialGradient(
-        center.x - radius * 0.35,
-        center.y - radius * 0.4,
-        radius * 0.1,
-        center.x,
-        center.y,
-        radius,
-      );
-      body.addColorStop(0, highlight);
-      body.addColorStop(1, fill);
-      context.beginPath();
-      context.arc(center.x, center.y, radius, 0, Math.PI * 2);
-      context.fillStyle = body;
-      context.fill();
-
-      context.lineWidth = selected ? Math.max(2, radius * 0.16) : Math.max(1.25, radius * 0.08);
-      context.strokeStyle = selected ? theme.selection : border;
-      // Rot und Gruen allein trennen die Zustaende nicht: Bei Rot-Gruen-Schwaeche
-      // sehen „fertig" und „zu viele Bruecken" gleich aus. Im Farbenblind-Modus
-      // traegt deshalb jeder Zustand zusaetzlich eine Form — ein gestrichelter,
-      // kraeftiger Rand fuer „zu viel", ein Haekchen fuer „fertig". Im normalen
-      // Modus bleibt das Spielfeld bewusst ohne diese Zeichen.
-      if (overfull && state.colorblind === true) {
-        context.lineWidth = Math.max(2, radius * 0.18);
-        if (!selected) {
-          context.strokeStyle = theme.islandErrorText;
+      const sprites = this.art.islands;
+      if (sprites !== null && sprites.length > 0) {
+        // Grafik-Insel. Der Zustand steht als kraeftiger Ring darum, denn das
+        // Bild selbst faerbt sich nicht: Gruen und Rot muessen trotzdem sofort
+        // auffallen.
+        const sprite = sprites[variantFor(island.x, island.y, sprites.length)]!;
+        const spriteSize = radius * 2.5;
+        context.imageSmoothingEnabled = false;
+        context.drawImage(
+          sprite,
+          center.x - spriteSize / 2,
+          center.y - spriteSize / 2,
+          spriteSize,
+          spriteSize,
+        );
+        context.imageSmoothingEnabled = true;
+        if (selected || satisfied || overfull) {
+          context.beginPath();
+          context.arc(center.x, center.y, radius * 1.12, 0, Math.PI * 2);
+          context.lineWidth = Math.max(2, radius * 0.16);
+          context.strokeStyle = selected ? theme.selection : border;
+          if (overfull && state.colorblind === true) {
+            context.setLineDash([radius * 0.35, radius * 0.25]);
+          }
+          context.stroke();
+          context.setLineDash([]);
         }
-        context.setLineDash([radius * 0.35, radius * 0.25]);
+        // Dunkle Scheibe und Kontur hinter der Ziffer: lesbar auf hellen
+        // Sonnen genauso wie auf dunklen Planeten.
+        context.globalAlpha = 0.55;
+        context.fillStyle = theme.badgeOutline;
+        context.beginPath();
+        context.arc(center.x, center.y, radius * 0.58, 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = 1;
+        context.lineWidth = Math.max(2, radius * 0.3);
+        context.lineJoin = 'round';
+        context.strokeStyle = theme.badgeOutline;
+        context.strokeText(
+          island.hidden ? '?' : String(island.required),
+          center.x,
+          center.y + radius * 0.04,
+        );
+        context.lineJoin = 'miter';
+      } else {
+        // Koerper: Glanz oben links, zum Rand hin der Grundton.
+        const body = context.createRadialGradient(
+          center.x - radius * 0.35,
+          center.y - radius * 0.4,
+          radius * 0.1,
+          center.x,
+          center.y,
+          radius,
+        );
+        body.addColorStop(0, highlight);
+        body.addColorStop(1, fill);
+        context.beginPath();
+        context.arc(center.x, center.y, radius, 0, Math.PI * 2);
+        context.fillStyle = body;
+        context.fill();
+
+        context.lineWidth = selected ? Math.max(2, radius * 0.16) : Math.max(1.25, radius * 0.08);
+        context.strokeStyle = selected ? theme.selection : border;
+        // Rot und Gruen allein trennen die Zustaende nicht: Bei Rot-Gruen-Schwaeche
+        // sehen „fertig" und „zu viele Bruecken" gleich aus. Im Farbenblind-Modus
+        // traegt deshalb jeder Zustand zusaetzlich eine Form — ein gestrichelter,
+        // kraeftiger Rand fuer „zu viel", ein Haekchen fuer „fertig". Im normalen
+        // Modus bleibt das Spielfeld bewusst ohne diese Zeichen.
+        if (overfull && state.colorblind === true) {
+          context.lineWidth = Math.max(2, radius * 0.18);
+          if (!selected) {
+            context.strokeStyle = theme.islandErrorText;
+          }
+          context.setLineDash([radius * 0.35, radius * 0.25]);
+        }
+        context.stroke();
+        context.setLineDash([]);
       }
-      context.stroke();
-      context.setLineDash([]);
 
       context.fillStyle = island.hidden ? theme.islandUnknownText : text;
       // Ein Hauch unter der Mitte wirkt optisch zentriert — Ziffern haben keine
@@ -649,4 +750,9 @@ function hasGuide(guide: BoardGuide | null | undefined): boolean {
     guide !== undefined &&
     (guide.islands.length > 0 || guide.walls.length > 0 || guide.edge !== null)
   );
+}
+
+/** Nachkommaanteil, fuer gleichmaessig gestreute feste Punkte. */
+function fraction(value: number): number {
+  return value - Math.floor(value);
 }

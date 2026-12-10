@@ -52,4 +52,5 @@ export const SKIN_SETS: readonly SkinSetDefinition[] = [
   { id: 'glacier', tier: 'color', starsRequired: 80 },
   { id: 'moonlight', tier: 'color', starsRequired: 110 },
   { id: 'sakura', tier: 'color', starsRequired: 150 },
+  { id: 'space', tier: 'theme', starsRequired: 250 },
 ];
