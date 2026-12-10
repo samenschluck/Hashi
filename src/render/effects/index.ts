@@ -1,6 +1,10 @@
+import { BUBBLES_EFFECT } from './bubbles.ts';
 import { LIGHT_WAVE } from './lightWave.ts';
+import { PETALS_EFFECT } from './petals.ts';
+import { PIXEL_BURST } from './pixelBurst.ts';
 import { RIPPLE } from './ripple.ts';
 import { SHOOTING_STARS } from './shootingStars.ts';
+import { SNOWFALL } from './snowfall.ts';
 import { SPARKLE_BURST } from './sparkleBurst.ts';
 import type { SolveEffect } from './types.ts';
 
@@ -19,6 +23,10 @@ export const SOLVE_EFFECTS: readonly SolveEffect[] = [
   SPARKLE_BURST,
   RIPPLE,
   SHOOTING_STARS,
+  SNOWFALL,
+  BUBBLES_EFFECT,
+  PETALS_EFFECT,
+  PIXEL_BURST,
 ];
 
 /**
@@ -35,6 +43,10 @@ export const EFFECT_FOR_SET: Readonly<Record<string, string>> = {
   moonlight: 'light-wave',
   sakura: 'sparkle-burst',
   space: 'shooting-stars',
+  winter: 'snowfall',
+  underwater: 'bubbles',
+  japan: 'petals',
+  retro: 'pixel-burst',
 };
 
 export function solveEffectForSet(setId: string): SolveEffect {

@@ -216,6 +216,89 @@ const SPACE: SkinPalette = {
   effect: { primary: oklch(0.88, 0.1, 220), secondary: '#fff1a8' },
 };
 
+/** Grundgeruest der Themen-Sets: Ziffern weiss, Rest aus wenigen Farben. */
+function themeSet(o: {
+  readonly hue: number;
+  readonly accent: string;
+  readonly bridge: string;
+  readonly glow: string;
+  readonly wallHue: number;
+  readonly boardGlow: string | null;
+  readonly grid: string;
+  readonly stars: string | null;
+  readonly spark: string;
+}): SkinPalette {
+  return {
+    islands: {
+      island: oklch(0.25, 0.05, o.hue),
+      islandHighlight: oklch(0.35, 0.07, o.hue),
+      islandBorder: oklch(0.7, 0.09, o.hue),
+      islandText: '#ffffff',
+      selection: o.accent,
+    },
+    bridges: { bridge: o.bridge, bridgeGlow: o.glow, bridgePreview: o.accent },
+    walls: {
+      wall: oklch(0.32, 0.04, o.wallHue),
+      wallHighlight: oklch(0.42, 0.05, o.wallHue),
+      wallBorder: oklch(0.66, 0.07, o.wallHue),
+    },
+    board: { background: null, backgroundGlow: o.boardGlow, grid: o.grid, stars: o.stars },
+    effect: { primary: o.accent, secondary: o.spark },
+  };
+}
+
+/** „Winter": Eis und Schnee, das Sternenfeld wird zu feinem Schneegestoeber. */
+const WINTER = themeSet({
+  hue: 235,
+  accent: oklch(0.86, 0.09, 225),
+  bridge: oklch(0.93, 0.035, 230),
+  glow: oklchAlpha(0.85, 0.1, 225, 0.3),
+  wallHue: 230,
+  boardGlow: oklchAlpha(0.7, 0.08, 230, 0.12),
+  grid: oklch(0.52, 0.05, 240),
+  stars: '#f2f8ff',
+  spark: '#ffffff',
+});
+
+/** „Unterwasser": tiefes Meeresblau, Bruecken wie Lichtstreifen im Wasser. */
+const UNDERWATER = themeSet({
+  hue: 225,
+  accent: oklch(0.83, 0.11, 205),
+  bridge: oklch(0.88, 0.08, 205),
+  glow: oklchAlpha(0.75, 0.12, 205, 0.28),
+  wallHue: 240,
+  boardGlow: oklchAlpha(0.6, 0.1, 210, 0.14),
+  grid: oklch(0.48, 0.06, 220),
+  stars: '#bfe3ff',
+  spark: '#e8fbff',
+});
+
+/** „Japan": Indigo-Nacht, Bruecken wie Reispapier, Akzent in Kirschbluete. */
+const JAPAN = themeSet({
+  hue: 275,
+  accent: oklch(0.83, 0.1, 345),
+  bridge: oklch(0.93, 0.03, 300),
+  glow: oklchAlpha(0.8, 0.09, 345, 0.25),
+  wallHue: 270,
+  boardGlow: oklchAlpha(0.6, 0.1, 280, 0.12),
+  grid: oklch(0.5, 0.06, 280),
+  stars: null,
+  spark: '#fff4d6',
+});
+
+/** „Retro": Neon-Magenta und Cyan wie an einem alten Spielautomaten. */
+const RETRO = themeSet({
+  hue: 310,
+  accent: oklch(0.84, 0.13, 200),
+  bridge: oklch(0.88, 0.11, 200),
+  glow: oklchAlpha(0.8, 0.14, 200, 0.32),
+  wallHue: 290,
+  boardGlow: oklchAlpha(0.6, 0.17, 330, 0.12),
+  grid: oklch(0.5, 0.12, 320),
+  stars: null,
+  spark: oklch(0.85, 0.15, 330),
+});
+
 /** Paletten aller Farb-Sets. Neues Set: Eintrag hier, in `SKIN_SETS` und in `index.css`. */
 export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = {
   'night-sea': NIGHT_SEA,
@@ -226,6 +309,10 @@ export const SKIN_PALETTES: Readonly<Record<string, SkinPalette>> = {
   moonlight: colorSet({ hue: 265, chroma: 0.03, islandChroma: 0.012, sparkHue: 90 }),
   sakura: colorSet({ hue: 350, chroma: 0.13, islandChroma: 0.04, sparkHue: 30 }),
   space: SPACE,
+  winter: WINTER,
+  underwater: UNDERWATER,
+  japan: JAPAN,
+  retro: RETRO,
 };
 
 function palette(id: string): SkinPalette {

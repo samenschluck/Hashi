@@ -51,14 +51,15 @@ Sterne sammeln schaltet Designs frei. Bisher haben Sterne keinen Zweck außer de
   1. **Farbwelten** — schnell frei, gleiche Formen, andere Farben (Rot, Grün, …).
      ✅ Gerüst und sechs Farbwelten umgesetzt, siehe `PROGRESS.md`.
   2. **Themen** — später frei, mit eigenen Grafiken (PixelLab, Pixel-Art).
-     ✅ **Weltall** umgesetzt (ab 250 Sternen), siehe `PROGRESS.md`.
+     ✅ **Weltall** (250 Sterne), **Winter** (400), **Unterwasser** (600), **Japan** (850)
+     und **Retro** (1.100) umgesetzt, siehe `PROGRESS.md`.
 - Muss auf allen Handy- und Tablet-Formaten funktionieren, hoch und quer.
 
 #### Noch offen für die Themen-Sets
 
-- Weltall vom Betreiber freigeben lassen; danach zwei weitere Themen (Ideen und
-  Schwellen offen)
-- Grafiken bleiben offline in der App; Größe im Blick behalten (Weltall: rund 130 KB)
+- Alle fünf Themen-Sets vom Betreiber freigeben lassen
+- Grafiken bleiben offline in der App; Größe im Blick behalten (fünf Themen zusammen
+  rund 0,9 MB)
 
 #### Feste Regel: Lesbarkeit geht vor
 

@@ -500,17 +500,18 @@ vor dem ersten Bild kurz das Nachtmeer-Blau (Startbildschirm des Systems).
 
 Noch **nicht** freigegeben und nicht gebaut. Frei ab **250 Kampagnen-Sternen**.
 
-- **Grafiken mit PixelLab** (Pixel-Art, 64×64): 6 Sterne, 10 Planeten, 4 Kometen und ein
+- **Grafiken mit PixelLab** (Pixel-Art, 64×64): 6 Sterne, 10 Planeten, 6 Asteroiden und ein
   Nebel-Hintergrund für die Oberfläche, zusammen rund 130 KB, fest in der App unter
   `src/assets/skins/space/`. Aus je 16 Vorschlägen ausgewählt; **rote und grüne Planeten
-  und Kometen bewusst weggelassen**, weil Rot und Grün auf dem Brett „zu viel" und
+  und Asteroiden bewusst weggelassen**, weil Rot und Grün auf dem Brett „zu viel" und
   „fertig" bedeuten.
 - **Inseln** sind Sterne und Planeten. Welche Insel welches Bild bekommt, folgt fest aus
   ihrer Lage (`variantFor`), sieht also bei jedem Start gleich aus. Die Ziffer steht auf
   einer dunklen Scheibe mit Kontur, damit sie auf hellen Sonnen genauso lesbar ist. Fertig
   und zu viel zeigt ein kräftiger grüner bzw. roter Ring; der Farbenblind-Modus
   (Strichelring, Häkchen) gilt auch hier.
-- **Mauern** sind Kometen, **Brücken** kühle Lichtstrahlen.
+- **Mauern** sind kantige, abgekühlte Asteroiden mit leicht runden Ecken (erst Kometen;
+  der Betreiber fand sie unpassend), **Brücken** kühle Lichtstrahlen.
 - **Spielfeld:** ein ruhiges, gezeichnetes Sternenfeld statt eines Bildes. Ein erster
   Versuch mit dem Nebelbild auch unter dem Brett lag doppelt und versetzt über dem Bild der
   Oberfläche und war zu unruhig.
@@ -522,6 +523,28 @@ Noch **nicht** freigegeben und nicht gebaut. Frei ab **250 Kampagnen-Sternen**.
   `src/render/skinArt.ts` ordnet die Dateien den Sets zu. Fehlt ein Bild, zeichnet der
   Renderer die normale Form — das Spiel läuft weiter. Ein Test prüft, dass jedes
   Themen-Set Grafiken für Inseln und Mauern hat.
+
+## Designs, Teil 3: vier weitere Themen-Sets (Dezember 2026)
+
+Noch **nicht** freigegeben und nicht gebaut. Gleiches Muster wie Weltall: Inseln und
+Mauern als Pixel-Art von PixelLab (je 16 Vorschläge, ausgewählt ohne Rot und Grün),
+Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
+
+| Set         | Sterne | Inseln                            | Mauern                   | Animation       |
+| ----------- | ------ | --------------------------------- | ------------------------ | --------------- |
+| Winter      | 400    | Schneekugeln, Schneeflocken       | Eisblöcke                | Schneefall      |
+| Unterwasser | 600    | Muscheln, Quallen                 | Felsblöcke mit Seepocken | Luftblasen      |
+| Japan       | 850    | Papierlaternen, Wappen und Fächer | Gartensteine             | Blütenblätter   |
+| Retro       | 1.100  | Münzen, Edelsteine                | Metallblöcke             | Pixel-Explosion |
+
+- Alle Grafiken zusammen (fünf Themen) rund 0,9 MB, fest in der App.
+- **Hintergrund im Spiel abgedunkelt:** Die Bilder (Synthwave-Gitter, Pagode, Baum) waren
+  hinter dem Brett zu unruhig. Während Spiel und Tutorial legt `index.css` über
+  `data-playing` einen dunklen Schleier darüber; im Menü bleibt das Bild voll sichtbar.
+- **Schriftzug „Bridgelet":** Das „g" wurde unten abgeschnitten (Verlaufsschrift endet
+  an der Zeilenbox). `.brand-text` hat jetzt Platz für Unterlängen.
+- Geprüft auf Handy hoch (390×844), Tablet (800×1280) und Handy quer (915×412), ohne
+  Konsolenfehler. Alle Prüfungen grün (237 Tests, 600 Rätsel eindeutig, 0 Verletzungen).
 
 ## Bekannte Probleme und Anmerkungen
 

@@ -214,6 +214,39 @@
   --skin-h2: 220;
   --skin-bg-image: url('../assets/skins/space/nebula.png');
 }
+[data-menu-skin='winter'] {
+  --skin-h: 230;
+  --skin-c: 0.08;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/winter/background.png');
+}
+[data-menu-skin='underwater'] {
+  --skin-h: 215;
+  --skin-c: 0.11;
+  --skin-h2: 190;
+  --skin-bg-image: url('../assets/skins/underwater/background.png');
+}
+[data-menu-skin='japan'] {
+  --skin-h: 275;
+  --skin-c: 0.1;
+  --skin-h2: 345;
+  --skin-bg-image: url('../assets/skins/japan/background.png');
+}
+[data-menu-skin='retro'] {
+  --skin-h: 320;
+  --skin-c: 0.16;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/retro/background.png');
+}
+
+/* Waehrend des Spiels dunkelt ein Schleier das Bild ab: Es bleibt als
+   Stimmung sichtbar, lenkt aber nicht von Inseln und Bruecken ab. */
+:root {
+  --skin-bg-dim: transparent;
+}
+[data-playing] {
+  --skin-bg-dim: rgb(2 6 23 / 0.72);
+}
 
 html,
 body,
@@ -229,7 +262,8 @@ body {
   background-color: var(--color-board-bg);
   background-image:
     radial-gradient(120% 55% at 50% -8%, var(--skin-glow-a), transparent 62%),
-    radial-gradient(90% 45% at 100% 105%, var(--skin-glow-b), transparent 60%), var(--skin-bg-image);
+    radial-gradient(90% 45% at 100% 105%, var(--skin-glow-b), transparent 60%),
+    linear-gradient(var(--skin-bg-dim), var(--skin-bg-dim)), var(--skin-bg-image);
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
@@ -312,6 +346,9 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* Platz fuer Unterlaengen (g, y): Ohne ihn schneidet der Verlauf sie ab. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 
 .app-banner-slot {

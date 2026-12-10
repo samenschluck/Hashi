@@ -4,18 +4,22 @@ import type { SkinArtSources } from './art.ts';
  * Grafiken der Themen-Sets. Vite bindet die Dateien beim Bauen ein und
  * liefert hier ihre Adressen — alles liegt in der App, nichts im Netz.
  *
- * Erstellt mit PixelLab (Pixel-Art). Bewusst ohne rote und gruene Planeten
- * und Kometen: Rot und Gruen bedeuten auf dem Brett „zu viel" und „fertig".
+ * Erstellt mit PixelLab (Pixel-Art). Bewusst ohne rote und gruene Inseln
+ * und Mauern: Rot und Gruen bedeuten auf dem Brett „zu viel" und „fertig".
  */
-const space = import.meta.glob<string>('../assets/skins/space/*.png', {
+const files = import.meta.glob<string>('../assets/skins/*/*.png', {
   eager: true,
   import: 'default',
   query: '?url',
 });
 
-function pick(files: Readonly<Record<string, string>>, prefix: string): string[] {
+/** Alle Bilder eines Sets, deren Dateiname mit `prefix` beginnt, sortiert. */
+function pick(set: string, prefix: string): string[] {
   return Object.keys(files)
-    .filter((path) => path.split('/').at(-1)?.startsWith(prefix) === true)
+    .filter((path) => {
+      const [folder, name] = path.split('/').slice(-2);
+      return folder === set && name?.startsWith(prefix) === true;
+    })
     .sort()
     .map((path) => files[path]!);
 }
@@ -23,7 +27,24 @@ function pick(files: Readonly<Record<string, string>>, prefix: string): string[]
 export const SKIN_ART: Readonly<Record<string, SkinArtSources>> = {
   space: {
     // Sterne und Planeten gemischt, Variante je Insel fest aus ihrer Lage.
-    islands: [...pick(space, 'star-'), ...pick(space, 'planet-')],
-    walls: pick(space, 'comet-'),
+    islands: [...pick('space', 'star-'), ...pick('space', 'planet-')],
+    // Abgekuehlte, kantige Asteroiden ohne Schweif.
+    walls: pick('space', 'asteroid-'),
+  },
+  winter: {
+    islands: [...pick('winter', 'orb-'), ...pick('winter', 'flake-')],
+    walls: pick('winter', 'ice-'),
+  },
+  underwater: {
+    islands: [...pick('underwater', 'shell-'), ...pick('underwater', 'jelly-')],
+    walls: pick('underwater', 'rock-'),
+  },
+  japan: {
+    islands: [...pick('japan', 'lantern-'), ...pick('japan', 'mon-')],
+    walls: pick('japan', 'stone-'),
+  },
+  retro: {
+    islands: [...pick('retro', 'coin-'), ...pick('retro', 'gem-')],
+    walls: pick('retro', 'block-'),
   },
 };

@@ -33,6 +33,13 @@ export function App(): React.JSX.Element {
     document.documentElement.dataset['menuSkin'] = menuSkin;
   }, [menuSkin]);
 
+  // Auf dem Spielbrett tritt das Bild eines Themen-Sets zurueck, damit Inseln
+  // und Bruecken klar davor stehen (`index.css`, `data-playing`).
+  const playing = screen === 'game' || screen === 'tutorial';
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-playing', playing);
+  }, [playing]);
+
   useEffect(() => {
     void useAppStore
       .getState()
