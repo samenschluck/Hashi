@@ -1,15 +1,25 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { SkinSelection } from '../../core/skins.ts';
 import { GestureRecognizer, type GestureEvent } from '../../input/gestures.ts';
-import { BoardRenderer } from '../../render/boardRenderer.ts';
-import { themeByName, type ThemeName } from '../../render/theme.ts';
+import { BoardRenderer, type BoardGuide } from '../../render/boardRenderer.ts';
+import { solveEffectForSet } from '../../render/effects/index.ts';
+import { composeBoardTheme, effectColors } from '../../render/theme.ts';
 import { computeView } from '../../render/view.ts';
 import { useGameStore } from '../../state/gameStore.ts';
+import { useBoardArt } from '../hooks/useBoardArt.ts';
 import { useElementSize } from '../hooks/useElementSize.ts';
 
 export interface BoardCanvasProps {
-  readonly theme?: ThemeName;
   /** Farbenblind-Modus aus den Einstellungen. */
   readonly colorblind?: boolean;
+  /** Gewaehltes Aussehen je Gruppe (bereits auf Freigeschaltetes beschraenkt). */
+  readonly skins: SkinSelection;
+  /** Laeuft jetzt die Loesungs-Animation? Welche, entscheidet `skins.effect`. */
+  readonly celebrate?: boolean;
+  /** Wird einmal gerufen, wenn die Loesungs-Animation zu Ende ist. */
+  readonly onCelebrationEnd?: () => void;
+  /** Fuehrung im Tutorial. */
+  readonly guide?: BoardGuide | null;
 }
 
 /**
@@ -20,16 +30,29 @@ export interface BoardCanvasProps {
  * Bild und keine dauerhaft laufende Animationsschleife.
  */
 export function BoardCanvas({
-  theme = 'dark',
   colorblind = false,
+  skins,
+  celebrate = false,
+  onCelebrationEnd,
+  guide = null,
 }: BoardCanvasProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<BoardRenderer | null>(null);
   const recognizerRef = useRef<GestureRecognizer | null>(null);
   const frameRef = useRef<number | null>(null);
+  const requestDrawRef = useRef<(() => void) | null>(null);
+  const celebrationEndRef = useRef(onCelebrationEnd);
+  const celebrationReportedRef = useRef(false);
+
+  useEffect(() => {
+    celebrationEndRef.current = onCelebrationEnd;
+  }, [onCelebrationEnd]);
 
   const size = useElementSize(containerRef);
+  const theme = useMemo(() => composeBoardTheme(skins), [skins]);
+  const effectSet = skins.effect;
+  const art = useBoardArt(skins);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -58,7 +81,8 @@ export function BoardCanvas({
         return;
       }
 
-      renderer.setTheme(themeByName(theme));
+      renderer.setTheme(theme);
+      renderer.setArt(art);
       renderer.resize(size.width, size.height, window.devicePixelRatio);
       renderer.setView(computeView(board, size, store.zoom, store.panX, store.panY));
       renderer.draw({
@@ -68,9 +92,17 @@ export function BoardCanvas({
         previewEdge: store.previewEdge,
         hintEdge: store.hintEdge,
         colorblind,
+        guide,
       });
 
-      // Die Schleife laeuft ausschliesslich, solange eine Bruecke einschnappt.
+      // Ende der Loesungs-Animation genau einmal melden.
+      if (renderer.effectProgress() === 1 && !celebrationReportedRef.current) {
+        celebrationReportedRef.current = true;
+        celebrationEndRef.current?.();
+      }
+
+      // Die Schleife laeuft ausschliesslich, solange eine Bruecke einschnappt
+      // oder die Loesungs-Animation spielt.
       if (renderer.hasActiveAnimations()) {
         frameRef.current = requestAnimationFrame(draw);
       } else {
@@ -93,16 +125,47 @@ export function BoardCanvas({
       requestDraw();
     });
 
+    requestDrawRef.current = requestDraw;
     requestDraw();
 
     return () => {
+      requestDrawRef.current = null;
       unsubscribe();
       if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current);
         frameRef.current = null;
       }
     };
-  }, [size, theme, colorblind]);
+  }, [size, colorblind, guide, theme, art]);
+
+  // Loesungs-Animation starten oder beenden.
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (!renderer) {
+      return;
+    }
+    if (!celebrate) {
+      renderer.stopEffect();
+      return;
+    }
+    const store = useGameStore.getState();
+    const board = store.board;
+    if (!board) {
+      return;
+    }
+    // Die Welle beginnt dort, wo der Spieler die letzte Bruecke gesetzt hat.
+    const lastEdge =
+      store.lastChangedEdge === null ? undefined : board.edges[store.lastChangedEdge];
+    celebrationReportedRef.current = false;
+    renderer.startEffect(
+      solveEffectForSet(effectSet),
+      effectColors(effectSet),
+      board,
+      store.counts,
+      lastEdge?.a ?? 0,
+    );
+    requestDrawRef.current?.();
+  }, [celebrate, effectSet]);
 
   // Gestenerkennung mit dem jeweils aktuellen Blickfeld versorgen.
   useEffect(() => {

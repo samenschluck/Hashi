@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { DAILY_DIFFICULTY, HINTS, type Difficulty } from '../config/game.ts';
+import { DAILY_DIFFICULTY, DIFFICULTIES, HINTS, type Difficulty } from '../config/game.ts';
 import { findHint, type Hint } from '../core/hint.ts';
 import { serializeCounts } from '../core/parse.ts';
 import {
@@ -15,11 +15,27 @@ import {
   spendHint,
   storeInProgress,
   touchClock,
+  recordProgress,
+  recordWorn,
+  type LevelProgress,
   type SaveData,
   type Settings,
 } from '../core/progression.ts';
 import { deserializeCounts } from '../core/parse.ts';
-import { loadLevel, loadPack } from '../data/puzzles.ts';
+import {
+  isSkinSetAvailable,
+  markSkinsSeen as markSeen,
+  newlyUnlockedSkinSets,
+  pickTrialSet,
+  selectionForSet,
+  startTrial,
+  unlockContext,
+  withSkinsSeenInitialized,
+} from '../core/skins.ts';
+import { newlyCompletedAchievements } from '../core/achievements.ts';
+import type { SkinGroup } from '../config/skins.ts';
+import { levelIds, loadLevel, loadPack } from '../data/puzzles.ts';
+import { TUTORIAL_PUZZLE } from '../data/tutorial.ts';
 import { detectLocale, translate, type TranslationKey } from '../i18n/index.ts';
 import { setSoundEnabled } from '../services/audio.ts';
 import { generatePuzzle } from '../services/puzzleFactory.ts';
@@ -29,7 +45,18 @@ import type { PuzzleDefinition } from '../core/types.ts';
 import { useGameStore } from './gameStore.ts';
 
 export type Screen =
-  'splash' | 'menu' | 'levels' | 'game' | 'result' | 'daily' | 'stats' | 'settings' | 'rules';
+  | 'splash'
+  | 'menu'
+  | 'levels'
+  | 'game'
+  | 'result'
+  | 'daily'
+  | 'stats'
+  | 'settings'
+  | 'rules'
+  | 'tutorial'
+  | 'skins'
+  | 'achievements';
 
 export type GameMode = 'campaign' | 'daily' | 'endless';
 
@@ -52,6 +79,10 @@ export interface LevelResult {
   readonly stars: number;
   /** War das die bisher beste Sternezahl fuer dieses Level? */
   readonly isNewBestStars: boolean;
+  /** Designs (Sets und Einzelteile), die mit diesem Durchgang frei geworden sind. */
+  readonly unlockedSets: readonly string[];
+  /** Erfolge, die mit diesem Durchgang erreicht wurden. */
+  readonly achievements: readonly string[];
 }
 
 export interface AppStore {
@@ -69,6 +100,11 @@ export interface AppStore {
   readonly notice: string | null;
   /** Laufende Spielzeit in Millisekunden. Sie laeuft nur hoch, nie ab. */
   readonly elapsedMs: number;
+  /**
+   * Das Raetsel ist geloest und gespeichert, die Loesungs-Animation laeuft noch.
+   * Der Ergebnisbildschirm kommt erst mit `finishCelebration`.
+   */
+  readonly celebrating: boolean;
 
   init: () => Promise<void>;
   t: (key: TranslationKey, params?: Readonly<Record<string, string | number>>) => string;
@@ -82,6 +118,8 @@ export interface AppStore {
   startEndless: (difficulty: Difficulty) => Promise<void>;
   startNextLevel: () => Promise<void>;
   replayLevel: () => void;
+  /** Laedt das Tutorial-Brett und oeffnet das gefuehrte Tutorial. */
+  startTutorial: () => void;
 
   requestHint: () => 'placed' | 'empty' | 'none';
   clearHint: () => void;
@@ -93,10 +131,32 @@ export interface AppStore {
 
   persistProgress: () => void;
   handleSolved: () => void;
+  /** Beendet die Loesungs-Animation und zeigt das Ergebnis. Mehrfacher Aufruf schadet nicht. */
+  finishCelebration: () => void;
 
   updateSettings: (partial: Partial<Settings>) => void;
+  /** Ein Set in einer Gruppe ausruesten. Gesperrtes wird ignoriert. */
+  equipSkin: (group: SkinGroup, setId: string) => void;
+  /** Ein Set in allen Gruppen auf einmal ausruesten. */
+  equipSkinSet: (setId: string) => void;
+  /**
+   * Nach einem angesehenen Werbevideo: ein zufaelliges gesperrtes Themen-Set
+   * fuer drei Stunden anziehen (`SKIN_TRIAL`). Liefert seine Kennung oder
+   * `null`, wenn es keins mehr zum Ausprobieren gibt.
+   */
+  startSkinTrial: (random?: number) => string | null;
+  /** Das gefuehrte Tutorial ist geschafft (Erfolg „Tutorial"). */
+  completeTutorial: () => void;
+  /** Designs als angesehen merken; ihre Markierung „Neu" verschwindet. */
+  markSkinsSeen: (ids: readonly string[]) => void;
   setConsentCompleted: (value: boolean) => void;
   clearProgress: () => Promise<void>;
+  /**
+   * Nur fuer das Test-Menue der Entwicklerversion: setzt jedes Kampagnen-Level
+   * auf `stars` Sterne (0 = alle Level wieder ungeloest). Endlos-Modus und
+   * Tagesraetsel bleiben unberuehrt.
+   */
+  devSetCampaignStars: (stars: number) => Promise<void>;
   setNotice: (message: string | null) => void;
 }
 
@@ -128,6 +188,17 @@ function currentElapsed(): number {
 
 export const useAppStore = create<AppStore>((set, get) => {
   /** Aendert den Spielstand und merkt ihn zum Speichern vor. */
+  /** Frei durch Sterne oder weil es gerade ausprobiert wird. */
+  const skinAvailable = (setId: string): boolean => {
+    const save = get().save;
+    return isSkinSetAvailable(
+      unlockContext(save),
+      setId,
+      save.skinTrial,
+      effectiveNow(save, Date.now()),
+    );
+  };
+
   const mutate = (change: (save: SaveData) => SaveData): SaveData => {
     const next = change(get().save);
     set({ save: next });
@@ -158,6 +229,7 @@ export const useAppStore = create<AppStore>((set, get) => {
       hint: null,
       hintsUsedInLevel: 0,
       result: null,
+      celebrating: false,
       busy: false,
       elapsedMs: accumulatedMs,
       screen: 'game',
@@ -179,11 +251,12 @@ export const useAppStore = create<AppStore>((set, get) => {
     result: null,
     notice: null,
     elapsedMs: 0,
+    celebrating: false,
 
     init: async () => {
       const loaded = await loadSave();
       const { save: withHints, granted } = grantDailyHints(loaded, Date.now());
-      const start = withDetectedLocale(withHints);
+      const start = withSkinsSeenInitialized(withDetectedLocale(withHints));
 
       applySettings(start.settings);
       set({
@@ -222,7 +295,9 @@ export const useAppStore = create<AppStore>((set, get) => {
       const previous = stack[stack.length - 1] ?? 'menu';
       // Der Ergebnisbildschirm fuehrt nicht zurueck ins laufende Spiel.
       const target = previous === 'game' || previous === 'result' ? 'levels' : previous;
-      set({ screen: target, stack: stack.slice(0, -1) });
+      // Zurueck waehrend der Loesungs-Animation: Das Ergebnis ist bereits
+      // gespeichert, die Animation wird einfach nicht zu Ende gezeigt.
+      set({ screen: target, stack: stack.slice(0, -1), celebrating: false });
       return true;
     },
 
@@ -299,6 +374,23 @@ export const useAppStore = create<AppStore>((set, get) => {
         return;
       }
       await get().startEndless(active.difficulty);
+    },
+
+    startTutorial: () => {
+      // Erst den Zwischenstand eines offenen Levels sichern, solange das
+      // Spielfeld noch dessen Bruecken enthaelt. Danach gibt es kein aktives
+      // Level mehr — sonst wuerde das Sichern beim Pausieren die Bruecken des
+      // Tutorials unter der Nummer des alten Levels ablegen.
+      get().pauseTimer();
+      useGameStore.getState().loadPuzzle(TUTORIAL_PUZZLE);
+      set({
+        active: null,
+        hint: null,
+        result: null,
+        celebrating: false,
+        screen: 'tutorial',
+        stack: [...get().stack, get().screen],
+      });
     },
 
     replayLevel: () => {
@@ -393,6 +485,7 @@ export const useAppStore = create<AppStore>((set, get) => {
 
       const previousBest = get().save.levels[active.levelId]?.bestTimeMs ?? null;
       const previousStars = get().save.levels[active.levelId]?.stars ?? 0;
+      const saveBefore = get().save;
       const hintsUsed = get().hintsUsedInLevel;
       const undosUsed = useGameStore.getState().undoCount;
       const stars = starsFor({ hintsUsed, undosUsed });
@@ -408,6 +501,13 @@ export const useAppStore = create<AppStore>((set, get) => {
         if (active.mode === 'daily' && active.day) {
           updated = recordDailySolved(updated, active.day);
         }
+        updated = recordProgress(updated, {
+          difficulty: active.difficulty,
+          bridges: active.puzzle.solution.reduce<number>((sum, count) => sum + count, 0),
+          hintsUsed,
+          undosUsed,
+          day: dayKey(effectiveNow(save, Date.now())),
+        });
         return touchClock(updated, Date.now());
       });
       void flushSave();
@@ -419,12 +519,22 @@ export const useAppStore = create<AppStore>((set, get) => {
           hintsUsed,
           stars,
           isNewBestStars: stars > previousStars,
+          unlockedSets: newlyUnlockedSkinSets(unlockContext(saveBefore), unlockContext(next)),
+          achievements: newlyCompletedAchievements(saveBefore, next),
         },
         elapsedMs: timeMs,
-        screen: 'result',
-        stack: [...get().stack, 'game'],
+        // Gespeichert ist alles sofort; der Bildschirmwechsel wartet auf die
+        // Loesungs-Animation (`finishCelebration`).
+        celebrating: true,
         save: next,
       });
+    },
+
+    finishCelebration: () => {
+      if (!get().celebrating) {
+        return;
+      }
+      set({ celebrating: false, screen: 'result', stack: [...get().stack, 'game'] });
     },
 
     updateSettings: (partial) => {
@@ -432,13 +542,67 @@ export const useAppStore = create<AppStore>((set, get) => {
       // die Systemsprache ueberschreibt sie beim naechsten Start nicht mehr.
       const changesLocale = 'locale' in partial;
       const change = changesLocale ? { ...partial, localeChosen: true } : partial;
-      const next = mutate((save) => ({ ...save, settings: { ...save.settings, ...change } }));
+      const next = mutate((save) => {
+        const updated = { ...save, settings: { ...save.settings, ...change } };
+        // Getragene Designs zaehlen fuer die Erfolge „Designs getragen".
+        return partial.skins ? recordWorn(updated, Object.values(partial.skins)) : updated;
+      });
       applySettings(next.settings);
       if (changesLocale) {
         // Sofort schreiben: Wer die Sprache umstellt, weil er die App nicht
         // lesen kann, schliesst sie danach womoeglich gleich wieder.
         void flushSave();
       }
+    },
+
+    equipSkin: (group, setId) => {
+      if (!skinAvailable(setId)) {
+        return;
+      }
+      get().updateSettings({ skins: { ...get().save.settings.skins, [group]: setId } });
+    },
+
+    equipSkinSet: (setId) => {
+      if (!skinAvailable(setId)) {
+        return;
+      }
+      get().updateSettings({ skins: selectionForSet(setId, get().save.settings.skins) });
+      get().markSkinsSeen([setId]);
+    },
+
+    markSkinsSeen: (ids) => {
+      const save = get().save;
+      const next = markSeen(save, ids);
+      if (next !== save) {
+        mutate(() => next);
+      }
+    },
+
+    completeTutorial: () => {
+      if (!get().save.progress.tutorialDone) {
+        mutate((save) => ({ ...save, progress: { ...save.progress, tutorialDone: true } }));
+      }
+    },
+
+    startSkinTrial: (random = Math.random()) => {
+      const save = get().save;
+      const setId = pickTrialSet(unlockContext(save), random, save.skinTrial?.setId ?? null);
+      if (setId === null) {
+        return null;
+      }
+      const now = effectiveNow(save, Date.now());
+      const next = startTrial(save.settings.skins, unlockContext(save), save.skinTrial, setId, now);
+      mutate((current) =>
+        touchClock(
+          {
+            ...current,
+            skinTrial: next.trial,
+            settings: { ...current.settings, skins: next.skins },
+          },
+          now,
+        ),
+      );
+      return setId;
     },
 
     setConsentCompleted: (value) => {
@@ -450,6 +614,22 @@ export const useAppStore = create<AppStore>((set, get) => {
       const fresh = withDetectedLocale(createDefaultSave());
       applySettings(fresh.settings);
       set({ save: fresh, screen: 'menu', stack: [], active: null, result: null });
+    },
+
+    devSetCampaignStars: async (stars) => {
+      const ids = (
+        await Promise.all(DIFFICULTIES.map((difficulty) => levelIds(difficulty)))
+      ).flat();
+      mutate((save) => {
+        const campaign = new Set(ids);
+        const others = Object.entries(save.levels).filter(([id]) => !campaign.has(id));
+        const solved: [string, LevelProgress][] =
+          stars <= 0
+            ? []
+            : ids.map((id) => [id, { solved: true, bestTimeMs: 60_000, hintsUsed: 0, stars }]);
+        const levels: Record<string, LevelProgress> = Object.fromEntries([...others, ...solved]);
+        return { ...save, levels };
+      });
     },
 
     setNotice: (message) => {

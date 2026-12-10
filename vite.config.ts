@@ -6,6 +6,11 @@ import tailwindcss from '@tailwindcss/vite';
 // Der Android-Build nimmt exakt dieses Ergebnis aus `dist/` (siehe capacitor.config.ts).
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // Das Testprogramm (tools/test-am-pc) legt sein Edge-Profil in den Projektordner.
+    // Edge schreibt dort laufend Dateien; beobachtet, laedt jede davon die Seite neu.
+    watch: { ignored: ['**/.browser-*/**'] },
+  },
   build: {
     // Capacitor laedt die App ueber file:// bzw. den lokalen Scheme -> relative Pfade.
     target: 'es2022',

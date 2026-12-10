@@ -3,7 +3,16 @@ import { LINKS } from '../../config/game.ts';
 import { useAdStore } from '../../state/adStore.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { LanguageSwitch } from '../components/LanguageSwitch.tsx';
-import { Button, Dialog, LinkButton, ScreenFrame, Toggle } from '../components/Ui.tsx';
+import { ShieldIcon, StarIcon } from '../components/Icons.tsx';
+import {
+  Button,
+  Card,
+  Dialog,
+  LinkButton,
+  ScreenFrame,
+  SectionLabel,
+  Toggle,
+} from '../components/Ui.tsx';
 
 export function SettingsScreen(): React.JSX.Element {
   const t = useAppStore((store) => store.t);
@@ -16,7 +25,8 @@ export function SettingsScreen(): React.JSX.Element {
 
   return (
     <ScreenFrame title={t('settings.title')} onBack={back} backLabel={t('common.back')}>
-      <div className="divide-y divide-slate-800">
+      <SectionLabel>{t('settings.section.game')}</SectionLabel>
+      <Card className="divide-y divide-white/[0.06]">
         <Toggle
           label={t('settings.sound')}
           checked={settings.sound}
@@ -46,40 +56,44 @@ export function SettingsScreen(): React.JSX.Element {
             update({ colorblind: value });
           }}
         />
-        {/* Die einzige Stelle, an der sich die Sprache aendern laesst. Den Weg
-            hierher zeigt im Hauptmenue die geteilte Flagge am Menuepunkt. */}
-        <div className="flex min-h-12 items-center justify-between gap-4 py-2">
-          <span className="text-sm text-slate-100">{t('settings.language')}</span>
-          <LanguageSwitch compact />
-        </div>
-      </div>
+      </Card>
 
-      {/* Der Punkt erscheint nur, wenn die UMP-SDK ihn verlangt — dort, wo er
-          rechtlich noetig ist, ist er Pflicht; anderswo waere er eine tote Option. */}
-      {privacyOptionsRequired ? (
-        <div className="mt-6">
-          <Button
-            full
+      {/* Die einzige Stelle, an der sich die Sprache aendern laesst. Den Weg
+          hierher zeigt im Hauptmenue die geteilte Flagge am Menuepunkt. */}
+      <SectionLabel>{t('settings.language')}</SectionLabel>
+      <Card className="flex min-h-14 items-center justify-center py-2">
+        <LanguageSwitch />
+      </Card>
+
+      <SectionLabel>{t('settings.section.about')}</SectionLabel>
+      <Card className="divide-y divide-white/[0.06] py-1">
+        <LinkButton href={LINKS.store} icon={<StarIcon className="h-5 w-5" />}>
+          {t('settings.rate')}
+        </LinkButton>
+        {/* Pflicht nach Googles Richtlinie zu Nutzerdaten: die Erklaerung muss
+            auch in der App erreichbar sein, nicht nur im Store-Eintrag. */}
+        <LinkButton href={LINKS.privacy[settings.locale]} icon={<ShieldIcon className="h-5 w-5" />}>
+          {t('settings.privacyPolicy')}
+        </LinkButton>
+        {/* Der Punkt erscheint nur, wenn die UMP-SDK ihn verlangt — dort, wo er
+            rechtlich noetig ist, ist er Pflicht; anderswo waere er eine tote Option. */}
+        {privacyOptionsRequired ? (
+          <button
+            type="button"
             onClick={() => {
               void useAdStore.getState().openPrivacySettings();
             }}
+            className="flex min-h-14 w-full flex-col items-start justify-center px-1 py-2 text-left active:bg-white/5"
           >
-            {t('settings.privacy')}
-          </Button>
-          <p className="mt-1 text-center text-xs text-slate-500">{t('settings.privacyHint')}</p>
-        </div>
-      ) : null}
+            <span className="text-sm text-slate-100">{t('settings.privacy')}</span>
+            <span className="text-xs text-slate-400">{t('settings.privacyHint')}</span>
+          </button>
+        ) : null}
+      </Card>
 
-      <div className="mt-6 flex flex-col gap-3">
-        <LinkButton href={LINKS.store}>{t('settings.rate')}</LinkButton>
-        {/* Pflicht nach Googles Richtlinie zu Nutzerdaten: die Erklaerung muss
-            auch in der App erreichbar sein, nicht nur im Store-Eintrag. */}
-        <LinkButton href={LINKS.privacy[settings.locale]}>{t('settings.privacyPolicy')}</LinkButton>
-      </div>
-
-      <div className="mt-8">
+      <div className="mt-6">
         <Button
-          variant="ghost"
+          variant="danger"
           full
           onClick={() => {
             setConfirmClear(true);

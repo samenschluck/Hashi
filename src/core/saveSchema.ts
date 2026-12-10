@@ -1,10 +1,20 @@
 import { DIFFICULTIES, STARS, STORAGE, type Difficulty } from '../config/game.ts';
+import { SKIN_GROUPS, SKIN_TRIAL, type SkinGroup } from '../config/skins.ts';
+import {
+  DEFAULT_SKINS,
+  isTrialSet,
+  skinSetById,
+  type SkinSelection,
+  type SkinTrial,
+} from './skins.ts';
 import {
   createDefaultSave,
   DEFAULT_SETTINGS,
   type InProgressEntry,
+  EMPTY_PROGRESS,
   type LevelProgress,
   type Locale,
+  type ProgressCounters,
   type SaveData,
   type Settings,
 } from './progression.ts';
@@ -66,7 +76,84 @@ export function migrateSave(raw: unknown, nowMs = Date.now()): SaveData {
       hintsSpent: Math.max(0, readNumber(stats['hintsSpent'], 0)),
       solvedByDifficulty: readSolvedByDifficulty(stats['solvedByDifficulty']),
     },
+    progress: readProgress(raw['progress'], readLevels(raw['levels']), settings),
+    skinTrial: readSkinTrial(raw['skinTrial'], clock),
+    skinsSeen: readSkinsSeen(raw['skinsSeen']),
     clock: { lastSeenEpochMs: clock },
+  };
+}
+
+/**
+ * Zaehler fuer Erfolge. Ein Stand von vor den Erfolgen hat sie noch nicht:
+ * Was sich aus den Level-Eintraegen ablesen laesst, wird dann einmalig
+ * nachgerechnet (geloest ohne Tipp, mit 3 Sternen), damit niemand bei null
+ * anfaengt. Gebaute Bruecken und gespielte Tage lassen sich nicht
+ * rekonstruieren und beginnen bei null.
+ */
+function readProgress(
+  value: unknown,
+  levels: Readonly<Record<string, LevelProgress>>,
+  settings: Settings,
+): ProgressCounters {
+  const solved = Object.entries(levels).filter(([, entry]) => entry.solved);
+  const backfill: ProgressCounters = {
+    ...EMPTY_PROGRESS,
+    cleanSolves: solved.filter(([, entry]) => entry.hintsUsed === 0).length,
+    cleanExpertSolves: solved.filter(
+      ([id, entry]) => id.startsWith('expert-') && entry.hintsUsed === 0,
+    ).length,
+    perfectSolves: solved.filter(([, entry]) => entry.stars >= STARS.max).length,
+    worn: [...new Set([...EMPTY_PROGRESS.worn, ...Object.values(settings.skins)])],
+  };
+  if (!isRecord(value)) {
+    return backfill;
+  }
+  const count = (key: keyof ProgressCounters): number =>
+    Math.max(0, Math.floor(readNumber(value[key], 0)));
+  const worn = readStringArray(value['worn']).filter((id) => skinSetById(id) !== undefined);
+  return {
+    bridgesBuilt: count('bridgesBuilt'),
+    cleanSolves: count('cleanSolves'),
+    cleanExpertSolves: count('cleanExpertSolves'),
+    perfectSolves: count('perfectSolves'),
+    playStreak: count('playStreak'),
+    longestPlayStreak: count('longestPlayStreak'),
+    lastPlayDay: readOptionalString(value['lastPlayDay']),
+    playDays: count('playDays'),
+    tutorialDone: readBoolean(value['tutorialDone'], false),
+    worn: worn.length > 0 ? [...new Set(worn)] : EMPTY_PROGRESS.worn,
+  };
+}
+
+/**
+ * Probe-Design. Ungueltiges faellt weg. Ein Ende, das weiter in der Zukunft
+ * liegt, als ein Video je geben kann, ist kaputt oder geschummelt und wird auf
+ * die laengste moegliche Dauer gekuerzt.
+ */
+/**
+ * Angesehene Designs: nur bekannte Kennungen, jede einmal. Fehlt das Feld,
+ * bleibt es `null` — der Start legt es dann fest (`withSkinsSeenInitialized`).
+ */
+function readSkinsSeen(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  return [...new Set(readStringArray(value).filter((id) => skinSetById(id) !== undefined))];
+}
+
+function readSkinTrial(value: unknown, clock: number): SkinTrial | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const setId = value['setId'];
+  const untilMs = readNumber(value['untilMs'], 0);
+  if (typeof setId !== 'string' || !isTrialSet(skinSetById(setId)) || untilMs <= 0) {
+    return null;
+  }
+  return {
+    setId,
+    untilMs: Math.min(untilMs, clock + SKIN_TRIAL.durationMs),
+    previous: readSkins(value['previous']),
   };
 }
 
@@ -139,11 +226,35 @@ function readSettings(value: unknown, fallback: Settings): Settings {
     vibration: readBoolean(value['vibration'], DEFAULT_SETTINGS.vibration),
     leftHanded: readBoolean(value['leftHanded'], DEFAULT_SETTINGS.leftHanded),
     colorblind: readBoolean(value['colorblind'], DEFAULT_SETTINGS.colorblind),
+    // Unbekannte Felder wie das fruehere `solveEffect` fallen hier still weg.
+    skins: readSkins(value['skins']),
     locale: isLocale(locale) ? locale : DEFAULT_SETTINGS.locale,
     // Fehlt das Feld, stammt der Spielstand aus einer Fassung ohne
     // Sprachwahl — dort war die Sprache nie eine Entscheidung des Spielers.
     localeChosen: readBoolean(value['localeChosen'], DEFAULT_SETTINGS.localeChosen),
+    skinsOwnedOnly: readBoolean(value['skinsOwnedOnly'], DEFAULT_SETTINGS.skinsOwnedOnly),
   };
+}
+
+/**
+ * Wahl je Gruppe einzeln lesen. Eine unbekannte Kennung — etwa aus einer
+ * neueren Version — faellt auf das Standard-Set zurueck. Ob ein Set frei ist,
+ * wird hier bewusst **nicht** geprueft: das haengt an den Sternen und wird
+ * beim Anzeigen entschieden (`effectiveSkins`).
+ */
+function readSkins(value: unknown): SkinSelection {
+  if (!isRecord(value)) {
+    return DEFAULT_SKINS;
+  }
+  const result: Record<SkinGroup, string> = { ...DEFAULT_SKINS };
+  for (const group of SKIN_GROUPS) {
+    const id = value[group];
+    const set = typeof id === 'string' ? skinSetById(id) : undefined;
+    if (set !== undefined && (set.groups ?? SKIN_GROUPS).includes(group)) {
+      result[group] = set.id;
+    }
+  }
+  return result;
 }
 
 function isLocale(value: unknown): value is Locale {

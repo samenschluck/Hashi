@@ -3,6 +3,7 @@ import { ADS, HINTS } from '../../config/game.ts';
 import { remainingRewardedToday } from '../../core/progression.ts';
 import { useAdStore } from '../../state/adStore.ts';
 import { useAppStore } from '../../state/appStore.ts';
+import { BulbIcon, PlayIcon } from './Icons.tsx';
 import { Button, Dialog } from './Ui.tsx';
 
 export interface RewardDialogProps {
@@ -12,8 +13,9 @@ export interface RewardDialogProps {
 /**
  * „Keine Tipps mehr — Video ansehen?"
  *
- * Die einzige Belohnung im Spiel sind Tipps, und sie gibt es erst nach einem
- * **vollstaendig** angesehenen Video. Ein Abbruch kostet nichts und bringt nichts.
+ * Belohnung sind hier Tipps (die zweite Belohnung, ein Probe-Design, steht in
+ * `SkinTrialCard`), und es gibt sie erst nach einem **vollstaendig** angesehenen
+ * Video. Ein Abbruch kostet nichts und bringt nichts.
  *
  * Drei Faelle fuehren dazu, dass der Knopf gesperrt ist — und in allen dreien
  * steht eine klare Meldung statt eines Endlos-Spinners:
@@ -54,9 +56,17 @@ export function RewardDialog({ onClose }: RewardDialogProps): React.JSX.Element 
     <Dialog
       title={t('hints.title')}
       onDismiss={onClose}
+      icon={<BulbIcon className="h-7 w-7" />}
       actions={
         <>
-          <Button variant="primary" full disabled={disabled} onClick={watch}>
+          <Button
+            variant="primary"
+            full
+            large
+            disabled={disabled}
+            icon={<PlayIcon className="h-4 w-4" />}
+            onClick={watch}
+          >
             {t('hints.watch')}
           </Button>
           <Button variant="ghost" full onClick={onClose}>
@@ -66,14 +76,23 @@ export function RewardDialog({ onClose }: RewardDialogProps): React.JSX.Element 
       }
     >
       <p>{t('hints.offer', { count: HINTS.rewardedGrant })}</p>
-      {limitReached ? <p className="mt-2 text-amber-300">{t('hints.dailyLimit')}</p> : null}
+      {limitReached ? <p className="mt-2 text-amber-200">{t('hints.dailyLimit')}</p> : null}
       {!limitReached && !rewardedReady ? (
-        <p className="mt-2 text-amber-300">{t('hints.unavailable')}</p>
+        <p className="mt-2 text-amber-200">{t('hints.unavailable')}</p>
       ) : null}
-      {message ? <p className="mt-2 text-amber-300">{message}</p> : null}
+      {message ? <p className="mt-2 text-amber-200">{message}</p> : null}
       {!limitReached ? (
-        <p className="mt-2 text-xs text-slate-500">
-          {String(remaining)} / {String(ADS.maxRewardedPerDay)}
+        // Die verbleibenden Videos des Tages als Punkte statt als „5 / 5".
+        <p
+          className="mt-4 flex justify-center gap-1.5"
+          aria-label={`${String(remaining)} / ${String(ADS.maxRewardedPerDay)}`}
+        >
+          {Array.from({ length: ADS.maxRewardedPerDay }, (_, index) => (
+            <span
+              key={index}
+              className={`h-1.5 w-5 rounded-full ${index < remaining ? 'bg-sky-400' : 'bg-white/12'}`}
+            />
+          ))}
         </p>
       ) : null}
     </Dialog>

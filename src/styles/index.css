@@ -3,6 +3,10 @@
 /* Farbwelt und Layout-Konstanten. Tailwind 4 wird ueber @theme konfiguriert,
    eine tailwind.config.js gibt es nicht mehr. */
 @theme {
+  /* „Nachtmeer": tiefes Blau als Grund, Inseln als dunkle Scheiben mit hellem
+     Rand, ein kuehles Himmelblau als einzige Akzentfarbe. Gruen, Rot und
+     Bernstein sind fuer Bedeutungen reserviert (fertig, zu viel, Tipp) und
+     tauchen sonst nirgends auf. */
   --color-board-bg: #0f172a;
   --color-board-surface: #1e293b;
   --color-board-line: #334155;
@@ -12,6 +16,52 @@
   --color-bridge: #94a3b8;
   --color-bridge-hint: #fbbf24;
   --color-accent: #38bdf8;
+
+  --animate-screen-in: screen-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop-in: pop-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1.35) both;
+  --animate-fade-in: fade-in 180ms ease-out both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Wer in Android „Animationen entfernen" eingeschaltet hat, bekommt keine. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 :root {
@@ -29,6 +79,317 @@
   color-scheme: dark;
 }
 
+/* Oberflaechen-Skin „Nachtmeer" (Gruppe „Oberflaeche"). Steht ausdruecklich
+   auch am Attribut: Eine Vorschaukarte fuer „Nachtmeer" in einer gerade rot
+   eingefaerbten App muss die Farben zuruecksetzen, statt sie zu erben. Die
+   Tailwind-Werte sind dieselben wie in `tailwindcss/theme.css`. */
+:root,
+[data-menu-skin='night-sea'] {
+  --color-sky-100: oklch(95.1% 0.026 236.824);
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+  --color-sky-300: oklch(82.8% 0.111 230.318);
+  --color-sky-400: oklch(74.6% 0.16 232.661);
+  --color-sky-500: oklch(68.5% 0.169 237.323);
+  --color-teal-300: oklch(85.5% 0.138 181.071);
+  --color-slate-50: oklch(98.4% 0.003 247.858);
+  --color-slate-100: oklch(96.8% 0.007 247.896);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-slate-950: oklch(12.9% 0.042 264.695);
+  --color-board-bg: #0f172a;
+  --color-board-surface: #1e293b;
+  --color-island: #e2e8f0;
+  --color-accent: #38bdf8;
+
+  --skin-accent-from: #4cc9fb;
+  --skin-accent-to: #0ea5e9;
+  --skin-on-accent: #04131f;
+  --skin-accent-shadow: rgb(14 165 233 / 0.75);
+  --skin-brand-from: #f8fbff;
+  --skin-brand-to: #a9dcf5;
+  --skin-glow-a: rgb(56 189 248 / 0.13);
+  --skin-glow-b: rgb(45 212 191 / 0.07);
+  --skin-dialog: #111c31;
+  --skin-notice: rgb(22 35 58 / 0.95);
+  --skin-mark-from: #7dd8fb;
+  --skin-mark-to: #0ea5e9;
+  --skin-mark-line: #94a3b8;
+  --skin-mark-text: #06202f;
+  --skin-bg-image: none;
+}
+
+/*
+ * Oberflaechen-Skins.
+ *
+ * Ein Farb-Set braucht nur drei Zahlen: Farbton (`--skin-h`), Buntheit
+ * (`--skin-c`) und einen zweiten Farbton fuer den Nebenschein (`--skin-h2`).
+ * Daraus entsteht unten die ganze Farbwelt — auch die Tailwind-Farben `sky`
+ * (Akzent) und `slate` (Grautoene) werden umgefaerbt, damit jeder Bildschirm
+ * mitzieht, ohne selbst etwas davon zu wissen.
+ *
+ * Gruen, Rot und Bernstein (`emerald`, `rose`, `amber`) bleiben unberuehrt:
+ * Sie tragen Bedeutungen (fertig, zu viel, Tipp) und sehen in jedem Set gleich
+ * aus.
+ *
+ * Das Attribut steht am `<html>`-Element; Vorschaukarten im Skin-Menue setzen
+ * es auf sich selbst und zeigen so ein anderes Set, ohne die App umzufaerben.
+ */
+[data-menu-skin]:not([data-menu-skin='night-sea']) {
+  --color-sky-100: oklch(0.95 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --color-sky-200: oklch(0.9 calc(var(--skin-c) * 0.55) var(--skin-h));
+  --color-sky-300: oklch(0.84 calc(var(--skin-c) * 0.8) var(--skin-h));
+  --color-sky-400: oklch(0.76 var(--skin-c) var(--skin-h));
+  --color-sky-500: oklch(0.68 var(--skin-c) var(--skin-h));
+  --color-teal-300: oklch(0.85 calc(var(--skin-c) * 0.8) var(--skin-h2));
+
+  --color-slate-50: oklch(0.98 0.005 var(--skin-h));
+  --color-slate-100: oklch(0.96 0.01 var(--skin-h));
+  --color-slate-200: oklch(0.92 0.015 var(--skin-h));
+  --color-slate-300: oklch(0.86 0.02 var(--skin-h));
+  --color-slate-400: oklch(0.71 0.025 var(--skin-h));
+  --color-slate-500: oklch(0.56 0.03 var(--skin-h));
+  --color-slate-600: oklch(0.45 0.03 var(--skin-h));
+  --color-slate-950: oklch(0.13 0.03 var(--skin-h));
+
+  --color-board-bg: oklch(0.2 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --color-board-surface: oklch(0.28 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --color-island: oklch(0.93 0.012 var(--skin-h));
+  --color-accent: oklch(0.76 var(--skin-c) var(--skin-h));
+
+  --skin-accent-from: oklch(0.8 var(--skin-c) var(--skin-h));
+  --skin-accent-to: oklch(0.67 var(--skin-c) var(--skin-h));
+  --skin-on-accent: oklch(0.2 calc(var(--skin-c) * 0.4) var(--skin-h));
+  --skin-accent-shadow: oklch(0.67 var(--skin-c) var(--skin-h) / 0.75);
+  --skin-brand-from: oklch(0.98 0.01 var(--skin-h));
+  --skin-brand-to: oklch(0.86 calc(var(--skin-c) * 0.6) var(--skin-h));
+  --skin-glow-a: oklch(0.75 var(--skin-c) var(--skin-h) / 0.13);
+  --skin-glow-b: oklch(0.8 var(--skin-c) var(--skin-h2) / 0.07);
+  --skin-dialog: oklch(0.23 calc(var(--skin-c) * 0.3) var(--skin-h));
+  --skin-notice: oklch(0.27 calc(var(--skin-c) * 0.3) var(--skin-h) / 0.95);
+  --skin-mark-from: oklch(0.86 calc(var(--skin-c) * 0.8) var(--skin-h));
+  --skin-mark-to: oklch(0.67 var(--skin-c) var(--skin-h));
+  --skin-mark-line: oklch(0.71 0.025 var(--skin-h));
+  --skin-mark-text: oklch(0.2 calc(var(--skin-c) * 0.4) var(--skin-h));
+}
+
+/* Ein Eintrag je Farb-Set. Neues Set: hier, in `SKIN_SETS` und in `theme.ts`. */
+[data-menu-skin='ember'] {
+  --skin-h: 32;
+  --skin-c: 0.16;
+  --skin-h2: 60;
+}
+[data-menu-skin='forest'] {
+  --skin-h: 145;
+  --skin-c: 0.14;
+  --skin-h2: 110;
+}
+[data-menu-skin='amethyst'] {
+  --skin-h: 300;
+  --skin-c: 0.15;
+  --skin-h2: 340;
+}
+[data-menu-skin='glacier'] {
+  --skin-h: 205;
+  --skin-c: 0.11;
+  --skin-h2: 250;
+}
+[data-menu-skin='moonlight'] {
+  --skin-h: 265;
+  --skin-c: 0.03;
+  --skin-h2: 265;
+}
+[data-menu-skin='sakura'] {
+  --skin-h: 350;
+  --skin-c: 0.13;
+  --skin-h2: 30;
+}
+
+/* Themen-Sets: dieselben drei Zahlen, dazu ein Bild als Grund. */
+[data-menu-skin='space'] {
+  --skin-h: 285;
+  --skin-c: 0.12;
+  --skin-h2: 220;
+  --skin-bg-image: url('../assets/skins/space/nebula.png');
+}
+[data-menu-skin='winter'] {
+  --skin-h: 230;
+  --skin-c: 0.08;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/winter/background.png');
+}
+[data-menu-skin='underwater'] {
+  --skin-h: 215;
+  --skin-c: 0.11;
+  --skin-h2: 190;
+  --skin-bg-image: url('../assets/skins/underwater/background.png');
+}
+[data-menu-skin='japan'] {
+  --skin-h: 275;
+  --skin-c: 0.1;
+  --skin-h2: 345;
+  --skin-bg-image: url('../assets/skins/japan/background.png');
+}
+[data-menu-skin='retro'] {
+  --skin-h: 320;
+  --skin-c: 0.16;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/retro/background.png');
+}
+
+/* Sets aus Tagesraetsel-Serien und Erfolgen (Bild als Grund, siehe unten). */
+[data-menu-skin='autumn'] {
+  --skin-h: 50;
+  --skin-c: 0.12;
+  --skin-h2: 70;
+  --skin-bg-image: url('../assets/skins/autumn/background.png');
+}
+[data-menu-skin='fairy-forest'] {
+  --skin-h: 295;
+  --skin-c: 0.12;
+  --skin-h2: 90;
+  --skin-bg-image: url('../assets/skins/fairy-forest/background.png');
+}
+[data-menu-skin='cyber-city'] {
+  --skin-h: 290;
+  --skin-c: 0.15;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/cyber-city/background.png');
+}
+[data-menu-skin='constellations'] {
+  --skin-h: 260;
+  --skin-c: 0.09;
+  --skin-h2: 230;
+  --skin-bg-image: url('../assets/skins/constellations/background.png');
+}
+[data-menu-skin='gold'] {
+  --skin-h: 85;
+  --skin-c: 0.11;
+  --skin-h2: 260;
+  --skin-bg-image: url('../assets/skins/gold/background.png');
+}
+[data-menu-skin='pirates'] {
+  --skin-h: 235;
+  --skin-c: 0.09;
+  --skin-h2: 75;
+  --skin-bg-image: url('../assets/skins/pirates/background.png');
+}
+[data-menu-skin='steampunk'] {
+  --skin-h: 60;
+  --skin-c: 0.08;
+  --skin-h2: 75;
+  --skin-bg-image: url('../assets/skins/steampunk/background.png');
+}
+[data-menu-skin='crystal-cave'] {
+  --skin-h: 290;
+  --skin-c: 0.13;
+  --skin-h2: 250;
+  --skin-bg-image: url('../assets/skins/crystal-cave/background.png');
+}
+[data-menu-skin='deep-glow'] {
+  --skin-h: 245;
+  --skin-c: 0.12;
+  --skin-h2: 300;
+  --skin-bg-image: url('../assets/skins/deep-glow/background.png');
+}
+[data-menu-skin='volcano'] {
+  --skin-h: 40;
+  --skin-c: 0.13;
+  --skin-h2: 60;
+  --skin-bg-image: url('../assets/skins/volcano/background.png');
+}
+[data-menu-skin='egypt'] {
+  --skin-h: 75;
+  --skin-c: 0.09;
+  --skin-h2: 240;
+  --skin-bg-image: url('../assets/skins/egypt/background.png');
+}
+[data-menu-skin='desert'] {
+  --skin-h: 300;
+  --skin-c: 0.09;
+  --skin-h2: 60;
+  --skin-bg-image: url('../assets/skins/desert/background.png');
+}
+[data-menu-skin='aurora'] {
+  --skin-h: 195;
+  --skin-c: 0.11;
+  --skin-h2: 300;
+  --skin-bg-image: url('../assets/skins/aurora/background.png');
+}
+[data-menu-skin='candy'] {
+  --skin-h: 335;
+  --skin-c: 0.12;
+  --skin-h2: 200;
+  --skin-bg-image: url('../assets/skins/candy/background.png');
+}
+
+/* Goldrahmen (Belohnung fuer alle Kapitel): Nachtblau mit goldenem Akzent und
+   einem feinen Goldrand an Karten und Knoepfen. Die doppelte Bedingung hebt
+   die Regel ueber die allgemeine Farbwelt-Regel oben. */
+[data-menu-skin='gold-frame']:not([data-menu-skin='night-sea']) {
+  --skin-h: 88;
+  --skin-c: 0.12;
+  --skin-h2: 60;
+  --color-board-bg: oklch(0.19 0.035 262);
+  --color-board-surface: oklch(0.27 0.035 262);
+  --skin-dialog: oklch(0.22 0.035 262);
+  --skin-notice: oklch(0.26 0.035 262 / 0.95);
+  --color-slate-950: oklch(0.13 0.03 262);
+  --skin-glow-a: oklch(0.82 0.1 88 / 0.07);
+  --skin-glow-b: oklch(0.7 0.08 262 / 0.1);
+}
+[data-menu-skin='gold-frame'] .surface,
+[data-menu-skin='gold-frame'] .surface-strong {
+  box-shadow: inset 0 0 0 1.5px oklch(0.82 0.12 88 / 0.55);
+}
+
+/* Lesbarkeit auf Bild-Hintergruenden (Themen-Sets).
+   1. Schleier: Ausser im Hauptmenue dunkelt ein Schleier das Bild ab. Es bleibt
+      als Stimmung sichtbar, lenkt aber nicht von Text, Inseln und Bruecken ab.
+   2. Feste Flaechen: Karten und Knoepfe sind fast blickdicht statt Milchglas.
+   3. Schriftschatten: Text, der direkt auf dem Bild steht, hebt sich ab.
+   Farb-Sets ohne Bild behalten das leichte Milchglas. */
+:root {
+  --skin-bg-dim: transparent;
+  --surface-bg: rgb(255 255 255 / 0.045);
+  --surface-strong-bg: rgb(255 255 255 / 0.07);
+  --skin-text-shadow: none;
+  --skin-brand-shadow: none;
+  --skin-veil: transparent;
+}
+[data-veil] {
+  --skin-bg-dim: var(--skin-veil);
+}
+:is(
+  [data-menu-skin='space'],
+  [data-menu-skin='winter'],
+  [data-menu-skin='underwater'],
+  [data-menu-skin='japan'],
+  [data-menu-skin='retro'],
+  [data-menu-skin='autumn'],
+  [data-menu-skin='fairy-forest'],
+  [data-menu-skin='cyber-city'],
+  [data-menu-skin='constellations'],
+  [data-menu-skin='gold'],
+  [data-menu-skin='pirates'],
+  [data-menu-skin='steampunk'],
+  [data-menu-skin='crystal-cave'],
+  [data-menu-skin='deep-glow'],
+  [data-menu-skin='volcano'],
+  [data-menu-skin='egypt'],
+  [data-menu-skin='desert'],
+  [data-menu-skin='aurora'],
+  [data-menu-skin='candy']
+) {
+  --surface-bg: color-mix(in oklab, var(--skin-dialog) 88%, transparent);
+  --surface-strong-bg: color-mix(in oklab, var(--skin-dialog) 94%, white 6%);
+  --skin-text-shadow: 0 1px 2px rgb(0 0 0 / 0.85), 0 0 8px rgb(0 0 0 / 0.6);
+  --skin-brand-shadow: drop-shadow(0 2px 3px rgb(0 0 0 / 0.8));
+  --skin-veil: rgb(2 6 23 / 0.72);
+}
+
 html,
 body,
 #root {
@@ -37,14 +398,29 @@ body,
 
 body {
   margin: 0;
+  /* Grund bleibt dasselbe Dunkelblau wie bisher — Android zeigt es schon vor
+     dem ersten Bild der App, ein anderer Ton wuerde beim Start aufblitzen.
+     Darueber ein schwacher Lichtschein von oben, der dem Bildschirm Tiefe gibt. */
   background-color: var(--color-board-bg);
+  background-image:
+    radial-gradient(120% 55% at 50% -8%, var(--skin-glow-a), transparent 62%),
+    radial-gradient(90% 45% at 100% 105%, var(--skin-glow-b), transparent 60%),
+    linear-gradient(var(--skin-bg-dim), var(--skin-bg-dim)), var(--skin-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  /* Pixel-Art eines Themen-Sets bleibt beim Vergroessern scharf. */
+  image-rendering: pixelated;
   color: var(--color-island);
+  text-shadow: var(--skin-text-shadow);
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
     sans-serif;
+  /* Ziffern gleich breit: Uhr und Zaehler springen sonst beim Hochzaehlen. */
+  font-variant-numeric: tabular-nums;
 
   /* Auf Android soll nichts gummibandartig scrollen oder Text selektieren. */
   overscroll-behavior: none;
@@ -85,6 +461,43 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
+}
+
+/* Glasflaeche fuer Karten und Knoepfe: leicht aufgehellt, mit feiner Kante.
+   Bewusst ohne backdrop-filter — der kostet auf schwaecheren Telefonen Bildrate. */
+.surface {
+  background-color: var(--surface-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.surface-strong {
+  background-color: var(--surface-strong-bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+
+/* Hauptaktion: Himmelblau mit leichtem Verlauf und Leuchten. */
+.accent-fill {
+  background-image: linear-gradient(180deg, var(--skin-accent-from) 0%, var(--skin-accent-to) 100%);
+  color: var(--skin-on-accent);
+  /* Dunkle Schrift auf hellem Knopf braucht keinen Schatten. */
+  text-shadow: none;
+  box-shadow:
+    0 8px 24px -10px var(--skin-accent-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.brand-text {
+  background-image: linear-gradient(180deg, var(--skin-brand-from) 0%, var(--skin-brand-to) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Ein Textschatten scheint durch die durchsichtige Schrift; deshalb ein
+     Schatten um die Form herum. */
+  text-shadow: none;
+  filter: var(--skin-brand-shadow);
+  /* Platz fuer Unterlaengen (g, y): Ohne ihn schneidet der Verlauf sie ab. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 
 .app-banner-slot {

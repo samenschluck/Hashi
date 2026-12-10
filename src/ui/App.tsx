@@ -3,6 +3,7 @@ import { onBackButton, onPause, onResume } from '../services/appLifecycle.ts';
 import { isNativePlatform } from '../services/platform.ts';
 import { useAdStore } from '../state/adStore.ts';
 import { useAppStore, type Screen } from '../state/appStore.ts';
+import { BrandMark } from './components/Icons.tsx';
 import { Notice } from './components/Ui.tsx';
 import { DailyScreen } from './screens/DailyScreen.tsx';
 import { GameScreen } from './screens/GameScreen.tsx';
@@ -12,6 +13,10 @@ import { ResultScreen } from './screens/ResultScreen.tsx';
 import { RulesScreen } from './screens/RulesScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StatsScreen } from './screens/StatsScreen.tsx';
+import { TutorialScreen } from './screens/TutorialScreen.tsx';
+import { SkinsScreen } from './screens/SkinsScreen.tsx';
+import { AchievementsScreen } from './screens/AchievementsScreen.tsx';
+import { useSkins } from './hooks/useSkins.ts';
 
 /** Wie lange eine kurze Rueckmeldung stehen bleibt. */
 const NOTICE_DURATION_MS = 2600;
@@ -21,6 +26,21 @@ export function App(): React.JSX.Element {
   const screen = useAppStore((store) => store.screen);
   const notice = useAppStore((store) => store.notice);
   const bannerHeightDp = useAdStore((store) => store.bannerHeightDp);
+  const menuSkin = useSkins().menu;
+
+  // Oberflaechen-Skin: Die Farben haengen in `index.css` am Attribut des
+  // Wurzelelements, jeder Bildschirm zieht damit von selbst mit.
+  useEffect(() => {
+    document.documentElement.dataset['menuSkin'] = menuSkin;
+  }, [menuSkin]);
+
+  // Ausser im Hauptmenue tritt das Bild eines Themen-Sets hinter einen
+  // Schleier zurueck, damit Text, Inseln und Bruecken klar davor stehen
+  // (`index.css`, `data-veil`).
+  const veiled = screen !== 'menu' && screen !== 'splash';
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-veil', veiled);
+  }, [veiled]);
 
   useEffect(() => {
     void useAppStore
@@ -101,6 +121,12 @@ function renderScreen(screen: Screen): React.JSX.Element {
       return <StatsScreen />;
     case 'settings':
       return <SettingsScreen />;
+    case 'tutorial':
+      return <TutorialScreen />;
+    case 'skins':
+      return <SkinsScreen />;
+    case 'achievements':
+      return <AchievementsScreen />;
     case 'rules':
       return <RulesScreen />;
     case 'splash':
@@ -111,9 +137,9 @@ function renderScreen(screen: Screen): React.JSX.Element {
 
 function SplashScreen(): React.JSX.Element {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2">
-      <h1 className="text-3xl font-semibold tracking-tight">Bridgelet</h1>
-      <p className="text-sm text-slate-400">Brücken-Logikrätsel</p>
+    <div className="animate-fade-in flex h-full flex-col items-center justify-center gap-3">
+      <BrandMark className="h-14 w-28" />
+      <h1 className="brand-text text-4xl font-extrabold tracking-tight">Bridgelet</h1>
     </div>
   );
 }

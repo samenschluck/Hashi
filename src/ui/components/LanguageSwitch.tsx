@@ -48,10 +48,10 @@ export function LanguageSwitch({ compact = false }: LanguageSwitchProps): React.
             onClick={() => {
               update({ locale });
             }}
-            className={`flex min-h-12 items-center gap-2 rounded-xl px-3 transition-colors ${
+            className={`flex min-h-12 items-center gap-2.5 rounded-2xl px-4 transition-colors ${
               active
-                ? 'bg-slate-800 text-slate-100 ring-2 ring-sky-500'
-                : 'bg-transparent text-slate-400 hover:bg-slate-800/60'
+                ? 'bg-sky-400/15 text-white ring-2 ring-sky-400'
+                : 'bg-transparent text-slate-400 active:bg-white/5'
             }`}
           >
             <Flag locale={locale} dimmed={!active} />

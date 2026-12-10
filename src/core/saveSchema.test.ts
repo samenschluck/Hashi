@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STORAGE } from '../config/game.ts';
 import { createDefaultSave, recordSolved, type SaveData } from './progression.ts';
+import { DEFAULT_SKINS } from './skins.ts';
 import { deserializeSave, migrateSave, serializeSave } from './saveSchema.ts';
 
 const NOON = new Date(2026, 7, 19, 12, 0, 0).getTime();
@@ -45,6 +46,37 @@ describe('migrateSave', () => {
       expect(save.schemaVersion).toBe(STORAGE.schemaVersion);
       expect(save.levels).toEqual({});
     }
+  });
+
+  it('liest die Skin-Wahl Feld fuer Feld', () => {
+    // Ein Stand von vor den Skins hat noch `solveEffect` und keine `skins`:
+    // alles faellt auf „Nachtmeer", das alte Feld verschwindet.
+    const old = migrateSave(
+      { schemaVersion: 1, settings: { solveEffect: 'light-wave', sound: false } },
+      NOON,
+    );
+    expect(old.settings.skins).toEqual(DEFAULT_SKINS);
+    expect('solveEffect' in old.settings).toBe(false);
+    expect(old.settings.sound).toBe(false);
+
+    // Teilweise gefuellt, mit einer unbekannten Kennung und einer fremden Gruppe.
+    const partial = migrateSave(
+      {
+        schemaVersion: 1,
+        settings: { skins: { islands: 'forest', bridges: 'gibt-es-nicht', hats: 'ember' } },
+      },
+      NOON,
+    );
+    expect(partial.settings.skins).toEqual({ ...DEFAULT_SKINS, islands: 'forest' });
+    expect('hats' in partial.settings.skins).toBe(false);
+
+    // Und ein vollstaendiger Umlauf.
+    const save = createDefaultSave(NOON);
+    const chosen = {
+      ...save,
+      settings: { ...save.settings, skins: { ...DEFAULT_SKINS, menu: 'sakura', effect: 'ember' } },
+    };
+    expect(deserializeSave(serializeSave(chosen), NOON)).toEqual(chosen);
   });
 
   it('rettet, was lesbar ist, und ergaenzt den Rest', () => {
@@ -122,5 +154,118 @@ describe('migrateSave', () => {
     );
     expect(save.hints.balance).toBe(0);
     expect(save.stats.hintsSpent).toBe(0);
+  });
+
+  it('liest das Probe-Design und kuerzt ein zu langes Ende', () => {
+    const three = 3 * 60 * 60 * 1000;
+    expect(createDefaultSave(NOON).skinTrial).toBeNull();
+    expect(migrateSave({ schemaVersion: 1 }, NOON).skinTrial).toBeNull();
+
+    const ok = migrateSave(
+      {
+        schemaVersion: 1,
+        clock: { lastSeenEpochMs: NOON },
+        skinTrial: { setId: 'winter', untilMs: NOON + 1000, previous: { islands: 'forest' } },
+      },
+      NOON,
+    );
+    expect(ok.skinTrial).toEqual({
+      setId: 'winter',
+      untilMs: NOON + 1000,
+      previous: { ...DEFAULT_SKINS, islands: 'forest' },
+    });
+
+    // Auch Serien- und Erfolgs-Sets lassen sich ausprobieren.
+    expect(
+      migrateSave({ schemaVersion: 1, skinTrial: { setId: 'gold', untilMs: NOON + 1 } }, NOON)
+        .skinTrial?.setId,
+    ).toBe('gold');
+
+    // Farb-Sets, Einzelteile und Unbekanntes gibt es nicht zum Ausprobieren.
+    for (const setId of ['ember', 'rope', 'gibt-es-nicht', 42]) {
+      expect(
+        migrateSave({ schemaVersion: 1, skinTrial: { setId, untilMs: NOON + 1 } }, NOON).skinTrial,
+      ).toBeNull();
+    }
+
+    const tooLong = migrateSave(
+      {
+        schemaVersion: 1,
+        clock: { lastSeenEpochMs: NOON },
+        skinTrial: { setId: 'retro', untilMs: NOON + 100 * three },
+      },
+      NOON,
+    );
+    expect(tooLong.skinTrial?.untilMs).toBe(NOON + three);
+  });
+
+  it('rechnet Erfolgs-Zaehler fuer alte Staende nach und liest neue Feld fuer Feld', () => {
+    const old = migrateSave(
+      {
+        schemaVersion: 1,
+        settings: { skins: { islands: 'forest' } },
+        levels: {
+          'easy-0001': { solved: true, bestTimeMs: 1, hintsUsed: 0, stars: 3 },
+          'expert-0001': { solved: true, bestTimeMs: 1, hintsUsed: 0, stars: 2 },
+          'hard-0001': { solved: true, bestTimeMs: 1, hintsUsed: 2, stars: 1 },
+        },
+      },
+      NOON,
+    );
+    expect(old.progress.cleanSolves).toBe(2);
+    expect(old.progress.cleanExpertSolves).toBe(1);
+    expect(old.progress.perfectSolves).toBe(1);
+    expect(old.progress.bridgesBuilt).toBe(0);
+    expect(old.progress.worn).toEqual(['night-sea', 'forest']);
+
+    const fresh = migrateSave(
+      {
+        schemaVersion: 1,
+        progress: {
+          bridgesBuilt: 120.7,
+          cleanSolves: -4,
+          tutorialDone: true,
+          lastPlayDay: '2026-12-09',
+          worn: ['ember', 'gibt-es-nicht', 'ember'],
+          fremd: 1,
+        },
+      },
+      NOON,
+    );
+    expect(fresh.progress).toMatchObject({
+      bridgesBuilt: 120,
+      cleanSolves: 0,
+      tutorialDone: true,
+      lastPlayDay: '2026-12-09',
+      worn: ['ember'],
+    });
+    expect('fremd' in fresh.progress).toBe(false);
+  });
+
+  it('verwirft ein Einzelteil in der falschen Gruppe', () => {
+    const save = migrateSave(
+      { schemaVersion: 1, settings: { skins: { bridges: 'rope', islands: 'rope' } } },
+      NOON,
+    );
+    expect(save.settings.skins.bridges).toBe('rope');
+    expect(save.settings.skins.islands).toBe(DEFAULT_SKINS.islands);
+  });
+
+  it('liest angesehene Designs und die Filter-Einstellung Feld fuer Feld', () => {
+    const old = migrateSave({ schemaVersion: 1, settings: {} }, NOON);
+    // Alter Stand: noch nie festgelegt, der Start entscheidet.
+    expect(old.skinsSeen).toBeNull();
+    expect(old.settings.skinsOwnedOnly).toBe(false);
+
+    const save = migrateSave(
+      {
+        schemaVersion: 1,
+        settings: { skinsOwnedOnly: true },
+        skinsSeen: ['ember', 'gibt-es-nicht', 'ember', 42, 'rope'],
+      },
+      NOON,
+    );
+    expect(save.skinsSeen).toEqual(['ember', 'rope']);
+    expect(save.settings.skinsOwnedOnly).toBe(true);
   });
 });

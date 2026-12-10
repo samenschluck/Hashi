@@ -1,9 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAdStore } from '../../state/adStore.ts';
 import { useAppStore } from '../../state/appStore.ts';
 import { useGameStore } from '../../state/gameStore.ts';
 import { BoardCanvas } from '../components/BoardCanvas.tsx';
+import { useSkins } from '../hooks/useSkins.ts';
+import {
+  BulbIcon,
+  ChevronLeftIcon,
+  ClearIcon,
+  ClockIcon,
+  RedoIcon,
+  UndoIcon,
+} from '../components/Icons.tsx';
 import { RewardDialog } from '../components/RewardDialog.tsx';
+import { IconButton, ToolButton } from '../components/Ui.tsx';
+import { prefersReducedMotion } from '../motion.ts';
 import { formatDuration } from '../format.ts';
 
 /**
@@ -21,6 +32,8 @@ export function GameScreen(): React.JSX.Element {
   const hint = useAppStore((store) => store.hint);
   const leftHanded = useAppStore((store) => store.save.settings.leftHanded);
   const colorblind = useAppStore((store) => store.save.settings.colorblind);
+  const skins = useSkins();
+  const celebrating = useAppStore((store) => store.celebrating);
 
   const counts = useGameStore((store) => store.counts);
   const solved = useGameStore((store) => store.solved);
@@ -54,8 +67,19 @@ export function GameScreen(): React.JSX.Element {
   useEffect(() => {
     if (solved) {
       useAppStore.getState().handleSolved();
+      // Wer in Android „Animationen entfernen" gewaehlt hat, sieht das Ergebnis sofort.
+      if (prefersReducedMotion()) {
+        useAppStore.getState().finishCelebration();
+      }
     }
   }, [solved]);
+
+  // Nach der Animation einen Augenblick stehen lassen, dann zum Ergebnis.
+  const onCelebrationEnd = useCallback(() => {
+    setTimeout(() => {
+      useAppStore.getState().finishCelebration();
+    }, CELEBRATION_HOLD_MS);
+  }, []);
 
   const requestHint = (): void => {
     const outcome = useAppStore.getState().requestHint();
@@ -67,6 +91,7 @@ export function GameScreen(): React.JSX.Element {
   const toolbar = (
     <>
       <ToolButton
+        icon={<UndoIcon />}
         label={t('game.undo')}
         disabled={!canUndo}
         onClick={() => {
@@ -74,6 +99,7 @@ export function GameScreen(): React.JSX.Element {
         }}
       />
       <ToolButton
+        icon={<RedoIcon />}
         label={t('game.redo')}
         disabled={!canRedo}
         onClick={() => {
@@ -81,55 +107,83 @@ export function GameScreen(): React.JSX.Element {
         }}
       />
       <ToolButton
+        icon={<ClearIcon />}
         label={t('game.reset')}
         disabled={counts.every((value) => value === 0)}
         onClick={() => {
           useGameStore.getState().reset();
         }}
       />
-      <ToolButton label={`${t('game.hint')} (${String(hintsLeft)})`} onClick={requestHint} />
+      <ToolButton
+        icon={<BulbIcon />}
+        label={t('game.hint')}
+        badge={hintsLeft}
+        accent
+        onClick={requestHint}
+      />
     </>
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <header className="screen-column flex items-center justify-between gap-3 px-4 py-3">
-        <button
-          type="button"
+    <div className="animate-screen-in flex h-full flex-col">
+      <header className="screen-column flex items-center justify-between gap-3 px-4 pt-3 pb-1">
+        <IconButton
+          label={t('game.back')}
           onClick={() => {
             useAppStore.getState().pauseTimer();
             useAppStore.getState().back();
           }}
-          aria-label={t('game.back')}
-          className="-ml-2 flex min-h-12 min-w-12 items-center justify-center rounded-xl text-2xl text-slate-300"
         >
-          ‹
-        </button>
+          <ChevronLeftIcon className="h-6 w-6" />
+        </IconButton>
         <div className="min-w-0 flex-1 text-center">
-          <p className="truncate text-sm font-medium">
+          <p className="truncate text-[0.7rem] font-semibold tracking-[0.16em] text-sky-300/90 uppercase">
             {active ? t(`difficulty.${active.difficulty}`) : ''}
           </p>
-          <p className="text-xs text-slate-400">{formatDuration(elapsedMs)}</p>
+          <p className="mt-0.5 inline-flex items-center gap-1.5 text-lg font-semibold text-slate-100">
+            <ClockIcon className="h-4 w-4 text-slate-400" />
+            {formatDuration(elapsedMs)}
+          </p>
         </div>
-        <span className="min-w-12 text-right text-xs text-slate-400">
-          {t('game.hintsLeft', { count: hintsLeft })}
+        <span className="surface inline-flex h-12 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold text-amber-200">
+          <BulbIcon className="h-4 w-4 text-amber-300" />
+          <span>{hintsLeft}</span>
+          <span className="sr-only">{t('game.hintsLeft', { count: hintsLeft })}</span>
         </span>
       </header>
 
       <main className="relative min-h-0 flex-1 px-2">
-        <BoardCanvas colorblind={colorblind} />
+        <BoardCanvas
+          colorblind={colorblind}
+          skins={skins}
+          celebrate={celebrating}
+          onCelebrationEnd={onCelebrationEnd}
+        />
+        {celebrating ? (
+          // Ein Tipp ueberspringt die Animation. Die Flaeche faengt zugleich alle
+          // Gesten ab: Ein geloestes Brett soll nicht mehr veraendert werden.
+          <button
+            type="button"
+            aria-label={t('result.title')}
+            className="absolute inset-0 z-10 cursor-pointer"
+            onClick={() => {
+              useAppStore.getState().finishCelebration();
+            }}
+          />
+        ) : null}
       </main>
 
       {hint ? (
-        <div className="screen-column px-4 pb-2">
-          <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-xs text-amber-200">
-            {t(hint.messageKey as 'hint.generic')}
+        <div className="screen-column animate-screen-in px-4 pb-2">
+          <p className="flex items-start gap-2.5 rounded-2xl bg-amber-400/10 px-3.5 py-3 text-[0.8rem] leading-snug text-amber-100 ring-1 ring-amber-300/25">
+            <BulbIcon className="mt-0.5 h-4 w-4 text-amber-300" />
+            <span>{t(hint.messageKey as 'hint.generic')}</span>
           </p>
         </div>
       ) : null}
 
       <nav
-        className={`screen-column flex items-center gap-1.5 px-3 py-3 ${leftHanded ? 'flex-row-reverse' : ''}`}
+        className={`screen-column flex items-stretch gap-2 px-3 pt-2 pb-3 transition-opacity ${leftHanded ? 'flex-row-reverse' : ''} ${celebrating ? 'pointer-events-none opacity-40' : ''}`}
       >
         {toolbar}
       </nav>
@@ -145,23 +199,5 @@ export function GameScreen(): React.JSX.Element {
   );
 }
 
-function ToolButton({
-  label,
-  onClick,
-  disabled = false,
-}: {
-  readonly label: string;
-  readonly onClick: () => void;
-  readonly disabled?: boolean;
-}): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="min-h-12 min-w-0 flex-1 truncate rounded-xl bg-slate-800 px-2 text-sm font-medium text-slate-100 disabled:opacity-40"
-    >
-      {label}
-    </button>
-  );
-}
+/** Wie lange das leuchtende Netz nach der Animation stehen bleibt. */
+const CELEBRATION_HOLD_MS = 350;

@@ -15,30 +15,21 @@ Arbeitstitel. Zwei Teile, **in dieser Reihenfolge**:
 
 1. **Technik:** Bibliotheken aktualisieren
 2. **Inhalt:** Skin-System mit Freischaltungen, Werbevideo-Skins und Kauf
-   „Werbung entfernen"
+   „Werbung entfernen" — Skins ✅ fertig für 1.1.0; der Kauf ist auf ein späteres Update
+   verschoben (Entscheidung des Betreibers, Dezember 2026)
 
 Die Reihenfolge ist Absicht: Ein Bibliotheks-Update kann Kleinigkeiten verschieben. Das
 soll getrennt vom neuen Feature sichtbar und prüfbar sein.
 
 ---
 
-### Teil 1 — Bibliotheken aktualisieren
+### Teil 1 — Bibliotheken aktualisieren — ✅ umgesetzt (Dezember 2026)
 
-Ziel: aktuelle Fassungen von Capacitor, AdMob-Plugin, React, Vite und den übrigen
-Abhängigkeiten.
+Stand und Begründungen: `PROGRESS.md`, Abschnitt „Bibliotheken auf Capacitor 9".
 
-Erhofft und zu prüfen:
-
-- Die beiden Hinweise der Play Console zur randlosen Anzeige verschwinden
-  (`LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`). Die Einstellung stammt nicht aus
-  unserem Code, sondern aus einer kompilierten Bibliothek — vermutlich AndroidX über
-  Capacitor. Erst ein Update dort behebt sie.
-- GitHub Actions auf Fassungen heben, die nicht mehr auf Node 20 zielen
-  (`checkout`, `setup-node`, `setup-java`, `upload-artifact`, `setup-android`).
-
-Nach dem Update vollständig prüfen: Einwilligungsdialog, Banner (auch nach Neustart),
-belohntes Video, Spielstand bleibt erhalten, Darstellung an Kamera-Aussparung und
-Statusleiste.
+Vor dem Release auf einem echten Gerät prüfen: Einwilligungsdialog, Banner (auch nach
+Neustart, und ob er die Navigationsleiste freilässt), belohntes Video, Spielstand bleibt
+erhalten, Darstellung an Kamera-Aussparung und Statusleiste.
 
 ---
 
@@ -46,29 +37,32 @@ Statusleiste.
 
 #### Grundidee
 
-Sterne sammeln schaltet Skins frei. Bisher haben Sterne keinen Zweck außer der Anzeige
-— mit Skins bekommen sie einen. Freigeschaltete Skins wählt man in einem eigenen
-**Skin-Menü** aus.
+Sterne sammeln schaltet Designs frei. Bisher haben Sterne keinen Zweck außer der Anzeige
+— mit Designs bekommen sie einen.
 
-**Anzahl:** viele, als „fette Update-Bombe". Die genaue Zahl wird erst bei der Umsetzung
-festgelegt.
+**Vom Betreiber festgelegt (Dezember 2026):**
 
-#### Kategorien
+- Designs kommen als **Sets**. Jedes Set gestaltet **alles**: Oberfläche (Hauptmenü und
+  alle Bildschirme), Spielfeld, Inseln, Brücken, Mauern und die Lösungs-Animation.
+- Alle Teile eines Sets haben **dieselbe Freischaltbedingung**.
+- Jede Gruppe hat ein **eigenes Auswahlmenü**, alles ist frei mischbar (z. B. Inseln aus
+  „Weltall", Brücken aus „Glut").
+- Jedes Set hat einen Knopf **„Ganzes Set anziehen"**.
+- **Zwei Stufen:**
+  1. **Farbwelten** — schnell frei, gleiche Formen, andere Farben (Rot, Grün, …).
+     ✅ Gerüst und sechs Farbwelten umgesetzt, siehe `PROGRESS.md`.
+  2. **Themen** — später frei, mit eigenen Grafiken (PixelLab, Pixel-Art).
+     ✅ **Weltall** (250 Sterne), **Winter** (400), **Unterwasser** (600), **Japan** (850)
+     und **Retro** (1.100) umgesetzt, siehe `PROGRESS.md`.
+  3. **Serien, Erfolge, Einzelteile, Kapitel** — ✅ umgesetzt (Dezember 2026): 14 weitere
+     Sets, 38 Erfolge, 36 Einzelteile, siehe `PROGRESS.md`, „Designs, Teil 5".
+- Muss auf allen Handy- und Tablet-Formaten funktionieren, hoch und quer.
 
-| Kategorie                   | Beispiele                                                 | Aufwand pro Skin                               |
-| --------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| **Inseln / Knotenpunkte**   | Kreis, Sechseck, Stein, Leuchtturm, Edelstein             | mittel — jede Form braucht eigenen Zeichencode |
-| **Brücken**                 | Linie, Holzplanken, Seil, Lichtstrahl, Kette              | mittel                                         |
-| **Mauern**                  | Block, Felsen, Ziegel, Hecke                              | klein bis mittel                               |
-| **Hintergrund / Spielfeld** | einfarbig, Verlauf, Raster, Wasserwellen, Sterne          | klein bis mittel                               |
-| **Schriftart**              | rund, kantig, handschriftlich, Pixel                      | klein                                          |
-| **Komplett-Paket**          | „Winter", „Retro", „Japan" — alles aufeinander abgestimmt | Summe der Teile                                |
+#### Noch offen für die Themen-Sets
 
-- **Mischen erlaubt:** Inseln aus einem Skin, Brücken aus einem anderen. Pakete setzen
-  alle Kategorien auf einmal.
-- **Schriftarten** müssen fest in die App, weil sie offline läuft — je etwa 20–100 KB.
-  Nur frei lizenzierte Schriften (z. B. OFL-Schriften von Google Fonts). Prüfstein sind
-  die **Ziffern**: Auf den Inseln stehen nur Zahlen, die auch klein lesbar bleiben müssen.
+- Alle fünf Themen-Sets vom Betreiber freigeben lassen
+- Grafiken bleiben offline in der App; Größe im Blick behalten (fünf Themen zusammen
+  rund 0,9 MB)
 
 #### Feste Regel: Lesbarkeit geht vor
 
@@ -114,27 +108,23 @@ Bedingungen rund um die Tagesrätsel**, z. B.:
 - 3 Tagesrätsel in Folge, dann 7, 14, 30, 100 …
 - (denkbar) eine Gesamtzahl gelöster Tagesrätsel
 
-#### Werbevideo-Skins für 24 Stunden
+#### Werbevideo: Design-Set für 3 Stunden
 
-- **Täglich** wird je Kategorie **ein zufälliger, noch nicht freigeschalteter Skin**
-  angeboten — **in allen Kategorien, die es gibt**: Knotenpunkte, Brücken, Mauern,
-  Hintergrund, Schriftart. Kommt später eine Kategorie hinzu, ist sie automatisch dabei.
-- **Pro Kategorie ein Werbevideo.** Wer es ansieht, kann diesen Skin **24 Stunden**
-  benutzen.
-- Danach fällt er automatisch auf die vorherige Auswahl zurück.
-- **Eigenes Limit, getrennt von den Tipp-Videos.** Die Skin-Videos sind schon von sich
-  aus begrenzt: ein Video pro Kategorie und Tag. Sie zählen deshalb **nicht** zum
-  Tageslimit der Tipp-Videos (siehe unten) — sonst würde wer Skins ausprobiert, keine
-  Tipps mehr nachladen können.
+✅ Umgesetzt (Entscheidung des Betreibers, ersetzt den früheren Plan mit täglichen
+24-Stunden-Skins je Kategorie), siehe `PROGRESS.md`:
 
-Umsetzungshinweise:
+- Ein Knopf im Design-Menü: Video ansehen → ein **zufälliges, noch gesperrtes ganzes
+  Set** ist **3 Stunden** lang ganz angezogen. Zur Auswahl steht jedes ganze Set außer
+  den Farbwelten: Themen, Serien- und Erfolgs-Sets, und künftige ganze Sets automatisch
+  (Wunsch des Betreibers, Dezember 2026). Einzelteile nicht.
+- Danach fällt jede Gruppe auf die Wahl von vorher zurück.
+- Eigenes Angebot, zählt nicht zum Tageslimit der Tipp-Videos. Ein neues Video gibt es
+  erst, wenn die 3 Stunden um sind.
 
-- Die tägliche Auswahl offline und für jeden Tag fest bestimmen (Zufall mit dem Datum als
-  Startwert, wie beim Tagesrätsel). So lässt sie sich nicht durch Neustarten neu würfeln.
-- Die vorhandene Absicherung gegen Zurückstellen der Uhr (`effectiveNow`) auch für die
-  24 Stunden nutzen.
+#### Kauf „Werbung entfernen" — verschoben, nicht in 1.1.0
 
-#### Kauf „Werbung entfernen"
+Vom Betreiber zurückgestellt (Dezember 2026): 1.1.0 erscheint ohne Kauf. Der Plan unten
+bleibt für ein eigenes Update.
 
 - Entfernt **die gesamte Werbung.**
 - Die **24-Stunden-Skins gibt es dann ohne Video**, ein Tipp genügt.
@@ -155,13 +145,12 @@ Was der Kauf zusätzlich verlangt:
 
 #### Skin-Menü und Spielgefühl
 
-- Kategorien als Reiter: Inseln, Brücken, Mauern, Hintergrund, Schrift, Pakete
-- Gesperrte Skins mit Schloss, Bedingung und Fortschrittsbalken,
-  z. B. „73 / 100 Sterne in Mittel"
-- **Live-Vorschau** auf einem kleinen Beispielfeld vor der Auswahl
-- **Freischalt-Moment** auf dem Ergebnisbildschirm: „Neuer Skin freigeschaltet:
-  Holzbrücken" mit Knopf „Jetzt ausprobieren"
-- Bereich „Heute zum Ausprobieren" mit den vier täglichen Video-Skins
+- ✅ Reiter: Sets, Oberfläche, Spielfeld, Inseln, Brücken, Mauern, Animation
+- ✅ Gesperrte Skins mit Schloss, Bedingung und Fortschrittsbalken („60 / 80 Sterne")
+- ✅ **Live-Vorschau** auf einem kleinen Beispielfeld vor der Auswahl
+- ✅ **Freischalt-Moment** auf dem Ergebnisbildschirm: „Neues Design frei: Wald" mit
+  Knopf „Ansehen"
+- ✅ Karte „Themen-Design ausprobieren" (Video, 3 Stunden)
 
 #### Technische Leitplanken
 
@@ -186,8 +175,9 @@ Was der Kauf zusätzlich verlangt:
 
 Aus dem Feedback der Tester und dem Brainstorming, für eines der nächsten Updates:
 
-- Geführte erste Runde für neue Spieler
+- ~~Geführte erste Runde für neue Spieler~~ — umgesetzt als Tutorial (Dezember 2026)
 - Googles Bewertungs-Dialog nach einem gelungenen Rätsel
 - Erfolge, Wochen-Herausforderung, Zeit-Modus
 - Erinnerung an die Tagesserie per Benachrichtigung
-- Animation beim Lösen
+- ~~Animation beim Lösen~~ — umgesetzt, austauschbar für spätere Freischaltungen
+  (Dezember 2026)

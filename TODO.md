@@ -1,7 +1,8 @@
-# Offene Punkte bis zur Veröffentlichung
+# Offene Punkte — Betrieb, Store und AdMob
 
-Diese Liste sammelt alles, was **vor** der Veröffentlichung im Play Store erledigt sein
-muss und nicht im Code steckt. Der Code selbst ist fertig — Stand siehe `PROGRESS.md`.
+Die App ist seit 06.10.2026 live. Diese Liste sammelt, was nicht im Code steckt: zuerst
+die erledigten Schritte bis zur Veröffentlichung, dann Betrieb und offene Punkte. Stand
+des Codes siehe `PROGRESS.md`.
 
 ---
 
@@ -140,16 +141,23 @@ Oberfläche neu erzeugen.
   keine Treffer. Der Halbleiter-Hersteller CrossFire benutzt den Begriff für ein
   patentiertes Bauteil; andere Warenklasse, andere Abnehmer. Keine Rechtsberatung.
 - **Bundle-ID `com.bridgelet.game`** — nach dem ersten Upload unveränderlich.
-- **GitHub Actions warnt vor Node 20.** `actions/checkout@v4`, `setup-node@v4`,
-  `setup-java@v4` und `setup-android@v3` laufen inzwischen zwangsweise auf Node 24. Es
-  funktioniert, aber irgendwann fällt die Krücke weg — dann auf die jeweils nächste
-  Hauptversion heben. Nicht vorab erledigt, weil ein Release-Workflow nur durch einen
-  echten Lauf prüfbar ist und ein Fehlschlag genau dann kommt, wenn man ihn braucht.
+- **GitHub-Actions-Warnung zu Node 20** — erledigt (Dezember 2026): alle Actions auf
+  Fassungen gehoben, die auf Node 24 laufen (siehe `PROGRESS.md`). Der Release-Workflow
+  ist damit aber noch nicht in einem echten Lauf geprüft — beim nächsten Release genau
+  hinsehen.
 - **Browser-Fassung entfernt** (06.10.2026) — der Web-Build unter `docs/play/` war nur
   zum Testen ohne Gerät gedacht. Öffentlich und werbefrei hätte er neben der Store-App
   eine veraltete Gratis-Fassung angeboten.
 
 ---
+
+## 🟣 Vor dem Update 1.1.0 (Designs) auf dem Gerät prüfen
+
+- Probe-Design per Video: echtes belohntes Video ansehen → zufälliges Themen-Design ist
+  3 Stunden frei, danach kommt die alte Wahl zurück. Testanzeigen nutzen, **nie** eine
+  echte eigene Anzeige ansehen.
+- Themen-Grafiken und Ringe auf echtem Handy und Tablet: Bildrate beim Lösen, Schärfe
+  der Pixel-Art.
 
 ## 🔵 Laufender Betrieb
 
