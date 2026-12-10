@@ -539,8 +539,8 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
 
 - Alle Grafiken zusammen (fünf Themen) rund 0,9 MB, fest in der App.
 - **Hintergrund im Spiel abgedunkelt:** Die Bilder (Synthwave-Gitter, Pagode, Baum) waren
-  hinter dem Brett zu unruhig. Während Spiel und Tutorial legt `index.css` über
-  `data-playing` einen dunklen Schleier darüber; im Menü bleibt das Bild voll sichtbar.
+  hinter dem Brett zu unruhig. Während Spiel und Tutorial legt `index.css` einen
+  dunklen Schleier darüber (später auf alle Unterseiten erweitert, siehe unten).
 - **Schriftzug „Bridgelet":** Das „g" wurde unten abgeschnitten (Verlaufsschrift endet
   an der Zeilenbox). `.brand-text` hat jetzt Platz für Unterlängen.
 - **Zustandsringe um Grafik-Inseln** (`src/render/rings.ts`): Der grüne/rote Ring lief
@@ -549,6 +549,14 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
   Weltall mit zwei kleinen Monden, Winter mit Eiszacken, Unterwasser wellig, Japan
   doppelt, Retro aus groben Pixeln. Die Farbe bleibt immer die Bedeutungsfarbe; im
   Farbenblind-Modus ist „zu viel" weiter gestrichelt (bei Retro mit Pixellücken).
+- **Lesbarkeit auf Bild-Hintergründen** (nach Hinweis des Betreibers: helle Schrift auf
+  hellen Bildern schwer lesbar). Nur für Themen-Sets, Farbwelten bleiben unverändert:
+  1. Schleier (`data-veil`) auf allen Seiten außer Hauptmenü und Startbild.
+  2. Karten und Knöpfe (`.surface`, `.surface-strong`) fast blickdicht in der
+     Dialogfarbe des Sets statt Milchglas.
+  3. Weicher dunkler Schriftschatten für alle Texte; nicht auf hellen Hauptknöpfen.
+     Der Schriftzug „Bridgelet" bekommt stattdessen einen Schatten um die Form, weil ein
+     Textschatten durch die durchsichtige Verlaufsschrift scheint.
 - Geprüft auf Handy hoch (390×844), Tablet (800×1280) und Handy quer (915×412), ohne
   Konsolenfehler. Alle Prüfungen grün (237 Tests, 600 Rätsel eindeutig, 0 Verletzungen).
 

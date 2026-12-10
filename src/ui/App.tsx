@@ -33,12 +33,13 @@ export function App(): React.JSX.Element {
     document.documentElement.dataset['menuSkin'] = menuSkin;
   }, [menuSkin]);
 
-  // Auf dem Spielbrett tritt das Bild eines Themen-Sets zurueck, damit Inseln
-  // und Bruecken klar davor stehen (`index.css`, `data-playing`).
-  const playing = screen === 'game' || screen === 'tutorial';
+  // Ausser im Hauptmenue tritt das Bild eines Themen-Sets hinter einen
+  // Schleier zurueck, damit Text, Inseln und Bruecken klar davor stehen
+  // (`index.css`, `data-veil`).
+  const veiled = screen !== 'menu' && screen !== 'splash';
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-playing', playing);
-  }, [playing]);
+    document.documentElement.toggleAttribute('data-veil', veiled);
+  }, [veiled]);
 
   useEffect(() => {
     void useAppStore
