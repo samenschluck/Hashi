@@ -574,6 +574,12 @@ Hintergrundbild für die Oberfläche, eigene Farben und eigene Animation.
   Sterne auf 0, Rätsel fast lösen, jedes Design mit einem Tipp, Spielstand löschen.
   Dafür neue Store-Aktion `devSetCampaignStars`.
 
+**Behoben:** Das Spiel lud im Testfenster alle paar Sekunden neu. Ursache: Das
+Edge-Profil (`.browser-*`) liegt im Projektordner, und Vite lädt die Seite bei jeder
+neuen HTML-Datei dort neu (Edge legt laufend Cache-Dateien an). Der Ordner ist jetzt in
+`vite.config.ts` (`server.watch.ignored`) und `.gitignore` ausgenommen. Nachgestellt:
+vorher 7 Ladevorgänge in 9 Sekunden, nachher 1.
+
 ## Designs, Teil 4: Probe-Design per Video und scrollbare Reiter (Dezember 2026)
 
 - **Themen-Design ausprobieren:** Karte oben im Reiter „Sets". Nach einem vollständig

@@ -37,3 +37,7 @@ android/app/release/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Browser-Profile des Testprogramms (tools/test-am-pc). Edge schreibt dort laufend;
+# ignoriert, damit Tailwind und Vite deswegen nicht staendig neu laden.
+.browser-*/
