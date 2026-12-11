@@ -205,7 +205,7 @@ hoch. Dafür müssen diese Repository-Secrets gesetzt sein:
 1. **Entwicklerkonto** anlegen (einmalige Gebühr) und Identität verifizieren.
 2. **App erstellen:** Name „Bridgelet", Standardsprache, Typ _Spiel_, kostenlos.
 3. **Store-Eintrag** aus `store/listing-de.md` und `store/listing-en.md` übernehmen.
-   Grafiken: `assets/icon.png` (512×512 als Store-Icon), `store/feature-graphic.png`,
+   Grafiken: `assets/icon.png` (512×512 als Store-Icon), `store/feature-graphic.png` (englisch: `store/feature-graphic-en.png`),
    Screenshots aus `store/screenshots/de` beziehungsweise `store/screenshots/en`.
 4. **App-Inhalte** ausfüllen:
    - Datenschutzerklärung veröffentlichen und URL eintragen (siehe unten),

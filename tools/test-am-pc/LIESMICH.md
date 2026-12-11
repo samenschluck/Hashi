@@ -48,3 +48,20 @@ nie in der Store-App:
 
 Jede Fenstergröße hat ihren eigenen Spielstand. Werbung ist in der Entwicklerversion
 nur ein Platzhalter.
+
+## Absturz vom Handy auslesen
+
+`Absturz-auslesen.bat` holt den genauen Absturzgrund vom Handy, ohne auf die Play
+Console warten zu müssen.
+
+1. Am Handy einmalig **USB-Debugging** einschalten (Samsung): Einstellungen →
+   Telefoninfo → Softwareinformationen → 7× auf **Buildnummer** tippen. Dann zurück zu
+   Einstellungen → **Entwickleroptionen** → **USB-Debugging** an.
+2. Handy per USB-Kabel an den PC anschließen.
+3. `Absturz-auslesen.bat` doppelklicken. Beim ersten Mal lädt es das Werkzeug `adb` von
+   Google. Am Handy die Frage „USB-Debugging zulassen?“ mit **Zulassen** beantworten.
+4. Wenn das Fenster es sagt: Bridgelet am Handy einmal antippen, Absturz abwarten,
+   Enter drücken.
+5. Auf dem Desktop liegt dann `bridgelet-absturz.txt`. Inhalt an Claude schicken.
+
+Danach USB-Debugging wieder ausschalten.

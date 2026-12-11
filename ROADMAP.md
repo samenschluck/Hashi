@@ -23,9 +23,20 @@ soll getrennt vom neuen Feature sichtbar und prüfbar sein.
 
 ---
 
-### Teil 1 — Bibliotheken aktualisieren — ✅ umgesetzt (Dezember 2026)
+### Teil 1 — Bibliotheken aktualisieren — ⚠️ zurückgenommen (11.12.2026)
 
-Stand und Begründungen: `PROGRESS.md`, Abschnitt „Bibliotheken auf Capacitor 9".
+1.1.0 mit Capacitor 9 stürzte auf echten Handys sofort beim Start ab. Für 1.1.1 läuft
+wieder der Unterbau von 1.0.2 (Capacitor 8, AdMob-Plugin 8.1.0, minSdk 24, targetSdk 36).
+Neuer Versuch, wenn Zeit ist:
+
+1. Auf einem eigenen Branch Capacitor 9 wieder einspielen (Commit `42009ce` als Vorlage).
+2. Absturzgrund per `tools/test-am-pc/Absturz-auslesen.bat` auf dem Handy auslesen.
+   Hauptverdacht: AdMob-Plugin 9 (neues „Next-Gen"-Werbe-SDK und das Zusatzpaket
+   `io.github.webview-native-ui:engine` mit eigener nativer Bibliothek, eingebunden mit
+   offenem Versionsbereich `[1.2.0,2.0.0)`).
+3. Erst nach erfolgreichem Start auf einem echten Handy (interner Test) veröffentlichen.
+
+Damaliger Stand und Begründungen: `PROGRESS.md`, Abschnitt „Bibliotheken auf Capacitor 9".
 
 Vor dem Release auf einem echten Gerät prüfen: Einwilligungsdialog, Banner (auch nach
 Neustart, und ob er die Navigationsleiste freilässt), belohntes Video, Spielstand bleibt

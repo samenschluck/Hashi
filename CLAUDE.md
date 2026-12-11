@@ -1,7 +1,7 @@
 # CLAUDE.md — Bridgelet
 
 Hashiwokakero-Rätselspiel („Brücken") für Android, live im Play Store als
-`com.bridgelet.game`. React 19, TypeScript, Vite, Zustand, Tailwind 4, Capacitor 9,
+`com.bridgelet.game`. React 19, TypeScript, Vite, Zustand, Tailwind 4, Capacitor 8,
 AdMob. Läuft vollständig offline, ohne Server.
 
 ## Zuerst lesen
@@ -30,13 +30,15 @@ Nach jeder Änderung die passende Datei nachziehen.
    Eingaben `versionName` und `versionCode`. Er prüft, baut, signiert und lädt das AAB
    als Artefakt hoch (14 Tage aufbewahrt). Hochladen in die Play Console macht der
    Betreiber.
-4. **versionCode:** live ist 4 (1.0.2). Nächster freier Code: **5**, geplant als 1.1.0.
+4. **versionCode:** 5 (1.1.0) ist verbraucht — die Version stürzte beim Start ab (neuer
+   Unterbau, siehe `PROGRESS.md`). Notfall-Version 1.1.1 = Code **6**. Nächster freier
+   Code danach: **7**.
    Jeder hochgeladene Code ist danach verbraucht.
 5. Nach sichtbaren Änderungen die Store-Screenshots neu erzeugen (siehe unten).
 
 ## Befehle
 
-Node **24** ist Pflicht (Capacitor 9). npm 10 bricht beim Aktualisieren mit
+Node **24** ist Pflicht (Werkzeuge; Capacitor 8 läuft damit). npm 10 bricht beim Aktualisieren mit
 `Cannot read properties of null (reading 'edgesOut')` ab — npm 11 verwenden.
 
 ```bash
@@ -58,8 +60,8 @@ Im Container liegt Chromium unter `/opt/pw-browsers/`; Playwright mit
 `CHROMIUM_PATH` setzen.
 
 **Android lokal bauen:** Das SDK ist nicht vorinstalliert. Die Umgebung erlaubt
-`dl.google.com`; Command-Line-Tools laden, `platforms;android-37.0` und
-`build-tools;37.0.0` installieren, `android/local.properties` mit `sdk.dir=…` anlegen
+`dl.google.com`; Command-Line-Tools laden, `platforms;android-36` und
+`build-tools;36.0.0` installieren, `android/local.properties` mit `sdk.dir=…` anlegen
 (gitignored), dann in `android/`: `./gradlew --no-daemon bundleRelease`.
 
 ## Architektur — feste Regeln
@@ -99,3 +101,6 @@ Im Container liegt Chromium unter `/opt/pw-browsers/`; Playwright mit
   `androidx.activity.EdgeToEdgeApi28` (nur Android 9/10), harmlos. Details in
   `PROGRESS.md`.
 - TypeScript bleibt bei 5.9, bis `typescript-eslint` Version 7 unterstützt.
+- **Capacitor bleibt vorerst auf 8** (Stand von 1.0.2, Versionen fest ohne `^`). Der
+  Wechsel auf Capacitor 9 ließ 1.1.0 sofort beim Start abstürzen. Neuer Versuch nur mit
+  Test auf einem echten Handy vor dem Release (Plan in `ROADMAP.md`).
