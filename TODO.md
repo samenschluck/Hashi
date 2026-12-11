@@ -127,7 +127,9 @@ Tester nachträgt, verschiebt damit den Starttermin.
 **Seit 06.10.2026 öffentlich:** Version 1.0.2 (versionCode 4).
 `https://play.google.com/store/apps/details?id=com.bridgelet.game`
 
-Nächster freier versionCode: **5**.
+**11.12.2026:** 1.1.0 (versionCode 5) stürzte sofort beim Start ab (Capacitor 9).
+Notfall-Version **1.1.1 (versionCode 6)** mit dem Unterbau von 1.0.2. Vor der Freigabe
+im internen Test auf einem echten Handy starten. Nächster freier versionCode: **7**.
 
 Geplantes nächstes Update (Bibliotheken, Skins, „Werbung entfernen"): `ROADMAP.md`.
 

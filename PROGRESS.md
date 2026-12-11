@@ -669,6 +669,31 @@ besondere Einzelteile.
   und das vorher erzeugte Store-Bild „designs". Die alte deutsche Grafik
   `store/feature-graphic.png` bleibt unverändert.
 
+## Notfall-Version 1.1.1 (11.12.2026)
+
+- **1.1.0 (versionCode 5) stürzte auf echten Handys sofort beim Start ab**, noch vor dem
+  Startbild („Bridgelet wurde beendet"). Die Play Console hatte noch keine Absturzdaten.
+- Ursache liegt im Unterbau, nicht im Spiel: Ein Absturz in der ersten Millisekunde
+  passiert, bevor die Web-Oberfläche lädt. Für 1.1.0 war der ganze Handy-Unterbau neu
+  (Capacitor 9, AdMob-Plugin 9 mit Googles „Next-Gen"-Werbe-SDK und dem Zusatzpaket
+  `io.github.webview-native-ui:engine` samt nativer Bibliothek, AGP 9, SDK 37) und
+  wurde nie auf einem echten Gerät gestartet. Lokale Prüfung des Builds: alle Klassen
+  aus dem Manifest vorhanden, Themes intakt, AdMob-App-ID gesetzt — der genaue Grund
+  bleibt offen, bis ein Absturzprotokoll vorliegt.
+- **Lösung für 1.1.1:** `android/` wieder auf den Stand von 1.0.2 (Commit `882fd31`),
+  Capacitor-Pakete fest auf dieselben Versionen wie damals (`8.5.0`, AdMob `8.1.0`,
+  ohne `^`, damit nichts von selbst nachrückt). Web-Code und alle Neuerungen (Designs,
+  Erfolge, Probe-Video, Markierung „Neu") bleiben; der Werbe-Code in `src/services/` ist
+  seit 1.0.2 unverändert. Übrige Werkzeug-Updates (Node 24, ESLint 10, Vitest 5) bleiben.
+- Damit läuft die App wieder ab Android 7 (minSdk 24), targetSdk 36.
+- Geprüft: Lint, Typecheck, 517 Tests, Web-Build, lokaler Release-Build (APK und AAB);
+  im APK kein Next-Gen-SDK und keine native Bibliothek mehr, klassisches
+  `play-services-ads` wie in 1.0.2.
+- Neues Werkzeug `tools/test-am-pc/Absturz-auslesen.bat`: liest den Absturzgrund per
+  USB vom Handy aus (lädt Googles `adb` beim ersten Start).
+- Lehre: **Jede Änderung am Unterbau vor dem Release im internen Test auf einem echten
+  Handy starten.**
+
 ## Bekannte Probleme und Anmerkungen
 
 - Gerätetests (Touch-Gefühl, 60 fps, echte Ads) sind in der Entwicklungsumgebung nicht
